@@ -215,7 +215,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#e8251a"/><path d="M9 7v16h12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="10" r="2.6" fill="#fff"/></svg><div>LEXORA<small id="sub">Litigation</small></div></div>
   <div class="mpick"><label for="msel">Matter</label><select id="msel"></select><button id="newm" type="button">New matter</button></div>
   <nav id="nav"></nav>
-  <div class="sidelinks"><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
+  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
   <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters are private to your login: nobody else who uses LEXORA can see them. Text is sent to Claude, on your own Claude account, only when you analyse or ask.</span> Always check findings against the source.</div>
 </aside>
 <main>
@@ -369,6 +369,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" class="btn ghost" id="apicancel">Cancel</button><button class="btn red" id="apigo">Connect</button></div>
   </div>
 </form></div>
+<div class="modal" id="acctm" role="dialog" aria-modal="true" aria-labelledby="accth"><form id="acctf" class="apif">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="accth" style="margin:0">Your LEXORA account</h2><button type="button" class="x" id="acctx" aria-label="Close">×</button></div>
+  <div id="acctb" style="display:flex;flex-direction:column;gap:12px"></div>
+ </form></div>
 <div class="modal" id="precm" role="dialog" aria-modal="true" aria-labelledby="ph"><form id="pform">
   <h2 id="ph">Your precedents</h2>
   <p class="lede" style="margin-top:4px">Add your firm's own templates. When you choose one for a draft, LEXORA follows its wording, clause order and layout. Precedents stay in this browser, on this computer.</p>
@@ -561,7 +565,7 @@ function toast(t){$('#ptext').textContent=t}
 /* ---------- Claude ---------- */
 const ERR={not_granted:'Claude access was not allowed for this page.',sampling_disabled:'Claude is not available on this account.',rate_limited:'Claude is busy or your usage limit was reached. Try again later.',session_expired:'Please sign in to claude.ai again.',refused:'Claude declined to answer this.',prompt_too_large:'This was too much text for one request.',cancelled:'Stopped.',invalid_json:'Claude\'s answer could not be read. Try again.',image_rejected:'That page image could not be read.'};
 const errText=e=>ERR[e&&e.code]||'Something went wrong talking to Claude. Try again.';
-const HOSTED=true,FIRM_CODES=["5b08b33ff82cc71c31c1c32aab6f6818fd858dfdb6c32f03cbfc862291b6c02c"];
+const HOSTED=true,FIRM_CODES=["5b08b33ff82cc71c31c1c32aab6f6818fd858dfdb6c32f03cbfc862291b6c02c"],SUPA={"url": "https://mtvewacuhyhxnewzmayd.supabase.co", "key": "sb_publishable_JGfqjF8uW-7rBNNV6LShRQ_cuOju4hy"};
 if(!HOSTED){(async()=>{try{S=await claude.use('sample')}catch(e){S=null}if(!S)$('#nobot').hidden=false;render()})();
 setTimeout(()=>{if(!S&&!window.claude)$('#nobot').hidden=false},4000)}
 /* ---------- Hosted site: the firm's own Anthropic API key ---------- */
@@ -591,23 +595,104 @@ function makeApiS(key){const cl=new Anthropic({apiKey:key,dangerouslyAllowBrowse
    return{text:msg.content.filter(c=>c.type==='text').map(c=>c.text).join('')}}
   catch(e){throw apiErr(e)}}
  const f=(i,o)=>run(i,o,false);f.json=async(i,o)=>parseJ((await run(i,o,true)).text);f.limits=async()=>({images:{maxCount:5}});f.test=async()=>{try{await cl.models.retrieve(API_MODEL)}catch(e){throw apiErr(e)}};return f}
+/* ---------- LEXORA accounts (Supabase): who may use the AI features ----------
+   The server holds only firms, lawyers, invitations and subscription dates. No client files. */
+const PLANS={pilot:'Pilot',monthly_firm:'Monthly, per firm',yearly_firm:'Yearly, per firm',yearly_lawyer:'Yearly, per lawyer'};
+let sb=null,sbLoad=null,ACC=null,acctMode='in',acctAfter=null;
+const ACCT=()=>HOSTED&&!!(SUPA&&SUPA.url&&SUPA.key);
+function loadSupa(){return sbLoad||(sbLoad=new Promise((ok,no)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src='vendor/supabase.js';sc.onload=()=>ok();sc.onerror=()=>{sbLoad=null;no({code:'offline'})};document.head.appendChild(sc)}))}
+async function sbc(){if(sb)return sb;await loadSupa();sb=supabase.createClient(SUPA.url,SUPA.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){acctMode='reset';openAcct()}});return sb}
+// Last known access, so a lawyer who is briefly offline is not locked out before the expiry date
+const accCache=v=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('lexora-acc')||'null');if(v)localStorage.setItem('lexora-acc',JSON.stringify(v));else localStorage.removeItem('lexora-acc')}catch(e){return null}};
+async function refreshAccess(){const c=await sbc();const {data:{session}}=await c.auth.getSession();if(!session){ACC=null;accCache(null);return null}
+ try{await c.rpc('claim_invite');const {data,error}=await c.rpc('my_access');if(error)throw error;ACC={...(data||{}),email:session.user.email,uname:session.user.user_metadata&&session.user.user_metadata.name};accCache({firm:ACC.firm,expires:ACC.expires,active:ACC.active,email:ACC.email,role:ACC.role,owner:ACC.owner,plan:ACC.plan})}
+ catch(e){const k=accCache();ACC=k&&k.email===session.user.email?{...k,offline:true}:{email:session.user.email,offline:true}}
+ return ACC}
+const accessOk=()=>!!(ACC&&ACC.firm&&(ACC.offline?ACC.expires>=todayS():ACC.active));
+function accessMsg(){if(!ACC)return'Sign in to your LEXORA account to connect your firm\'s AI.';
+ if(!ACC.firm)return ACC.owner?'You are signed in as the LEXORA owner, but you are not a member of a firm. Add yourself to a firm on the admin page to use the AI features.':'Your email is not on any firm\'s list yet. Ask your firm\'s LEXORA administrator to add '+ACC.email+', then sign in again.';
+ if(!accessOk())return`${ACC.firm}'s LEXORA subscription ended on ${fmtD(ACC.expires,true)}. Contact us to renew.`;return''}
+const dmy=s=>s?fmtD(String(s).slice(0,10),true):'';
+function acctView(){const b=$('#acctb');if(!ACC){b.innerHTML=acctForm();return}
+ const st=accessOk()?`<span class="due fine">Active until ${dmy(ACC.expires)}</span>`:ACC.firm?`<span class="due over">Ended ${dmy(ACC.expires)}</span>`:'';
+ b.innerHTML=`<div class="card" style="margin:0"><div class="note">Signed in as</div><b>${esc(ACC.name||ACC.uname||ACC.email)}</b><div class="note">${esc(ACC.email)}</div>
+  ${ACC.firm?`<div style="margin-top:10px"><b>${esc(ACC.firm)}</b> · ${esc(PLANS[ACC.plan]||ACC.plan||'')} · ${ACC.role==='admin'?'Firm administrator':'Lawyer'}</div><div style="margin-top:6px">${st}</div>`:''}
+  ${ACC.offline?'<p class="note">Could not reach the LEXORA server. Showing what this computer last knew.</p>':''}
+  ${accessMsg()?`<p class="err" style="margin-top:10px">${esc(accessMsg())}</p>`:''}</div>
+  ${ACC.role==='admin'&&!ACC.offline?'<div id="acctteam"><p class="note">Loading your lawyers…</p></div>':''}
+  <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px">${ACC.owner?'<a class="btn ghost" href="admin.html" target="_blank" rel="noopener">Open the admin page</a>':'<span></span>'}<span class="row" style="gap:8px"><button type="button" class="btn ghost" id="acctout">Sign out</button><button type="button" class="btn red" id="acctdone">${acctAfter&&accessOk()?'Continue':'Done'}</button></span></div>`;
+ if(ACC.role==='admin'&&!ACC.offline)acctTeam()}
+function acctForm(){const m=acctMode;
+ if(m==='reset')return`<p class="lede" style="margin:0">Choose a new password.</p><label class="f">New password<input id="acpw" type="password" autocomplete="new-password" minlength="8"></label><p class="err" id="acerr" hidden></p><div class="row" style="justify-content:flex-end"><button class="btn red" id="acgo" data-m="reset">Save new password</button></div>`;
+ if(m==='forgot')return`<p class="lede" style="margin:0">We'll email you a link to set a new password.</p><label class="f">Email<input id="acem" type="email" autocomplete="email"></label><p class="err" id="acerr" hidden></p><div class="row" style="justify-content:space-between"><button type="button" class="btn ghost" data-am="in">Back to sign in</button><button class="btn red" id="acgo" data-m="forgot">Send the link</button></div>`;
+ const up=m==='up';
+ return`<div class="seg" style="align-self:flex-start"><button type="button" data-am="in" class="${up?'':'on'}">Sign in</button><button type="button" data-am="up" class="${up?'on':''}">Create account</button></div>
+  ${up?'<p class="note" style="margin:0">Use the email your firm or LEXORA invited. If you have not been invited, ask your firm\'s LEXORA administrator first.</p><label class="f">Your name<input id="acnm" autocomplete="name"></label>':''}
+  <label class="f">Email<input id="acem" type="email" autocomplete="email"></label>
+  <label class="f">Password<input id="acpw" type="password" autocomplete="${up?'new-password':'current-password'}" ${up?'minlength="8" placeholder="At least 8 characters"':''}></label>
+  <p class="err" id="acerr" hidden></p>
+  <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">${up?'<span></span>':'<button type="button" class="btn ghost" data-am="forgot">Forgot password?</button>'}<button class="btn red" id="acgo" data-m="${up?'up':'in'}">${up?'Create account':'Sign in'}</button></div>`}
+async function acctTeam(){const w=$('#acctteam');if(!w)return;const c=await sbc();
+ const [m,i]=await Promise.all([c.from('members').select('user_id,name,email,role').eq('firm_id',ACC.firm_id).order('joined_at'),c.from('invites').select('email,name,role').eq('firm_id',ACC.firm_id).order('invited_at')]);
+ if(m.error||i.error){w.innerHTML='<p class="note">Could not load your lawyers. Try again later.</p>';return}
+ const used=m.data.length+i.data.length,me=(await c.auth.getUser()).data.user.id;
+ w.innerHTML=`<h3 style="margin:16px 0 4px">Your firm's lawyers</h3><p class="note" style="margin:0 0 8px">${used} of ${ACC.seats} places used.</p><div class="plist">${m.data.map(x=>`<div class="pitem"><div>${esc(x.name||x.email)}<small>${esc(x.email)} · ${x.role==='admin'?'Administrator':'Lawyer'}</small></div>${x.user_id===me?'<small>You</small>':`<button type="button" class="btn ghost sm" data-rmm="${esc(x.user_id)}">Remove</button>`}</div>`).join('')}${i.data.map(x=>`<div class="pitem"><div>${esc(x.name||x.email)}<small>${esc(x.email)} · invited, not signed up yet</small></div><button type="button" class="btn ghost sm" data-rmi="${esc(x.email)}">Cancel</button></div>`).join('')}</div>
+  ${used<ACC.seats?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px;align-items:flex-end"><label class="f" style="flex:1 1 160px">Name<input id="ivnm"></label><label class="f" style="flex:2 1 200px">Email<input id="ivem" type="email"></label><button type="button" class="btn sm" id="ivgo">Invite</button></div><p class="note" id="ivst" style="margin:6px 0 0">They then create their account here with that email.</p>`:'<p class="note">All places are used. Remove someone, or contact us to add places.</p>'}`}
+async function openAcct(after){acctAfter=after||null;$('#acctm').classList.add('on');$('#acctb').innerHTML='<p class="note">Checking your account…</p>';
+ try{await refreshAccess()}catch(e){ACC=null}if(acctMode==='reset'&&ACC)ACC=null;acctView();setTimeout(()=>{const f=$('#acctb input');if(f)f.focus()},30)}
+function closeAcct(){$('#acctm').classList.remove('on');acctMode='in';const a=acctAfter;acctAfter=null;if(a&&accessOk())a()}
+async function acctSubmit(e){e.preventDefault();const go=$('#acgo');if(!go)return;const m=go.dataset.m,er=$('#acerr'),em=($('#acem')||{}).value,pw=($('#acpw')||{}).value;
+ const fail=t=>{er.textContent=t;er.hidden=false;go.disabled=false};er.hidden=true;go.disabled=true;
+ const SBERR=x=>{const s=String(x&&x.message||x||'');if(/invalid login/i.test(s))return'The email or password is not right.';if(/not confirmed/i.test(s))return'Please confirm your email first: open the link we sent you.';if(/already registered|already exists/i.test(s))return'There is already an account with this email. Sign in instead.';if(/rate limit|too many/i.test(s))return'Too many attempts. Wait a few minutes and try again.';if(/password/i.test(s)&&/(short|least|weak)/i.test(s))return'Choose a longer password (at least 8 characters).';if(/fetch|network/i.test(s))return'Could not reach the LEXORA server. Check your internet connection.';return s||'Something went wrong. Try again.'};
+ try{const c=await sbc();
+  if(m==='in'){const {error}=await c.auth.signInWithPassword({email:em.trim(),password:pw});if(error)return fail(SBERR(error))}
+  else if(m==='up'){const nm=$('#acnm').value.trim();if(!nm)return fail('Enter your name.');if((pw||'').length<8)return fail('Choose a password of at least 8 characters.');
+   const {data,error}=await c.auth.signUp({email:em.trim(),password:pw,options:{data:{name:nm},emailRedirectTo:location.origin+location.pathname}});if(error)return fail(SBERR(error));
+   if(!data.session){$('#acctb').innerHTML='<p class="okline">Account created.</p><p>We\'ve sent a confirmation link to <b>'+esc(em)+'</b>. Open it, then sign in here.</p><div class="row" style="justify-content:flex-end"><button type="button" class="btn red" data-am="in">Back to sign in</button></div>';return}}
+  else if(m==='forgot'){const {error}=await c.auth.resetPasswordForEmail(em.trim(),{redirectTo:location.origin+location.pathname});if(error)return fail(SBERR(error));$('#acctb').innerHTML='<p class="okline">Check your email.</p><p>If <b>'+esc(em)+'</b> has a LEXORA account, a link to set a new password is on its way.</p><div class="row" style="justify-content:flex-end"><button type="button" class="btn red" data-am="in">Back to sign in</button></div>';return}
+  else if(m==='reset'){if((pw||'').length<8)return fail('Choose a password of at least 8 characters.');const {error}=await c.auth.updateUser({password:pw});if(error)return fail(SBERR(error));acctMode='in';toast('Password changed.')}
+  await refreshAccess();acctView();acctState()}
+ catch(x){fail(SBERR(x))}}
+// Sidebar label and AI banner follow the account state
+function acctState(){if(!ACCT())return;$('#acctsb').textContent=ACC&&ACC.email?'Account':'Sign in';
+ if(S&&!accessOk()){S=null;const nb=$('#nobot');if(nb)nb.hidden=false;render()}}
+
 async function hostedInit(){$('#apib').hidden=false;
  $('#sftext').textContent='Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm\'s own API key, only when you analyse or ask.';
  $('#welpriv').textContent='Your matters stay in this browser, on this computer. Text goes to Anthropic, on your firm\'s own API key, only when you analyse or ask.';
  const nb=$('#nobot');nb.innerHTML='AI analysis is not connected yet. You can still upload files, read them and search Ghana law. <button type="button" class="btn sm red" id="nbcon" style="margin-left:6px">Connect your firm\'s AI</button>';$('#nbcon').onclick=openApi;
  CL.state='site';cloudStatus();const st=apiStore();
- if(st&&st.k&&await codeOk(st.c)){try{await loadAnth();S=makeApiS(st.k)}catch(e){S=null}}
+ if(ACCT()){$('#acctsb').hidden=false;try{await refreshAccess()}catch(e){ACC=null}acctState()}
+ if(st&&st.k&&(ACCT()?accessOk():await codeOk(st.c))){try{await loadAnth();S=makeApiS(st.k)}catch(e){S=null}}
  nb.hidden=!!S;render()}
-function openApi(){const on=!!S;$('#apion').hidden=!on;$('#apiform').hidden=on;$('#apierr').hidden=true;$('#apicl').hidden=!FIRM_CODES.length;$('#apim').classList.add('on');setTimeout(()=>(on?$('#apidone'):FIRM_CODES.length?$('#apicode'):$('#apikey')).focus(),30)}
+function openApi(){if(ACCT()&&!accessOk()){openAcct(openApi);return}const on=!!S;$('#apion').hidden=!on;$('#apiform').hidden=on;$('#apierr').hidden=true;$('#apicl').hidden=!FIRM_CODES.length||ACCT();$('#apim').classList.add('on');setTimeout(()=>(on?$('#apidone'):FIRM_CODES.length?$('#apicode'):$('#apikey')).focus(),30)}
 function closeApi(){$('#apim').classList.remove('on');$('#apikey').value=''}
 async function apiConnect(e){e.preventDefault();const er=$('#apierr'),b=$('#apigo'),code=$('#apicode').value.trim().toUpperCase(),key=$('#apikey').value.trim();er.hidden=true;
  const fail=t=>{er.textContent=t;er.hidden=false;b.disabled=false;b.textContent='Connect'};
- if(!(await codeOk(code)))return fail('That access code is not recognised. Check the code in your invitation.');
+if(ACCT()&&!accessOk())return fail(accessMsg());
+ if(!ACCT()&&!(await codeOk(code)))return fail('That access code is not recognised. Check the code in your invitation.');
  if(!/^sk-ant-/.test(key))return fail('That does not look like an Anthropic API key. It starts with "sk-ant-".');
  b.disabled=true;b.textContent='Checking…';
  try{await loadAnth();const s2=makeApiS(key);await s2.test();S=s2}catch(x){return fail(errText(x))}
  const v=JSON.stringify({k:key,c:code});try{localStorage.removeItem('lexora-api');sessionStorage.removeItem('lexora-api');($('#apirem').checked?localStorage:sessionStorage).setItem('lexora-api',v)}catch(x){}
  b.disabled=false;b.textContent='Connect';$('#nobot').hidden=true;closeApi();toast('Connected. AI analysis is ready.');render()}
+if(HOSTED){
+$('#acctsb').addEventListener('click',()=>openAcct());
+$('#acctx').addEventListener('click',closeAcct);$('#acctm').addEventListener('click',e=>{if(e.target.id==='acctm')closeAcct()});
+$('#acctf').addEventListener('submit',acctSubmit);
+$('#acctb').addEventListener('click',async e=>{const t=e.target.closest('button,a');if(!t)return;
+ if(t.dataset.am){acctMode=t.dataset.am;ACC=null;acctView();const f=$('#acctb input');if(f)f.focus();return}
+ if(t.id==='acctdone')return closeAcct();
+ if(t.id==='acctout'){const c=await sbc();await c.auth.signOut();ACC=null;accCache(null);acctMode='in';acctView();acctState();toast('Signed out.');return}
+ const c=sb;if(!c)return;
+ if(t.dataset.rmm){if(!confirm('Remove this lawyer from your firm? They will lose access to the AI features.'))return;const {error}=await c.from('members').delete().eq('user_id',t.dataset.rmm);if(error)alert('Could not remove them. Try again.');acctTeam();return}
+ if(t.dataset.rmi){const {error}=await c.from('invites').delete().eq('email',t.dataset.rmi);if(error)alert('Could not cancel the invitation. Try again.');acctTeam();return}
+ if(t.id==='ivgo'){const em=$('#ivem').value.trim().toLowerCase(),nm=$('#ivnm').value.trim(),st=$('#ivst');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){st.textContent='Enter a valid email address.';return}
+  t.disabled=true;const {error}=await c.from('invites').insert({email:em,name:nm||null,firm_id:ACC.firm_id,role:'lawyer'});t.disabled=false;
+  if(error){st.textContent=/duplicate|unique/i.test(error.message)?'That email has already been invited.':'Could not invite them. They may already belong to a firm, or all your places are used.';return}
+  acctTeam()}});
+}
 if(HOSTED)hostedInit();
 
 /* ---------- reading files ---------- */
@@ -1572,7 +1657,7 @@ $('#botx').addEventListener('click',closeBot);
 $('#botnew').addEventListener('click',()=>{botTurns=[];botCtl&&botCtl.abort();const l=$('#botlog');l.querySelectorAll('.msg').forEach((m,i)=>{if(i)m.remove()});$('#botsug').hidden=false;$('#botq').focus()});
 $('#botf').addEventListener('submit',e=>{e.preventDefault();const q=$('#botq').value;$('#botq').value='';botAsk(q)});
 $('#botsug').addEventListener('click',e=>{const b=e.target.closest('[data-bq]');if(b)botAsk(b.dataset.bq)});
-addEventListener('keydown',e=>{if(e.key==='Escape'){$('#calc').classList.remove('on');$('#jur').classList.remove('on');$('#calm').classList.remove('on');$('#precm').classList.remove('on');if($('#bot').classList.contains('on')&&!document.querySelector('.modal.on'))closeBot()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#acctm').classList.contains('on'))closeAcct();$('#calc').classList.remove('on');$('#jur').classList.remove('on');$('#calm').classList.remove('on');$('#precm').classList.remove('on');if($('#bot').classList.contains('on')&&!document.querySelector('.modal.on'))closeBot()}});
 
 /* ---------- Drafting ---------- */
 // Document types. g = group, n = name, f = details the draft needs, how = structure notes (form only, never law).
