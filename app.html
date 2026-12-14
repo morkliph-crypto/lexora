@@ -153,6 +153,14 @@ mark{background:var(--redbg);color:inherit;padding:0 2px;border-radius:3px}
 .drawer .body{padding:18px 20px;overflow:auto;flex:1}
 .paper{background:#fff;color:#111;border:1px solid #d5dbe0;border-radius:4px;padding:22px;font:15px/1.65 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
 .paper mark{background:#ffd0cc;color:#111}
+.paper mark.unc{background:#ffe9a8;color:#111;border-bottom:2px dotted #b07a00}
+.ocrgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.ocrimg{background:#f2f2f2;border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:68vh;min-height:200px;display:flex;align-items:flex-start;justify-content:center}
+.ocrimg img{display:block;width:100%;height:auto;cursor:zoom-in}.ocrimg.zoom img{width:220%;max-width:none;cursor:zoom-out}
+.ocrtext{width:100%;min-height:52vh;font:15px/1.6 Georgia,serif;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#111;resize:vertical;box-sizing:border-box}
+.ocrnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ocrchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ocrchips .chip{background:#ffe9a8;color:#3d2c00}
+@media(max-width:760px){.ocrgrid{grid-template-columns:minmax(0,1fr)}.ocrimg{max-height:42vh}.ocrtext{min-height:34vh}}
 .x{border:1px solid var(--line);background:var(--bg);border-radius:8px;width:44px;height:44px;font-size:22px;line-height:1;flex:none}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
 .modal.on{display:flex}
@@ -416,6 +424,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="rhead"><div><h2 id="sth" style="margin:0">Strategy</h2><p class="note" style="margin:4px 0 0">For a set of facts you type in. To work from a case file, use the Strategy tab inside the matter.</p></div><button type="button" class="x" id="stx" aria-label="Close">×</button></div>
   <div class="shost" data-sh="gen"></div>
 </form></div>
+<div class="modal" id="ocrm" role="dialog" aria-modal="true" aria-labelledby="ocrh"><form id="ocrf" style="width:min(1150px,100%)" onsubmit="return false">
+  <div class="rhead"><div><h2 id="ocrh" style="margin:0">Check the reading</h2><p class="note" id="ocrsub" style="margin:4px 0 0"></p></div><button type="button" class="x" id="ocrx" aria-label="Close">×</button></div>
+  <div id="ocrb"></div>
+</form></div>
 <div class="modal" id="knm" role="dialog" aria-modal="true" aria-labelledby="knh"><form id="knf" style="width:min(920px,100%)" onsubmit="return false">
   <div class="rhead"><div><h2 id="knh" style="margin:0">Knowledge</h2><p class="note" style="margin:4px 0 0">Your firm's precedents, know-how notes, past work and court and registry practice, in one place. Research, Strategy and Drafting use it too.</p></div><button type="button" class="x" id="knx" aria-label="Close">×</button></div>
   <div id="knb"></div>
@@ -436,7 +448,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <p class="lede" style="margin-top:4px">Add your firm's own templates. When you choose one for a draft, LEXORA follows its wording, clause order and layout. Precedents stay in this browser, on this computer.</p>
   <div id="plist" class="plist"></div>
   <h3 style="margin:8px 0 0">Add a precedent</h3>
-  <label class="f">File (Word, PDF with text, or plain text)<input type="file" id="pfile" accept=".docx,.pdf,.txt,.md"></label>
+  <label class="f">File (Word, PDF, text, or a photo or scan)<input type="file" id="pfile" accept=".docx,.pdf,.txt,.md,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></label>
   <label class="f">Name<input id="pname" placeholder="e.g. Our standard tenancy agreement"></label>
   <label class="f">Use it for<select id="ptype"></select></label>
   <p class="note" id="pst" role="status"></p>
@@ -802,34 +814,122 @@ if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.
 async function readPdf(buf){const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;let out=[];
  for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();let s='';for(const it of tc.items){s+=it.str+(it.hasEOL?'\n':' ')}out.push(`[Page ${i}]\n`+s.replace(/[ \t]+/g,' ').trim())}
  const chars=out.join('').replace(/\[Page \d+\]/g,'').replace(/\s/g,'').length;return{text:out.join('\n\n'),pages:pdf.numPages,scanned:chars<pdf.numPages*60}}
+/* ---------- reading scans and handwriting ---------- */
+const OCR_RULES=`You are transcribing pages from a Ghanaian legal file. Some pages are typed; many are handwritten: court record notes, statements, affidavits, land documents and lawyers' notes.
+Rules:
+- Transcribe exactly what is written, line by line, in the original order. Do not summarise, correct spelling or grammar, or add anything.
+- Keep abbreviations and shorthand as written (for example PW1, DW2, XX, XXN, Re-XX, Q/A, Q:, A:, Ct., Pl., Def., Coll.).
+- Where you are not sure of a word, give your best reading in this form: [?best reading?]. Use [illegible] only where you cannot read it at all.
+- Be strictest with names of people and places, dates, sums of money, plot, plan and suit numbers, and section numbers: if any letter or digit is uncertain, mark the whole item, e.g. [?GH¢ 4,500?].
+- Show crossed-out words as [crossed out: words], notes in the margin as [margin: words], words written in above the line as [inserted: words], and marks as [signature], [stamp: what it says], [seal] or [thumbprint].
+- If a page is a site plan or map, after its text add "PLAN DETAILS:" listing exactly as shown: plan number, area or acreage, dimensions, boundary neighbours on each side, coordinates, scale, surveyor, dates and stamps.
+- Start each page with a line "[Page N]", using the page numbers given to you.
+- Give the transcription only, with no comments before or after it.`;
+const UNC_RE=/\[\?([^\]]*?)\?\]/g,IMGX=['jpg','jpeg','png','webp'];
+function ocrUnclear(t){return ((t||'').match(UNC_RE)||[]).length}
+function ocrNote(d){return d&&d.ocr?' This text was read by machine from a scan, photo or handwriting: [?word?] marks an uncertain reading and [illegible] a word that could not be read. Where a fact rests on an uncertain or illegible reading, use status "unver" and say so.':''}
+function natCmp(a,b){return a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'})}
+async function imgPrep(blob){try{const bm=await createImageBitmap(blob);const k=Math.min(1,2400/Math.max(bm.width,bm.height));if(k===1&&blob.size<3.5e6&&/jpe?g|png/.test(blob.type))return blob;const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||blob),'image/jpeg',.88))}catch(e){return blob}}
+async function pdfPageImg(pdf,i,scale){const pg=await pdf.getPage(i);const vp=pg.getViewport({scale:scale||2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+async function ocrPages(getImg,n,o={}){
+ if(!S)throw new Error('Claude is not connected, so scans and photos cannot be read here yet.');
+ const lim=await S.limits().catch(()=>null);const per=Math.min(lim?.images?.maxCount||0,3);if(!per)throw new Error('This view cannot send images to Claude.');
+ const parts=[];for(let i=1;i<=n;i+=per){const imgs=[];for(let j=i;j<Math.min(i+per,n+1);j++)imgs.push(await getImg(j));const z=i+imgs.length-1;
+  if(o.onProg)o.onProg(i,z,n);
+  const {text}=await S(OCR_RULES+`\n\n${imgs.length===1?`This image is page ${i}`:`These ${imgs.length} images are pages ${i} to ${z}, in order,`} of a document of ${n} page${n>1?'s':''}.`,{images:imgs,modelTier:'complex',signal:o.signal});
+  let t=String(text||'').trim();if(!/\[Page \d+\]/.test(t))t=`[Page ${i}]\n`+t;parts.push(t)}
+ return parts.join('\n\n')}
+function ocrSplit(text,n){const pages=[];let cur=0;const re=/\[Page (\d+)\]\n?/g;let m,last=0,lastN=1;const t=text||'';
+ while((m=re.exec(t))){const seg=t.slice(last,m.index);if(cur||seg.trim())pages[lastN-1]=((pages[lastN-1]||'')+seg).trim();lastN=+m[1]||lastN+1;last=re.lastIndex;cur=1}
+ pages[lastN-1]=((pages[lastN-1]||'')+t.slice(last)).trim();
+ const N=Math.max(n||0,pages.length);for(let i=0;i<N;i++)pages[i]=pages[i]||'';return pages}
+function ocrJoin(pages){return pages.map((t,i)=>`[Page ${i+1}]\n${(t||'').trim()}`).join('\n\n')}
+function ocrWarn(r){return r&&r.unclear?` ${r.unclear} word${r.unclear===1?' was':'s were'} hard to read and ${r.unclear===1?'is':'are'} marked [?like this?]. Check ${r.unclear===1?'it':'them'} against the original before relying on ${r.unclear===1?'it':'them'}.`:''}
+async function readImageFiles(fs,onProg){for(const f of fs)if(f.size>20e6)throw new Error(f.name+' is over 20 MB. Use a smaller copy.');const text=await ocrPages(j=>imgPrep(fs[j-1]),fs.length,{onProg});return{text,unclear:ocrUnclear(text),ocr:true}}
+async function readAnyFile(f,onProg){const ext=(f.name.split('.').pop()||'').toLowerCase();
+ if(ext==='pdf'){if(!window.pdfjsLib)throw new Error('The PDF reader did not load. Check your connection and reload.');const buf=await f.arrayBuffer();const r=await readPdf(buf);if(!r.scanned)return{text:r.text,unclear:0};
+  const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;const n=Math.min(pdf.numPages,40);const text=await ocrPages(j=>pdfPageImg(pdf,j,2),n,{onProg});return{text,unclear:ocrUnclear(text),ocr:true,more:pdf.numPages>n?pdf.numPages:0}}
+ if(ext==='docx'){if(!window.mammoth)throw new Error('The Word reader did not load. Check your connection and reload.');return{text:(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value,unclear:0}}
+ if(ext==='txt'||ext==='md')return{text:await f.text(),unclear:0};
+ if(IMGX.includes(ext))return readImageFiles([f],onProg);
+ if(ext==='doc')throw new Error('Old .doc format: open it in Word and save as .docx or PDF.');
+ throw new Error('Use a PDF, Word (.docx) or text file, or a photo (JPG or PNG).')}
+function noPages(t){return (t||'').replace(/\[Page \d+\]\n?/g,'')}
+function progMsg(a,z,n){return n>1?`Reading page${a===z?'':'s'} ${a===z?a:a+'–'+z} of ${n} with Claude…`:'Reading the image with Claude…'}
+function joinPhotos(imgs){if(imgs.length<2)return false;const list=imgs.map((f,i)=>`${i+1}. ${f.name}`).join('\n');return confirm(`Join these ${imgs.length} photos into one document, as pages in this order?\n\n${list}\n\nChoose Cancel to keep them as separate documents.`)}
+
 async function addFiles(files){
  if(!M||M.sample){openNew();return}
+ files=[...files];const imgs=files.filter(f=>IMGX.includes((f.name.split('.').pop()||'').toLowerCase())).sort((a,b)=>natCmp(a.name,b.name));
+ if(joinPhotos(imgs)){files=files.filter(f=>!imgs.includes(f));
+  const n=M.next||(M.docs.length+1);M.next=n+1;const d={id:pad(n),name:imgs[0].name,kind:'',title:`Photographed document (${imgs.length} pages)`,date:'',text:'',pages:imgs.length,status:'reading',events:[],assertions:[]};M.docs.push(d);renderDocs();
+  try{const big=imgs.find(f=>f.size>20e6);if(big)throw new Error(big.name+' is over 20 MB. Use a smaller copy.');const bufs=[];for(const f of imgs)bufs.push(await f.arrayBuffer());d.imgs=imgs.map(f=>f.type||'image/jpeg');d.names=imgs.map(f=>f.name);blobs()[d.id]=bufs;d.status='scanned'}
+  catch(e){d.status='error';d.err=e.message||String(e)}M.stale=true;save();renderDocs()}
  for(const f of files){
   const n=M.next||(M.docs.length+1);M.next=n+1;const d={id:pad(n),name:f.name,kind:'',title:f.name,date:'',text:'',pages:0,status:'reading',events:[],assertions:[]};M.docs.push(d);renderDocs();
   try{const ext=f.name.split('.').pop().toLowerCase();
    if(ext==='pdf'){if(!window.pdfjsLib)throw new Error('The PDF reader did not load. Check your connection and reload.');const buf=await f.arrayBuffer();const r=await readPdf(buf);d.text=r.text;d.pages=r.pages;if(r.scanned){d.status='scanned';if(buf.byteLength<30e6)blobs()[d.id]=buf}else d.status='read'}
    else if(ext==='docx'){if(!window.mammoth)throw new Error('The Word reader did not load. Check your connection and reload.');const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});d.text=r.value;d.status='read'}
    else if(ext==='txt'||ext==='md'){d.text=await f.text();d.status='read'}
-   else if(['jpg','jpeg','png','webp'].includes(ext)){const buf=await f.arrayBuffer();if(buf.byteLength>20e6)throw new Error('Image is over 20 MB. Use a smaller copy.');d.img=f.type||'image/jpeg';blobs()[d.id]=buf;d.status='scanned'}
+   else if(IMGX.includes(ext)){const buf=await f.arrayBuffer();if(buf.byteLength>20e6)throw new Error('Image is over 20 MB. Use a smaller copy.');d.img=f.type||'image/jpeg';d.pages=1;blobs()[d.id]=buf;d.status='scanned'}
    else if(ext==='doc'){throw new Error('Old .doc format: open it in Word and save as .docx or PDF.')}
-   else throw new Error('This file type is not supported. Use PDF, .docx or .txt.');
+   else throw new Error('This file type is not supported. Use PDF, .docx, .txt or a photo (JPG, PNG).');
    if(d.status==='read'&&!d.text.trim())d.status='scanned';
   }catch(e){d.status='error';d.err=e.message||String(e)}
   M.stale=true;save();renderDocs()}
  render()}
 
+let pdfCache={};
+async function docPdf(d){const b=blobs()[d.id];if(!b||d.img||d.imgs)return null;if(pdfCache[d.id])return pdfCache[d.id];return pdfCache[d.id]=await pdfjsLib.getDocument({data:b.slice(0)}).promise}
+async function docPageImg(d,i,scale){const b=blobs()[d.id];if(!b)return null;
+ if(d.imgs)return b[i-1]?new Blob([b[i-1]],{type:d.imgs[i-1]||'image/jpeg'}):null;
+ if(d.img)return new Blob([b],{type:d.img});
+ if(!window.pdfjsLib)return null;const pdf=await docPdf(d);return i<=pdf.numPages?pdfPageImg(pdf,i,scale||2):null}
 async function ocr(d){
- if(!S){alert0();return}const buf=blobs()[d.id];if(!buf){d.err='Re-upload this file to read it.';renderDocs();return}
- const lim=await S.limits().catch(()=>null);const per=Math.min(lim?.images?.maxCount||0,5);if(!per){d.err='This view cannot send images to Claude.';renderDocs();return}
- if(d.img){d.status='ocr';d.prog='Reading the image…';renderDocs();
-  try{const {text}=await S(`This image is a document from a Ghanaian legal file (it may be a deed, a receipt, a letter or a site plan). Transcribe all the text exactly as written. If it is a site plan or map, after the text add a section "PLAN DETAILS:" listing exactly as shown: plan number, area or acreage, dimensions, boundary neighbours on each side, coordinates, scale, surveyor, dates and any stamps. Do not guess anything that is not visible; write [illegible] where needed.`,{images:[new Blob([buf],{type:d.img})],modelTier:'default'});d.text=text;d.status='read';d.ocr=true;M.stale=true}
-  catch(e){d.status='scanned';d.err=errText(e)}d.prog='';save();renderDocs();render();return}
- const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;const max=Math.min(pdf.numPages,30);let parts=[];d.status='ocr';renderDocs();
- try{for(let i=1;i<=max;i+=per){const imgs=[];for(let j=i;j<Math.min(i+per,max+1);j++){const pg=await pdf.getPage(j);const vp=pg.getViewport({scale:1.6});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;imgs.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))}
-   d.prog=`Reading pages ${i}–${i+imgs.length-1} of ${max}`;renderDocs();
-   const {text}=await S(`These ${imgs.length} images are consecutive scanned pages (pages ${i} to ${i+imgs.length-1}) of a legal document. Transcribe all the text exactly as written, keeping paragraph numbers. Start each page with a line "[Page N]". Do not summarise, correct or add anything. If a word is illegible write [illegible].`,{images:imgs,modelTier:'default'});parts.push(text)}
-  d.text=parts.join('\n\n');d.status='read';d.ocr=true;d.prog='';if(pdf.numPages>max)d.err=`Only the first ${max} of ${pdf.numPages} pages were read.`;delete blobs()[d.id];M.stale=true}
- catch(e){d.status='scanned';d.prog='';d.err=errText(e)}save();renderDocs();render()}
+ if(!S){alert0();return}const b=blobs()[d.id];if(!b){d.err='Re-upload this file to read it.';renderDocs();return}
+ d.status='ocr';d.err='';d.prog='Getting ready…';renderDocs();
+ try{let n,get,more=0;
+  if(d.imgs||d.img){n=d.imgs?d.imgs.length:1;get=async j=>imgPrep(await docPageImg(d,j))}
+  else{if(!window.pdfjsLib)throw new Error('The PDF reader did not load. Check your connection and reload.');const pdf=await docPdf(d);n=Math.min(pdf.numPages,40);if(pdf.numPages>n)more=pdf.numPages;get=j=>pdfPageImg(pdf,j,2)}
+  const text=await ocrPages(get,n,{onProg:(a,z,t)=>{d.prog=progMsg(a,z,t);renderDocs()}});
+  d.text=text;d.status='read';d.ocr=true;d.pages=d.pages||n;d.unclear=ocrUnclear(text);d.checked=!d.unclear;if(more)d.err=`Only the first ${n} of ${more} pages were read.`;M.stale=true}
+ catch(e){d.status='scanned';d.err=errText(e)}d.prog='';save();renderDocs();render()}
+
+/* check-the-reading view */
+const OC={d:null,pages:[],i:0,url:'',zoom:false};
+async function openCheck(id){const d=docById(id);if(!d||!d.text)return;lastFocus=document.activeElement;
+ OC.d=d;OC.pages=ocrSplit(d.text,d.pages||0);OC.i=Math.max(0,OC.pages.findIndex(t=>ocrUnclear(t)));OC.zoom=false;
+ if(dr.classList.contains('on'))closeDoc();$('#ocrm').classList.add('on');ocrRender();const ta=$('#ocrt');if(ta)ta.focus()}
+function ocrRead(){const ta=$('#ocrt');if(ta&&OC.d)OC.pages[OC.i]=ta.value}
+function ocrChips(){const t=OC.pages[OC.i]||'';const u=[...t.matchAll(UNC_RE)];
+ return u.length?`<span class="note">Unclear on this page:</span>`+u.map((m,k)=>`<button type="button" class="chip" data-u="${k}" title="Show it in the text">${esc(m[1]||'?')}</button>`).join(''):`<span class="note">No unclear words left on this page.</span>`}
+function ocrRender(){const d=OC.d;if(!d)return;const N=OC.pages.length,left=OC.pages.reduce((k,t)=>k+ocrUnclear(t),0);const hasImg=!!blobs()[d.id];
+ $('#ocrsub').textContent=`${d.id} · ${d.title||d.name} · ${left?left+' unclear word'+(left===1?'':'s')+' left':'no unclear words left'}`;
+ $('#ocrb').innerHTML=`<div class="ocrnav"><div class="row" style="gap:6px;align-items:center"><button type="button" class="btn ghost sm" data-o="prev"${OC.i?'':' disabled'}>‹ Previous</button><strong>Page ${OC.i+1} of ${N}</strong><button type="button" class="btn ghost sm" data-o="next"${OC.i<N-1?'':' disabled'}>Next ›</button></div>${left?`<button type="button" class="btn ghost sm" data-o="nextu">Next unclear word</button>`:''}</div>
+ <div class="ocrgrid" style="margin-top:10px"><div><div class="ocrimg${OC.zoom?' zoom':''}" id="ocri">${hasImg?'<p class="note" style="padding:20px">Loading the page…</p>':'<p class="note" style="padding:20px">The original is not kept on this device, so the page cannot be shown. Check against your paper copy.</p>'}</div>${hasImg?`<p class="note" style="margin:6px 0 0">Tap the page to zoom in or out.</p>`:''}</div>
+ <div><label class="note" for="ocrt">What Claude read on this page. Correct it to match the page.</label><textarea id="ocrt" class="ocrtext" spellcheck="false">${esc(OC.pages[OC.i]||'')}</textarea><div class="ocrchips" id="ocrc">${ocrChips()}</div></div></div>
+ <p class="note" style="margin:10px 0 0">Where you see <mark class="unc" style="background:#ffe9a8">[?word?]</mark>, Claude was not sure. Type the right word in its place and delete the brackets. Leave [illegible] where you cannot read it either.</p>
+ <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn ghost" data-o="acc">Accept Claude's readings on this page</button><button type="button" class="btn" data-o="done">Save and close</button></div>`;
+ if(hasImg)ocrImg()}
+async function ocrImg(){const d=OC.d,i=OC.i;try{const b=await docPageImg(d,i+1,1.6);if(OC.d!==d||OC.i!==i)return;const box=$('#ocri');if(!box)return;
+  if(!b){box.innerHTML='<p class="note" style="padding:20px">This page could not be shown.</p>';return}
+  if(OC.url)URL.revokeObjectURL(OC.url);OC.url=URL.createObjectURL(b);box.innerHTML=`<img src="${OC.url}" alt="Page ${i+1} of the original">`}
+ catch(e){const box=$('#ocri');if(box)box.innerHTML='<p class="note" style="padding:20px">This page could not be shown.</p>'}}
+function ocrSave(done){ocrRead();const d=OC.d;if(!d)return;const t=ocrJoin(OC.pages);if(t!==d.text){d.text=t;M.stale=true}d.unclear=ocrUnclear(t);if(done||!d.unclear)d.checked=true;save();renderDocs();render()}
+function closeCheck(done){ocrSave(done);$('#ocrm').classList.remove('on');if(OC.url){URL.revokeObjectURL(OC.url);OC.url=''}OC.d=null;if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}
+$('#ocrb').addEventListener('click',e=>{const b=e.target.closest('[data-o],[data-u]'),im=e.target.closest('#ocri img');
+ if(im){OC.zoom=!OC.zoom;$('#ocri').classList.toggle('zoom',OC.zoom);return}if(!b)return;
+ if(b.dataset.u!=null){const ta=$('#ocrt');const u=[...ta.value.matchAll(UNC_RE)][+b.dataset.u];if(u){ta.focus();ta.setSelectionRange(u.index,u.index+u[0].length);const lh=ta.scrollHeight/Math.max(1,ta.value.split('\n').length);ta.scrollTop=Math.max(0,ta.value.slice(0,u.index).split('\n').length*lh-60)}return}
+ const o=b.dataset.o;ocrRead();
+ if(o==='prev'&&OC.i>0){OC.i--;ocrRender()}
+ if(o==='next'&&OC.i<OC.pages.length-1){OC.i++;ocrRender()}
+ if(o==='nextu'){const N=OC.pages.length;for(let k=0;k<N;k++){const j=(OC.i+k)%N;if(ocrUnclear(OC.pages[j])){const go=j!==OC.i;OC.i=j;if(go)ocrRender();const c=$('#ocrc [data-u="0"]');if(c)c.click();break}}}
+ if(o==='acc'){OC.pages[OC.i]=(OC.pages[OC.i]||'').replace(UNC_RE,'$1');ocrRender()}
+ if(o==='done')closeCheck(true)});
+$('#ocrb').addEventListener('input',e=>{if(e.target.id==='ocrt'){OC.pages[OC.i]=e.target.value;$('#ocrc').innerHTML=ocrChips();const left=OC.pages.reduce((k,t)=>k+ocrUnclear(t),0);$('#ocrsub').textContent=`${OC.d.id} · ${OC.d.title||OC.d.name} · ${left?left+' unclear word'+(left===1?'':'s')+' left':'no unclear words left'}`}});
+$('#ocrx').addEventListener('click',()=>closeCheck(false));
+$('#ocrm').addEventListener('click',e=>{if(e.target.id==='ocrm')closeCheck(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ocrm').classList.contains('on'))closeCheck(false)});
 
 /* ---------- analysis ---------- */
 let actl=null;
@@ -837,7 +937,7 @@ function lawCandidates(text,n){const words=[...new Set(norm(text).split(/[^a-z]+
 const STOP=new Set('which their there about would should these those other under after before where being between shall party parties plaintiff defendant document documents court claim claims matter state stated dated letter section within without against further'.split(' '));
 function docPrompt(d,part,total,chunk){return `You are a careful ${M.type==='adv'?'legal':'litigation'} assistant for a lawyer in Ghana. Read ONE document from a ${M.type==='adv'?'client file':'case file'} and extract structured information. Use only what the document says. Never invent facts.
 Matter: ${M.name}. ${matterLine(M)}. We act for: ${M.side}.${M.desc?' About: '+M.desc:''}${AR(M).g?'\n'+AR(M).g:''}
-Document ID: ${d.id}. File name: ${d.name}.${total>1?` This is part ${part} of ${total} of the document.`:''}
+Document ID: ${d.id}. File name: ${d.name}.${ocrNote(d)}${total>1?` This is part ${part} of ${total} of the document.`:''}
 
 Reply with only a JSON object in this shape:
 {"kind":"one of: ${kindsOf(M).join(' | ')}","title":"short title, e.g. Statement of defence","date":"YYYY-MM-DD, or null","author":"who wrote or made it, or null","summary":"2-3 plain sentences on what it is and why it matters","events":[{"date":"YYYY-MM-DD, or YYYY-MM or YYYY if that is all it gives","event":"one plain sentence","status":"est | alleg | view | unver","quote":"exact words copied from the document, max 30 words"}],"assertions":[{"topic":"2-5 words, e.g. date of first complaint","claim":"what this document says on it","quote":"exact words copied from the document, max 30 words"}]}
@@ -889,6 +989,7 @@ async function runAnalysis(){
  if(!S){alert0();return}if(!M||M.sample)return;
  const todo=M.docs.filter(d=>d.status==='read'||(d.status==='done'&&d.done!==d.text.length));
  const ready=M.docs.filter(d=>d.status==='read'||d.status==='done');if(!ready.length){toast('Add documents first.');$('#prog').classList.add('on');return}
+ const unc=todo.filter(d=>d.ocr&&!d.checked&&ocrUnclear(d.text));if(unc.length&&!confirm(`Some words read from scans or handwriting are still marked unclear:\n\n${unc.map(d=>`${d.id} ${d.title||d.name}: ${ocrUnclear(d.text)} unclear`).join('\n')}\n\nAnalyse anyway? Choose Cancel to check them first with "Check the reading".`))return;
  actl=new AbortController();$('#analyse').disabled=true;$('#stopa').hidden=false;$('#prog').classList.add('on');
  const steps=todo.length+1;let k=0;const tick=t=>{$('#pfill').style.width=(k/steps*100)+'%';toast(t)};
  try{for(const d of todo){tick(`Reading ${d.id} (${k+1} of ${todo.length}): ${d.name}`);d.status='working';renderDocs();try{await analyseDoc(d)}catch(e){if(e&&e.code==='cancelled')throw e;d.status='read';d.err=errText(e);if(['not_granted','sampling_disabled','rate_limited','session_expired','bad_key','no_credit','offline','busy'].includes(e&&e.code))throw e}k++;save();renderDocs()}
@@ -919,12 +1020,12 @@ function renderOverview(){const a=M.analysis,v=$('#v-overview');
  <div><div class="card" style="margin-bottom:20px"><h3>What's in the file</h3><div class="bars">${Object.entries(counts).sort((x,y)=>y[1]-x[1]).map(([k,n])=>`<div><span>${esc(k)}</span><i style="width:${n/mx*100}%"></i><em>${n}</em></div>`).join('')}</div></div>
  <div class="card"><h3>Needs your attention</h3>${openCx().map(([c])=>`<div class="flag"><span class="sev ${c.priority}"></span><div><a href="#contradictions">${esc(c.title)}</a><div class="note">${esc(c.priority)} priority${c.side?' · hurts '+(c.side==='ours'?'our case':c.side==='theirs'?'their case':'neither side clearly'):''}</div></div></div>`).join('')||'<p class="note">All items reviewed.</p>'}
  ${M.sample?'':`<button class="btn ghost sm" id="delm" style="margin-top:14px">Delete this matter</button>`}</div></div></div>`}
-const SLAB={reading:'Reading…',read:'Ready to analyse',scanned:'Needs reading: scanned or image',ocr:'Reading scanned pages…',working:'Analysing…',done:'Analysed',error:'Could not read'};
+const SLAB={reading:'Reading…',read:'Ready to analyse',scanned:'Needs reading: scanned, photo or handwriting',ocr:'Reading scanned pages…',working:'Analysing…',done:'Analysed',error:'Could not read'};
 const DLEDE={criminal:'Add the charge sheet, statements to the police, witness statements, exhibits, medical or forensic reports, court orders and your notes.',family:'Add the petition or writ, affidavits, marriage and birth records, wills, financial records, correspondence and your notes.',employment:'Add the employment contract, letters of appointment and termination, pay records, the staff handbook or collective agreement, correspondence and your notes.',corporate:'Add the agreements, the constitution, company search reports, resolutions, licences, financial statements, correspondence and your notes.',intl:'Add the treaties or instruments, correspondence, government documents, reports and your notes.',advisory:'Add the documents the client has given you, correspondence and your notes.'};
 function renderDocs(){if(!M)return;const T=M.type==='title',A=M.type==='adv';$('#dh').textContent=T?'Title documents':A?'Documents':'Case file';$('#dlede').textContent=T?'Add indentures, leases, deeds of assignment, site plans, search reports, land certificates, consents and receipts. PDF, Word, text and photos or scans (JPG, PNG) work.':DLEDE[areaOf(M)]?DLEDE[areaOf(M)]+' PDF, Word (.docx), text and image files work. Old .doc files need saving as .docx or PDF first.':'Add the pleadings, witness statements, exhibits, correspondence and notes. PDF, Word (.docx), text and image files work. Old .doc files need saving as .docx or PDF first.';$('#analyse').textContent=T?'Analyse title documents':A?'Analyse documents':'Analyse case file';
  $('#dcount').textContent=M.docs.length?`${M.docs.length} document${M.docs.length>1?'s':''}`:'';
  $('#analyse').disabled=!!actl||M.sample;$('#smpnote').hidden=!M.sample;$('#drop').style.display=M.sample?'none':'';
- $('#dlist').innerHTML=M.docs.map(d=>`<div class="di"><span class="id">${esc(d.id)}</span><div><span class="nm">${esc(d.title||d.name)}</span><small>${[d.kind,d.date&&fmtDate(d.date),d.pages&&d.pages+' pages',d.text&&Math.round(d.text.split(/\s+/).length).toLocaleString()+' words',d.ocr&&'read from scans'].filter(Boolean).map(esc).join(' · ')}</small><small style="color:${d.status==='error'||d.status==='scanned'?'var(--red)':'var(--mute)'}">${esc(d.prog||SLAB[d.status]||'')}${d.err?' · '+esc(d.err):''}</small></div><div class="row act">${d.text?`<button class="btn ghost sm" data-open="${esc(d.id)}">Open</button>`:''}${d.status==='scanned'&&!M.sample?`<button class="btn sm" data-ocr="${esc(d.id)}">${d.img?'Read image with Claude':'Read scans with Claude'}</button>`:''}${M.sample?'':`<button class="btn ghost sm" data-del="${esc(d.id)}" aria-label="Remove ${esc(d.id)}">Remove</button>`}</div></div>`).join('')||'<p class="note" style="padding:14px 0">No documents yet.</p>'}
+ $('#dlist').innerHTML=M.docs.map(d=>`<div class="di"><span class="id">${esc(d.id)}</span><div><span class="nm">${esc(d.title||d.name)}</span><small>${[d.kind,d.date&&fmtDate(d.date),d.pages&&d.pages+' pages',d.text&&Math.round(d.text.split(/\s+/).length).toLocaleString()+' words',d.ocr&&'read from scans',d.imgs&&!d.ocr&&d.imgs.length+' photos joined'].filter(Boolean).map(esc).join(' · ')}</small><small style="color:${d.status==='error'||d.status==='scanned'?'var(--red)':'var(--mute)'}">${esc(d.prog||SLAB[d.status]||'')}${d.err?' · '+esc(d.err):''}</small>${d.ocr&&!d.checked&&ocrUnclear(d.text)&&d.status!=='ocr'?`<small style="color:#8a5a00">${ocrUnclear(d.text)} unclear word${ocrUnclear(d.text)===1?'':'s'} to check against the original</small>`:''}</div><div class="row act">${d.text?`<button class="btn ghost sm" data-open="${esc(d.id)}">Open</button>`:''}${d.ocr&&d.text&&!M.sample&&d.status!=='ocr'?`<button class="btn ${!d.checked&&ocrUnclear(d.text)?'':'ghost '}sm" data-chk="${esc(d.id)}">Check the reading</button>`:''}${d.status==='scanned'&&!M.sample?`<button class="btn sm" data-ocr="${esc(d.id)}">${d.imgs?'Read photos with Claude':d.img?'Read image with Claude':'Read scans with Claude'}</button>`:''}${M.sample?'':`<button class="btn ghost sm" data-del="${esc(d.id)}" aria-label="Remove ${esc(d.id)}">Remove</button>`}</div></div>`).join('')||'<p class="note" style="padding:14px 0">No documents yet.</p>'}
 let tlf='all';
 function renderTL(){const ev=events();
  $('#tlf').innerHTML=[['all',`All ${ev.length}`],...Object.entries(ST)].map(([k,l])=>`<button class="chip${k===tlf?' on':''}" data-f="${k}">${l}</button>`).join('');
@@ -1058,7 +1159,7 @@ const TKINDS=['Indenture','Lease','Deed of assignment','Site plan','Search repor
 const DEFAULT_CHECK=['Official search at the Lands Commission (Land Registration Division)','Search at the Customary Land Secretariat for the land-owning stool, skin or family','Confirm who holds the allodial title and the grantor\'s capacity','Confirm consents: principal family members, stool elders, or the allodial owner','Verify the site plan and coordinates with the Survey and Mapping Division','Compare the site plan with any competing plans for overlap','Search the court registries for pending suits over the land','Site inspection: occupation, structures, boundaries and neighbours','Check spousal consent where the transferor acquired the land during marriage (Land Act s. 47)','Confirm each instrument in the chain is stamped and registered','Check receipts and that the full consideration was paid','Check land use and planning restrictions with the local assembly'];
 function titleDocPrompt(d,chunk){return `You are a careful Ghanaian conveyancing lawyer investigating title to land. Read ONE document and extract what it says. Use only the document. Never invent anything; leave a field empty if the document does not say.
 Matter: ${M.name}. Property: ${M.location||'not stated'}. We act for: ${M.side}.
-Document ID: ${d.id}. File name: ${d.name}.
+Document ID: ${d.id}. File name: ${d.name}.${ocrNote(d)}
 
 Reply with only JSON:
 {"kind":"one of: ${TKINDS.join(' | ')}","title":"short title","date":"YYYY-MM-DD or null","summary":"2-3 sentences",
@@ -1200,8 +1301,10 @@ function openDoc(id,quote){const d=docById(id);if(!d)return;lastFocus=document.a
  let body=esc(d.text||'(No text)');
  if(quote){const w=norm(quote).replace(/^["']|["']$/g,'').split(' ').slice(0,12).map(x=>esc(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/&#39;/g,"(?:&#39;|’|‘)").replace(/&quot;/g,'(?:&quot;|“|”)').replace(/-/g,'[-–—]'));
   if(w.length){try{const re=new RegExp(w.join('\\s+'),'i');body=body.replace(re,m=>`<mark id="hit">${m}</mark>`)}catch(e){}}}
- $('#dbody').innerHTML=`${d.summary?`<div class="card" style="margin-bottom:14px"><p style="margin:0">${esc(d.summary)}</p></div>`:''}<p class="note">${esc(d.name)}${d.pages?' · '+d.pages+' pages':''}</p><div class="paper">${body}</div>`;
+ const nu=d.ocr?ocrUnclear(d.text):0;body=body.replace(/\[\?([^\]<]*?)\?\]/g,'<mark class="unc" title="Unclear reading">[?$1?]</mark>');
+ $('#dbody').innerHTML=`${d.summary?`<div class="card" style="margin-bottom:14px"><p style="margin:0">${esc(d.summary)}</p></div>`:''}<p class="note">${esc(d.name)}${d.pages?' · '+d.pages+' pages':''}${d.ocr?' · read from scans by Claude':''}</p>${d.ocr&&M&&!M.sample?`<div class="rwarn" style="margin:0 0 12px">${nu?`${nu} word${nu===1?' is':'s are'} marked as unclear. `:''}This text was read by machine from a scan or handwriting. Check it against the original before you rely on it. <button type="button" class="btn sm" data-ochk="${esc(d.id)}" style="margin-left:6px">Check the reading</button></div>`:''}<div class="paper">${body}</div>`;
  dr.classList.add('on');$('#dclose').focus();const h=$('#hit');if(h)h.scrollIntoView({block:'center'})}
+$('#dbody').addEventListener('click',e=>{const b=e.target.closest('[data-ochk]');if(b)openCheck(b.dataset.ochk)});
 const caseCache={};
 async function openCase(i){const c=LAW.c[i];if(!c)return;lastFocus=document.activeElement;
  $('#dmeta').textContent='Case · '+(c[2]||'');$('#dtitle').textContent=c[0];
@@ -1253,9 +1356,9 @@ const drop=$('#drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(
 drop.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
 $('#analyse').addEventListener('click',runAnalysis);$('#smpnew').addEventListener('click',()=>openNew());
 $('#stopa').addEventListener('click',()=>actl&&actl.abort());
-$('#dlist').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),r=e.target.closest('[data-del]'),c=e.target.closest('[data-ocr]');
- if(o)openDoc(o.dataset.open);if(c)ocr(docById(c.dataset.ocr));
- if(r){M.docs=M.docs.filter(d=>d.id!==r.dataset.del);delete blobs()[r.dataset.del];M.stale=true;save();render()}});
+$('#dlist').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),r=e.target.closest('[data-del]'),c=e.target.closest('[data-ocr]'),k=e.target.closest('[data-chk]');
+ if(o)openDoc(o.dataset.open);if(c)ocr(docById(c.dataset.ocr));if(k)openCheck(k.dataset.chk);
+ if(r){M.docs=M.docs.filter(d=>d.id!==r.dataset.del);delete blobs()[r.dataset.del];delete pdfCache[r.dataset.del];M.stale=true;save();render()}});
 $('#tlf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tlf=b.dataset.f;renderTL()});
 $('#cxs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const i=+b.dataset.r;M.reviewed=M.reviewed||[];M.reviewed=M.reviewed.includes(i)?M.reviewed.filter(x=>x!==i):M.reviewed.concat(i);save();render();location.hash='contradictions'});
 $('#presets').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)ask(b.dataset.q)});
@@ -1841,7 +1944,7 @@ function noteHtml(h,n){const s=rst(h),m=rMat(h);const qc=quoteCheck(n);
   <div class="row rsave">${m?(m.sample?'':`<button type="button" class="btn ghost sm" data-r="save">${(m.research||[]).some(x=>x.id===n.id)?'Saved to this matter':'Save to this matter'}</button>`):own.length?`<select data-r="mto" aria-label="Matter to save to">${own.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select><button type="button" class="btn ghost sm" data-r="saveto">Save to matter</button>`:''}<button type="button" class="btn ghost sm" data-r="word">Download as Word</button><button type="button" class="btn ghost sm" data-r="copy">Copy</button></div>`}
  return body}
 function upsHtml(){return `<div class="card" style="margin-bottom:14px"><h3>Add your own texts</h3><p class="note" style="margin-top:0">Judgments, Acts, regulations or articles that are not in the library. Research searches them alongside the library, and notes cite them as your uploads. They stay on this computer and are not shared with your firm. Only add texts you are allowed to use.</p>
- <label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer">Choose files (PDF with text, Word or text)<input type="file" data-r="upf" multiple accept=".pdf,.docx,.txt,.md" hidden></label><p class="note" data-r="upst" role="status"></p></div>`+
+ <label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer">Choose files (PDF, Word, text or photos)<input type="file" data-r="upf" multiple accept=".pdf,.docx,.txt,.md,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden></label><p class="note" data-r="upst" role="status"></p></div>`+
  (RUPS.length?RUPS.map(u=>`<div class="rr"><span class="rkind up">Your upload</span><div><input class="rtitle" data-uren="${esc(u.id)}" value="${esc(u.title)}" aria-label="Title"><small>${esc(u.name)} · ${Math.round(u.text.length/1000)}k characters · added ${new Date(u.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</small></div><span class="row" style="gap:6px"><button type="button" class="btn ghost sm" data-open="u:${esc(u.id)}">Read</button><button type="button" class="btn ghost sm" data-udel="${esc(u.id)}">Delete</button></span></div>`).join(''):'<p class="note">Nothing added yet.</p>')}
 function rSet(h,msg){const s=rst(h);s.msg=msg||'';const el=rHost(h);const p=el&&el.querySelector('.rmsg');if(p)p.textContent=s.msg}
 function rTab(h,t){rst(h).tab=t;renderRes(h)}
@@ -1888,15 +1991,15 @@ function findNote(id,where,h){if(where==='saved'){const m=rMat(h);return m&&(m.r
 async function delNote(id,where,h){if(where==='saved'){const m=rMat(h);if(!m)return;m.research=(m.research||[]).filter(x=>x.id!==id);save()}
  else{RNOTES=RNOTES.filter(x=>x.id!==id);try{await ridb('n','readwrite',st=>st.delete(id))}catch(e){}}
  for(const k in RS)if(RS[k].note&&RS[k].note.id===id&&where!=='saved')RS[k].note=null;rAll()}
-async function addUploads(h,files){const el=rHost(h);const st=()=>el.querySelector('[data-r="upst"]');let ok=0,errs=[];
- for(const f of files){const ext=(f.name.split('.').pop()||'').toLowerCase();if(st())st().textContent='Reading '+f.name+'…';let text='';
-  try{if(ext==='pdf'){if(!window.pdfjsLib)throw new Error('The PDF reader did not load. Check your connection and reload.');const r=await readPdf(await f.arrayBuffer());if(r.scanned)throw new Error('looks scanned, so its words cannot be read. Use a Word version or a PDF with text.');text=r.text.replace(/\[Page \d+\]\n?/g,'')}
-   else if(ext==='docx'){if(!window.mammoth)throw new Error('The Word reader did not load. Check your connection and reload.');text=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
-   else if(ext==='txt'||ext==='md')text=await f.text();else throw new Error('is not a PDF, Word (.docx) or text file.');
-   text=text.trim();if(text.length<200)throw new Error('has too little text to search.');
-   const u={id:rid(),name:f.name,title:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim(),text:text.slice(0,3000000),at:Date.now()};await ridb('u','readwrite',s=>s.put(u));RUPS.unshift(u);ok++}
+async function addUploads(h,files){const el=rHost(h);const st=()=>el.querySelector('[data-r="upst"]');let ok=0,errs=[],warn='';
+ files=[...files];const imgs=files.filter(f=>IMGX.includes((f.name.split('.').pop()||'').toLowerCase())).sort((a,b)=>natCmp(a.name,b.name));let groups=files.map(f=>[f]);
+ if(joinPhotos(imgs))groups=[imgs,...files.filter(f=>!imgs.includes(f)).map(f=>[f])];
+ for(const g of groups){const f=g[0];if(st())st().textContent='Reading '+f.name+(g.length>1?` and ${g.length-1} more`:'')+'…';let text='';
+  try{const r=g.length>1?await readImageFiles(g,(a,z,n)=>{if(st())st().textContent=progMsg(a,z,n)}):await readAnyFile(f,(a,z,n)=>{if(st())st().textContent=progMsg(a,z,n)});
+   text=noPages(r.text).trim();if(text.length<200)throw new Error('has too little text to search.');if(r.unclear)warn+=` ${f.name}:${ocrWarn(r)}`;if(r.more)warn+=` ${f.name}: only the first 40 of ${r.more} pages were read.`;
+   const u={id:rid(),name:f.name,title:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim(),text:text.slice(0,3000000),at:Date.now()};if(r.ocr)u.ocr=1;await ridb('u','readwrite',s=>s.put(u));RUPS.unshift(u);ok++}
   catch(e){errs.push(`${f.name} ${e.message&&/^[a-z]/.test(e.message)?e.message:': '+(e.message||'could not be read.')}`)}}
- RIX=null;for(const k in RS)RS[k].res=null;rAll();const p=st();if(p)p.textContent=(ok?`Added ${ok} file${ok===1?'':'s'}. `:'')+errs.join(' ')}
+ RIX=null;for(const k in RS)RS[k].res=null;rAll();const p=st();if(p)p.textContent=(ok?`Added ${ok} file${ok===1?'':'s'}.`:'')+warn+(errs.length?' '+errs.join(' '):'')}
 async function openSrc(key,hl){const [k,a,...rest]=key.split(':');RHL=hl||RHL;lastFocus=document.activeElement;dr.style.zIndex=modalOn()?'40':'';
  if(k==='c'){openCase(+a);return}
  let meta='',title='',body='',extra='';
@@ -2082,7 +2185,7 @@ function citHtml(h){const s=rst(h),cm=s.cm||'doc';
 function citDocHtml(h){const s=rst(h),m=rMat(h),c=s.cdoc||{};const own=m?[...(m.drafts||[]).filter(d=>d.text).map(d=>['d:'+d.id,'Draft: '+(d.title||'Untitled')]),...(m.docs||[]).filter(d=>d.text).map(d=>['f:'+d.id,d.id+' · '+(d.title||d.name)])]:[];
  let x=`<p class="note">Paste a brief, submission, opinion or judgment, or add the file. LEXORA finds each case, Act and quotation it cites and checks them against your library and LEXORA Watch. It finds citations in the usual Ghanaian forms, such as [1972] 1 GLR 209 and section 15 of Act 651, and may miss unusual ones.</p>
  <textarea class="ctext" rows="6" data-c="text" aria-label="Text to check" placeholder="Paste the text here">${esc(c.text||'')}</textarea>
- <div class="rbtns" style="margin-top:8px">${own.length?`<select data-c="own" aria-label="Or pick a document from this matter"><option value="">Or pick a draft or document from this matter…</option>${own.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>`:''}<label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">Add a file<input type="file" data-c="file" accept=".pdf,.docx,.txt,.md" hidden></label><button type="button" class="btn red" data-c="check">Check citations</button></div>`;
+ <div class="rbtns" style="margin-top:8px">${own.length?`<select data-c="own" aria-label="Or pick a document from this matter"><option value="">Or pick a draft or document from this matter…</option>${own.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>`:''}<label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">Add a file<input type="file" data-c="file" accept=".pdf,.docx,.txt,.md,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden></label><button type="button" class="btn red" data-c="check">Check citations</button></div>`;
  if(c.res){const r=c.res,n=k=>r.filter(i=>i.st===k).length;
   if(!r.length)return x+'<p class="note" style="margin-top:14px">No citations found. LEXORA looks for case citations such as [1972] 1 GLR 209 and statute references such as section 15 of the Labour Act, 2003 (Act 651).</p>';
   x+=`<div class="csum">${Object.entries(CST).map(([k,[l,cl]])=>n(k)?`<span class="cbadge ${cl}">${n(k)} ${l.toLowerCase()}</span>`:'').join('')}</div>`;
@@ -2143,10 +2246,9 @@ function citWire(el){const h=el.dataset.rh;
  el.addEventListener('change',async e=>{const t=e.target,c=t.dataset.c,s=rst(h);
   if(c==='lai')(s.claw||(s.claw={})).ai=+t.value;
   if(c==='own'&&t.value){const m=rMat(h);const [k,id]=[t.value[0],t.value.slice(2)];const d=k==='d'?(m.drafts||[]).find(x=>String(x.id)===id):(m.docs||[]).find(x=>x.id===id);if(d){s.cdoc={text:d.text,name:d.title||d.name};renderRes(h);citDocRun(h)}}
-  if(c==='file'&&t.files[0]){const f=t.files[0],ext=(f.name.split('.').pop()||'').toLowerCase();rSet(h,'Reading '+f.name+'…');let text='';
-   try{if(ext==='pdf'){if(!window.pdfjsLib)throw new Error('The PDF reader did not load. Check your connection and reload.');const r=await readPdf(await f.arrayBuffer());if(r.scanned)throw new Error('This PDF looks scanned, so its words cannot be read. Use the Word version.');text=r.text.replace(/\[Page \d+\]\n?/g,'')}
-    else if(ext==='docx'){if(!window.mammoth)throw new Error('The Word reader did not load. Check your connection and reload.');text=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
-    else text=await f.text();s.cdoc={text,name:f.name};renderRes(h);citDocRun(h)}catch(x){rSet(h,x.message||'Could not read that file.')}}})}
+  if(c==='file'&&t.files[0]){const f=t.files[0];rSet(h,'Reading '+f.name+'…');
+   try{const r=await readAnyFile(f,(a,z,n)=>rSet(h,progMsg(a,z,n)));const text=noPages(r.text);s.cdoc={text,name:f.name};renderRes(h);
+    if(r.unclear)rSet(h,'Read from a scan or photo.'+ocrWarn(r)+' Correct them in the box, then press Check citations.');else citDocRun(h)}catch(x){rSet(h,x.message||'Could not read that file.')}}})}
 
 /* ---------- Strategy: case assessment, the other side, options and next steps, hearing preparation ----------
    Law comes only from the library sources (S1…); facts only from the case file (D01…) or what the lawyer typed.
@@ -2389,7 +2491,7 @@ function knFormHtml(){const f=KS.form||(KS.form={kind:'precedent',title:'',area:
  <div class="sgrid"><label class="f">Kind<select data-kf="kind">${Object.entries(KKIND).map(([k,l])=>`<option value="${k}"${f.kind===k?' selected':''}>${l}</option>`).join('')}</select></label><label class="f">Area of practice<select data-kf="area"><option value="">Any</option>${Object.entries(AREAS).map(([k,A])=>`<option value="${k}"${f.area===k?' selected':''}>${esc(A.n)}</option>`).join('')}</select></label>${f.kind==='precedent'?`<label class="f">Use it for<select data-kf="dtype"><option value="">Any document</option>${DTYPES.map(t=>`<option value="${t.k}"${f.dtype===t.k?' selected':''}>${esc(t.n)}</option>`).join('')}</select></label>`:`<label class="f">Tags (optional)<input data-kf="tags" value="${esc(f.tags)}" placeholder="e.g. Land Division, filing, fees"></label>`}</div>
  <label class="f">Title<input data-kf="title" value="${esc(f.title)}" placeholder="${f.kind==='precedent'?'e.g. Our standard tenancy agreement':f.kind==='practice'?'e.g. Filing a writ at the Land Division, Accra':'e.g. How we register a company'}"></label>
  <label class="f">Text<textarea data-kf="body" rows="12" placeholder="Paste or type the text here, or add a file below.">${esc(f.body)}</textarea></label>
- <label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer;align-self:flex-start">Add text from a file (Word, PDF with text, or text)<input type="file" data-k="file" accept=".docx,.pdf,.txt,.md" hidden></label></div>
+ <label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer;align-self:flex-start">Add text from a file (Word, PDF, text or a photo)<input type="file" data-k="file" accept=".docx,.pdf,.txt,.md,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden></label></div>
  <div class="card kscan"><h3 style="margin-top:0">Client details</h3>${sc?(sc.length?`<p class="note" style="margin-top:0">LEXORA found these. Ticked items will be replaced with the placeholder shown. Untick anything that is not a client detail (for example a public authority or a case name). It cannot catch everything: read the text yourself too.</p>${sc.map((x,i)=>`<label class="chk kscanr"><input type="checkbox" data-ks="${i}"${x.on?' checked':''}> <span><b>${esc(x.t)}</b> → ${esc(x.rep)}${x.count>1?` <span class="note">(${x.count} times)</span>`:''}</span></label>`).join('')}<div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn ghost sm" data-k="blank">Replace the ticked items</button></div>`:'<p class="note" style="margin-top:0">LEXORA found no names, sums, addresses or numbers that look like client details. Read the text yourself before you save it.</p>'):`<p class="note" style="margin-top:0">${firm?'Before this is shared with the firm, ':''}LEXORA checks the text for client names, companies, sums, addresses, phone numbers, emails and ID or suit numbers, and offers to replace them.</p>`}
  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn ghost" data-k="scan">${sc?'Check again':'Check for client details'}</button><button type="button" class="btn red" data-k="save"${firm&&!KS.reviewed?' disabled':''}>${KS.edit?'Save changes':firm?(knAdmin()?'Save to firm knowledge':'Send for approval'):'Save'}</button>${KS.edit||f.body?`<button type="button" class="btn ghost" data-k="cancel">Cancel</button>`:''}</div>${firm&&!KS.reviewed?'<p class="note">Check for client details first.</p>':''}${firm&&!knAdmin()?'<p class="note">A firm admin approves new items before the rest of the firm sees them.</p>':''}</div>`}
 function knMatterItems(m){if(!m)return[];const out=[];(m.research||[]).forEach(n=>out.push({label:'Research note: '+n.q,title:n.q,body:()=>noteWord(n).replace(/^[#^]+\s/gm,'')}));
@@ -2414,11 +2516,9 @@ async function knAsk(){const a=KS.ask,q=a.q.trim();if(q.length<5){knSet('Type yo
   n.turns.push({role:'assistant',text});knSet('Done. Click S1, S2… to read the item.')}
  catch(e){if(a.note&&a.note.turns.length===1)a.note=null;knSet(errText(e))}
  finally{a.busy=false;a.live=null;a.ctl=null;renderKn()}}
-async function knFile(f){const ext=(f.name.split('.').pop()||'').toLowerCase();knSet('Reading '+f.name+'…');
- try{let text='';if(ext==='pdf'){if(!window.pdfjsLib)throw new Error('The PDF reader did not load. Check your connection and reload.');const r=await readPdf(await f.arrayBuffer());if(r.scanned)throw new Error('This PDF looks scanned, so its words cannot be read. Use a Word version or a PDF with text.');text=r.text.replace(/\[Page \d+\]\n?/g,'')}
-  else if(ext==='docx'){if(!window.mammoth)throw new Error('The Word reader did not load. Check your connection and reload.');text=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
-  else if(ext==='txt'||ext==='md')text=await f.text();else throw new Error('Choose a PDF, Word (.docx) or text file.');
-  const fm=KS.form;fm.body=text.trim().slice(0,400000);if(!fm.title)fm.title=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();KS.scan=null;KS.reviewed=false;renderKn();knSet('Text added. Now check it for client details.')}
+async function knFile(f){knSet('Reading '+f.name+'…');
+ try{const r=await readAnyFile(f,(a,z,n)=>knSet(progMsg(a,z,n)));const text=noPages(r.text);
+  const fm=KS.form;fm.body=text.trim().slice(0,400000);if(!fm.title)fm.title=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();KS.scan=null;KS.reviewed=false;renderKn();knSet('Text added.'+(r.ocr?' It was read from a scan or photo, so check it against the original.':'')+ocrWarn(r)+(r.more?` Only the first 40 of ${r.more} pages were read.`:'')+' Now check it for client details.')}
  catch(e){knSet(e.message||'The file could not be read.')}}
 function knRead(){const el=knHost();el.querySelectorAll('[data-kf]').forEach(i=>KS.form[i.dataset.kf]=i.value)}
 async function knSaveForm(b){knRead();const f=KS.form;if(f.title.trim().length<3){knSet('Give it a title.');return}if(f.body.trim().length<20){knSet('Add the text.');return}
@@ -2699,15 +2799,13 @@ function renderPrec(){const ps=precs();$('#plist').innerHTML=ps.length?ps.map(p=
  $('#ptype').innerHTML='<option value="any">Any document</option>'+typeOptions('').replace(/<option value="other"[^>]*>[^<]*<\/option>/,'');
  $('#plist').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{savePrecs(precs().filter(p=>p.id!==b.dataset.del));renderPrec();if(M)renderDrafts()})}
 async function addPrec(e){e.preventDefault();const f=$('#pfile').files[0],st=$('#pst');if(!f){st.textContent='Choose a file first.';return}
- const ext=(f.name.split('.').pop()||'').toLowerCase();let text='';st.textContent='Reading…';
- try{if(ext==='pdf'){if(!window.pdfjsLib)throw new Error('The PDF reader did not load.');const r=await readPdf(await f.arrayBuffer());if(r.scanned)throw new Error('This PDF looks scanned, so its words cannot be read. Upload the Word version instead.');text=r.text.replace(/\[Page \d+\]\n?/g,'')}
-  else if(ext==='docx'){if(!window.mammoth)throw new Error('The Word reader did not load.');text=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
-  else if(ext==='txt'||ext==='md')text=await f.text();else throw new Error('Use a Word (.docx), PDF or text file.')}
+ let text='',rr={};st.textContent='Reading…';
+ try{rr=await readAnyFile(f,(a,z,n)=>st.textContent=progMsg(a,z,n));text=noPages(rr.text)}
  catch(x){st.textContent=x.message||'Could not read that file.';return}
  text=text.trim();if(text.length<40){st.textContent='No text found in that file.';return}
  const ps=precs();ps.unshift({id:'p'+Date.now(),name:($('#pname').value.trim()||f.name.replace(/\.[^.]+$/,'')).slice(0,80),type:$('#ptype').value,text:text.slice(0,60000),at:Date.now()});
  if(!savePrecs(ps)){st.textContent='This browser has no room left for more precedents. Remove one and try again.';return}
- $('#pform').reset();st.textContent='Added.';renderPrec();if(M)renderDrafts()}
+ $('#pform').reset();st.textContent='Added.'+(rr.ocr?' It was read from a scan or photo.':'')+ocrWarn(rr);renderPrec();if(M)renderDrafts()}
 
 $('#pform').addEventListener('submit',addPrec);$('#pclose').addEventListener('click',()=>$('#precm').classList.remove('on'));$('#precm').addEventListener('click',e=>{if(e.target.id==='precm')$('#precm').classList.remove('on')});
 /* ---------- welcome and feedback ---------- */
