@@ -410,7 +410,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="modal" id="jur" role="dialog" aria-modal="true" aria-labelledby="jurh"><form id="jurf">
   <h2 id="jurh">Which court?</h2>
   <p class="note" style="margin:-6px 0 0">Jurisdiction and venue under the Courts Act, 1993 (Act 459), the court rules and the other Acts in your library. LEXORA shows the exact text it relied on.</p>
-  <label class="f">What kind of case is it?<select id="jkind"><option value="">Choose…</option><option value="civil">A civil claim, or a special court or forum</option><option value="crim">A criminal case</option><option value="appeal">An appeal</option></select></label>
+  <label class="f">What kind of case is it?<select id="jkind"><option value="">Choose…</option><option value="civil">A civil claim, or a special court or forum</option><option value="crim">A criminal case</option><option value="appeal">An appeal</option><option value="other">Something else: describe it</option></select></label>
   <label class="f" hidden>What is the claim?<select id="jciv"></select></label>
   <label class="f" id="jamtw" hidden><span id="jamtl">Amount claimed (GH₵)</span><input id="jamt" inputmode="decimal" placeholder="e.g. 85000"></label>
   <div id="jcrimw" hidden><label class="f">The offence<select id="jcrim"></select></label>
@@ -424,6 +424,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
    <label class="chk" id="jwritw" hidden><input type="checkbox" id="jwrit"> It is about habeas corpus, certiorari, mandamus, prohibition or quo warranto</label></div>
   <div id="jvenw" hidden><label class="f">For venue: what is the claim about?<select id="jven"></select></label>
    <label class="f">High Court rules<select id="jrules"><option value="r26">High Court (Civil Procedure) Rules, 2026</option><option value="ci47">High Court (Civil Procedure) Rules, 2004 (C.I. 47)</option></select></label></div>
+  <div id="jfreew" hidden><label class="f">Describe the case in your own words<textarea id="jfree" rows="4" placeholder="e.g. Client wants to stop a District Assembly from demolishing a kiosk built on a road reserve. Value about GH₵ 40,000. The kiosk is in Madina."></textarea></label>
+   <p class="note" style="margin:6px 0 0">Include what the client wants, any amount or value, who the other side is, and where. LEXORA's AI answers from the Courts Act and the other texts in your library.</p>
+   <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn red sm" id="jask">Find the court</button></div></div>
   <div id="jres" aria-live="polite"></div>
   <div id="jaiout"></div>
   <details class="card hol" id="jlim"><summary><b>Court money limits</b></summary><p class="note">The Courts Act text in your library shows the limits in old cedis (s. 47: ¢50 million; s. 42: ¢100 million). Enter the limits that apply today, in Ghana cedis. They are kept on this computer for all your matters.</p>
@@ -1312,7 +1315,7 @@ const JVEN=[['land','Land or other immovable property'],['mov','Movable property
 const civById=id=>JCIV.flatMap(g=>g[1]).find(x=>x[0]===id);
 
 function jurInput(){const v=id=>{const e=$('#'+id);return e?(e.type==='checkbox'?e.checked:e.value):''};
- return{kind:v('jkind'),civ:v('jciv'),amt:v('jamt'),crim:v('jcrim'),u18:v('ju18'),pen:v('jpen'),life:v('jlife'),from:v('jfrom'),nat:v('jnat'),fin:v('jfin'),began:v('jbegan'),writ:v('jwrit'),ven:v('jven'),rules:v('jrules')||'r26'}}
+ return{kind:v('jkind'),civ:v('jciv'),amt:v('jamt'),crim:v('jcrim'),u18:v('ju18'),pen:v('jpen'),life:v('jlife'),from:v('jfrom'),nat:v('jnat'),fin:v('jfin'),began:v('jbegan'),writ:v('jwrit'),ven:v('jven'),rules:v('jrules')||'r26',free:v('jfree')}}
 
 // Money tiers: compares the amount with the firm's limits
 function tier(o,dRef,cRef,dNote){const L=jurLim(),a=parseFloat(String(o.amt).replace(/[^\d.]/g,''));const why=[],law=[];
@@ -1320,7 +1323,8 @@ function tier(o,dRef,cRef,dNote){const L=jurLim(),a=parseFloat(String(o.amt).rep
  if(!L.d||!L.c)return{court:'Enter your court limits',why:['LEXORA needs the current District Court and Circuit Court money limits. Open "Court money limits" below and enter them once; they are kept on this computer.'],law,need:1};
  return{a,L}}
 
-function jurDecide(o){const R={court:'',also:'',why:[],law:[],warn:[],venue:false,lvl:''};
+const isFree=o=>o.kind==='other'||(o.kind==='civil'&&o.civ==='free')||(o.kind==='crim'&&o.crim==='free')||(o.kind==='appeal'&&o.from==='free');
+function jurDecide(o){const R={court:'',also:'',why:[],law:[],warn:[],venue:false,lvl:''};if(isFree(o))return{...R,free:1,pending:1};
  if(o.kind==='civil'){const c=o.civ;if(!c)return null;const t=(civById(c)||[])[2];
   if(t){const T=tier(o);if(T.need)return{...R,court:T.court,why:T.why,law:[CA(47),CA(42),CA(15)],pending:1};
    const {a,L}=T;
@@ -1410,23 +1414,62 @@ async function lawBlock(ps){const seen=new Set(),out=[];for(const p of ps){const
 let jurFor=null,jurLast=null,jurSeq=0;
 function jurFields(){const o=jurInput(),k=o.kind;
  $('#jciv').closest('label').hidden=k!=='civil';const ct=k==='civil'&&civById(o.civ);$('#jamtw').hidden=!(ct&&ct[2]);if(ct&&ct[2])$('#jamtl').textContent=ct[2]==='val'?(o.civ==='estate'?'Value of the estate (GH₵)':'Value of the land (GH₵)'):'Amount claimed (GH₵)';
- $('#jcrimw').hidden=k!=='crim';$('#jpenw').hidden=!(k==='crim'&&['either','sum'].includes(o.crim)&&!o.u18);$('#jlifew').hidden=!(k==='crim'&&o.crim==='either'&&!o.pen&&!o.u18);
+ $('#jfreew').hidden=!isFree(o);$('#jcrimw').hidden=k!=='crim';$('#jpenw').hidden=!(k==='crim'&&['either','sum'].includes(o.crim)&&!o.u18);$('#jlifew').hidden=!(k==='crim'&&o.crim==='either'&&!o.pen&&!o.u18);
  $('#japw').hidden=k!=='appeal';const f=o.from;$('#jnat').closest('label').hidden=!['dc','cc','hc','rt'].includes(f);$('#jfin').closest('label').hidden=!(['dc','cc','hc','rt'].includes(f)&&o.nat!=='crim');$('#jbegan').closest('label').hidden=f!=='ca';$('#jwritw').hidden=f!=='ca'}
 async function jurUpdate(){jurFields();const o=jurInput(),R=jurLast=jurDecide(o),out=$('#jres'),seq=++jurSeq;
  $('#jsave').disabled=!R||!!R.pending;$('#jai').hidden=!(R&&!R.pending&&jurFor&&S);$('#jaiout').innerHTML='';
  $('#jvenw').hidden=!(R&&R.venue&&R.lvl&&!R.pending);
+ if(R&&R.free){out.innerHTML='<p class="note">Describe the case above, then click <b>Find the court</b>.</p>';return}
  if(!R){out.innerHTML='<p class="note">Choose what kind of case it is to begin. LEXORA uses the Courts Act, 1993 (Act 459), the court rules and the other Acts in your library, and shows you the exact text it relied on.</p>';return}
  const V=jurVenue(o,R);
  let h=`<div class="limres"><span class="kick">${R.pending?'Not yet':'File in'}</span><div class="big">${esc(R.court)}</div>${R.also?`<div>${esc(R.also)}</div>`:''}<h4>Why</h4><ul>${R.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${R.warn.length?`<h4>Check these</h4><ul>${R.warn.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
  ${V&&!V.need?`<h4>Where to file (venue)</h4><ul>${V.lines.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><p class="note" style="margin:4px 0 0">${esc(V.src)}</p>`:''}
  <h4>The law LEXORA used</h4><div class="jlaws"><p class="note">Loading the text…</p></div><p class="note">This is a guide, not advice. Read the provisions above against your facts before filing.</p></div>`;
  out.innerHTML=h;const lb=await lawBlock([...R.law,...(V&&V.law?V.law:[])]);if(seq!==jurSeq)return;const w=out.querySelector('.jlaws');if(w)w.innerHTML=lb||'<p class="note">The text could not be loaded.</p>'}
+// Free text: the AI answers from the core Courts Act sections and a search of the library
+// Words in a description that point to particular Courts Act sections (routing only; the text shown is the library's)
+const JTOPIC=[[/\b(chief|chieftaincy|stool|skin|enstool|destool|paramount|traditional council|house of chiefs)/,[57,39]],[/\b(appeal|appellate|convicted|conviction|sentence)/,[21,11,4,44]],[/\b(offence|offense|charged|accused|crime|criminal|stealing|fraud|assault|bail|prosecut)/,[43,48,15]],[/\b(constitution|unconstitutional|ultra vires|article)/,[3]],[/\b(child|children|juvenile|minor|custody|maintenance|paternity)/,[49,50,47]],[/\b(ship|vessel|salvage|seaman|cargo|admiralty)/,[20]],[/\b(certiorari|mandamus|prohibition|habeas|quo warranto|judicial review)/,[16,5]],[/\b(human rights?|fundamental right)/,[15,3]],[/\b(land|plot|house|tenan|landlord|rent)/,[47,42]],[/\b(debt|owe|loan|contract|damages|negligen|defamation)/,[47,42]]];
+const JCORE=[2,3,4,5,11,15,16,20,21,39,42,43,44,47,48,49,50,57].map(n=>CA(n));
+async function jurFree(){const o=jurInput(),q=o.free.trim(),out=$('#jres'),btn=$('#jask');
+ if(q.length<12){out.innerHTML='<p class="note" style="color:var(--red)">Say a little more about the case first.</p>';$('#jfree').focus();return}
+ btn.disabled=true;const seq=++jurSeq;out.innerHTML='<p class="note">Searching your library…</p>';
+ try{await loadLib();const ctx=[o.kind==='crim'?'criminal offence trial':o.kind==='appeal'?'appeal':'',(o.kind==='crim'&&o.u18)?'juvenile under eighteen':''].join(' ');
+  const hits=libSearch(q+' '+ctx+' jurisdiction court',9000).filter(h=>!(LAW.acts[h.ai][0].startsWith(JACT.courts)&&JCORE.some(c=>c.ref===h.ref)));
+  const core=[];for(const p of JCORE){const x=await provText(p);if(x)core.push(x)}
+  const qw=qWords(q),ct=core.map(x=>norm(x.t)),df=w=>ct.filter(t=>t.includes(w)).length||1,cs=core.map((x,i)=>[qw.reduce((k,w)=>k+(ct[i].includes(w)?1/df(w):0),0),x]).filter(c=>c[0]>0.3).sort((a,b)=>b[0]-a[0]);const nq=norm(q),bySec=n=>core.find(x=>x.label==='s. '+n),topic=JTOPIC.filter(([re])=>re.test(nq)).flatMap(t=>t[1]).map(bySec);
+  const pick=[...new Set([...topic,...cs.slice(0,4).map(c=>c[1]),core.find(x=>/s\. 15$/.test(x.label))])].filter(Boolean);
+  const lawHtml=[...pick,...hits.map(h=>({act:LAW.acts[h.ai][0],label:h.ref+(h.title?' — '+h.title:''),t:h.body}))].map(x=>`<details class="jlaw"><summary>${esc(x.act)}, ${esc(x.label)}</summary><div class="jtx">${esc(x.t)}</div></details>`).join('');
+  if(seq!==jurSeq)return;
+  if(!S){jurLast={free:1,pending:1,court:'',why:[],law:[],warn:[]};out.innerHTML=`<div class="limres"><span class="kick">Provisions that look relevant</span><p style="margin:6px 0 10px">${HOSTED?'Connect your firm\'s AI (AI connection, bottom left) for LEXORA to name the court.':'Open LEXORA on claude.ai for it to name the court.'} Meanwhile, these are the sections your library suggests. Read them against your facts.</p>${lawHtml}</div>`;return}
+  const L=jurLim();
+  const prompt=`You are helping a Ghanaian lawyer decide which court or forum has jurisdiction, and where to file. Use ONLY the provisions quoted below. Do not cite any other law or case. If the answer depends on law that is not quoted, say "check" and name it, without stating what it says. If the provisions do not settle it, say so plainly rather than guess.
+
+Start your answer with one line exactly in this form:
+Court: <the court or forum, in a few words>
+Then give, under short headings: Why (cite provisions exactly as labelled in square brackets); Where to file (venue), if the quoted rules cover it; Check before filing.
+
+Kind of case chosen: ${o.kind==='crim'?'criminal'+(o.u18?' (accused under eighteen)':''):o.kind==='appeal'?'appeal':o.kind==='civil'?'civil':'not stated'}.
+Court money limits entered by the firm (today's figures, Ghana cedis): District Court ${L.d?cedi(L.d):'not entered'}, Circuit Court ${L.c?cedi(L.c):'not entered'}. The Courts Act text shows older figures in old cedis; use the firm's figures for comparison.
+
+The lawyer's description:
+"""${q}"""
+${jurFor?'\n'+matterBrief(q):''}
+
+PROVISIONS:
+${[...core,...hits.map(h=>({act:LAW.acts[h.ai][0],label:h.ref+(h.title?' — '+h.title:''),t:h.body}))].map(x=>`[${x.act}, ${x.label}]\n${x.t.slice(0,2500)}`).join('\n\n')}`;
+  out.innerHTML='<div class="limres"><span class="kick">LEXORA\'s answer</span><div id="jfa"><p class="note">Thinking…</p></div><h4>The law LEXORA was given</h4><div class="jlaws">'+lawHtml+'</div><p class="note">This is AI-assisted. Read the provisions against your facts before filing.</p></div>';
+  const {text}=await S(prompt,{onText:({text})=>{const e=$('#jfa');if(e&&seq===jurSeq)e.innerHTML=md(text)}});
+  if(seq!==jurSeq)return;const m=text.match(/^\s*\**Court:?\**:?\s*(.+)$/im);const court=m?m[1].replace(/\*+/g,'').trim():'See LEXORA\'s answer';
+  $('#jfa').innerHTML=md(text.replace(/^\s*\**Court:?\**:?\s*.+$/im,''));out.querySelector('.kick').insertAdjacentHTML('afterend',`<div class="big">${esc(court)}</div>`);
+  jurLast={free:1,court,why:[q.length>140?q.slice(0,137)+'…':q],law:[],warn:[]};$('#jsave').disabled=!jurFor}
+ catch(e){if(seq===jurSeq)out.innerHTML=`<p class="note" style="color:var(--red)">${esc(errText(e))}</p>`}
+ finally{btn.disabled=false}}
 function jurPrefill(m){const a=areaOf(m),f={kind:'civil',civ:''};
  if(a==='criminal')f.kind='crim';else if(a==='family')f.civ='matr';else if(a==='land'||m.type==='title')f.civ='land';else if(a==='employment')f.civ='lab';else if(a==='civil')f.civ='liq';return f}
 function openJur(forMatter){jurFor=forMatter&&M&&!M.sample?M:null;$('#jurf').reset();
- $('#jciv').innerHTML='<option value="">Choose the kind of claim…</option>'+JCIV.map(([g,xs])=>`<optgroup label="${esc(g)}">${xs.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</optgroup>`).join('');
- $('#jcrim').innerHTML='<option value="">Choose how the offence is punished or tried…</option>'+JCRIM.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('');
- $('#jfrom').innerHTML='<option value="">Choose the court or body…</option>'+JFROM.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('');
+ $('#jciv').innerHTML='<option value="">Choose the kind of claim…</option>'+JCIV.map(([g,xs])=>`<optgroup label="${esc(g)}">${xs.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</optgroup>`).join('')+'<option value="free">Something else: describe it</option>';
+ $('#jcrim').innerHTML='<option value="">Choose how the offence is punished or tried…</option>'+JCRIM.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('')+'<option value="free">Something else: describe it</option>';
+ $('#jfrom').innerHTML='<option value="">Choose the court or body…</option>'+JFROM.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('')+'<option value="free">Another court or body: describe it</option>';
  $('#jven').innerHTML='<option value="">Choose what the claim is about…</option>'+JVEN.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('');
  const L=jurLim();$('#jld').value=L.d||'';$('#jlc').value=L.c||'';$('#jlim').open=!L.d||!L.c;
  const src=jurFor&&jurFor.jur&&jurFor.jur.input||(jurFor?jurPrefill(jurFor):null);
@@ -1511,11 +1554,11 @@ $('#dlw').addEventListener('change',e=>{if(!M||M.sample)return;const dl=dlOf(M),
  if(t.dataset.done){const k=t.dataset.done;if(k.startsWith('s:'))dl.done[k.slice(2)]=t.checked;else{const it=dl.items.find(i=>i.id===k.slice(2));if(it)it.done=t.checked}save();renderDL();updNav()}});
 $('#dlw').addEventListener('submit',e=>{e.preventDefault();if(!M||M.sample)return;const dl=dlOf(M);dl.items.push({id:'o'+Date.now(),title:$('#ownt').value.trim(),date:$('#ownd').value,basis:$('#ownb').value.trim(),kind:'own'});save();renderDL();updNav()});
 $('#jurb').addEventListener('click',()=>openJur(true));
-$('#jurf').addEventListener('change',e=>{if(!['jld','jlc'].includes(e.target.id))jurUpdate()});$('#jurf').addEventListener('input',e=>{if(e.target.id==='jamt')jurUpdate()});$('#jurf').addEventListener('submit',e=>e.preventDefault());
+$('#jurf').addEventListener('change',e=>{if(!['jld','jlc','jfree'].includes(e.target.id))jurUpdate()});$('#jask').addEventListener('click',jurFree);$('#jurf').addEventListener('input',e=>{if(e.target.id==='jamt')jurUpdate()});$('#jurf').addEventListener('submit',e=>e.preventDefault());
 $('#jclose').addEventListener('click',()=>$('#jur').classList.remove('on'));$('#jur').addEventListener('click',e=>{if(e.target.id==='jur')$('#jur').classList.remove('on')});
 $('#jlsave').addEventListener('click',e=>{const n=x=>parseFloat(String(x).replace(/[^\d.]/g,''))||0;try{localStorage.setItem('lexora-jurlim',JSON.stringify({d:n($('#jld').value),c:n($('#jlc').value)}))}catch(_){}flashBtn(e.target,'Saved');jurUpdate()});
 $('#jai').addEventListener('click',jurAI);
-$('#jsave').addEventListener('click',()=>{if(!jurFor||!jurLast||jurLast.pending)return;jurFor.jur={court:jurLast.court,why:jurLast.why[0]||'',at:fmtD(todayS(),true),input:jurInput()};if(jurFor===M){save();render()}$('#jur').classList.remove('on');toast('Saved to '+jurFor.name)});
+$('#jsave').addEventListener('click',()=>{if(!jurFor||!jurLast||jurLast.pending)return;jurFor.jur={court:jurLast.court,why:(jurLast.free?'From your description: ':'')+(jurLast.why[0]||''),at:fmtD(todayS(),true),input:jurInput()};if(jurFor===M){save();render()}$('#jur').classList.remove('on');toast('Saved to '+jurFor.name)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-jur]'))openJur(true)});
 $('#calcb').addEventListener('click',()=>openCalc(true));
 $('#calmx').addEventListener('click',()=>$('#calm').classList.remove('on'));$('#calm').addEventListener('click',e=>{if(e.target.id==='calm')$('#calm').classList.remove('on')});$('#calmf').addEventListener('submit',e=>e.preventDefault());
