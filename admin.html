@@ -26,11 +26,16 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left
 .err{background:var(--redbg);color:#a3140c;padding:10px 12px;border-radius:8px;margin:8px 0}.ok{background:var(--okbg);color:var(--ok);padding:10px 12px;border-radius:8px;margin:8px 0}
 .firm td.n{font-weight:600}.det{background:#fbfaf7}.det td{padding:14px 12px}.people{display:flex;flex-direction:column;gap:6px;margin:6px 0 12px}.person{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff}.person small{display:block;color:var(--mute)}
 [hidden]{display:none!important}
+.tabs{display:flex;gap:6px;margin-bottom:16px}.tabs button{font:inherit;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 16px;cursor:pointer}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:8px 12px}fieldset legend{font-size:13.5px;font-weight:600;padding:0 4px}.chk{display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-weight:400;margin:4px 14px 4px 0}.chk input{min-height:0}
+details{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;background:#fbfaf7}details summary{font-weight:600;cursor:pointer}
+.wrow{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0}.wrow:first-child{border-top:0}.wrow small{display:block;color:var(--mute)}
+#wf{display:flex;flex-direction:column;gap:12px}
 @media(max-width:760px){table.f thead{display:none}table.f tr.firm td{display:block;border:0;padding:3px 8px}table.f tr.firm{display:block;border-bottom:1px solid var(--line);padding:8px 0}}
 </style>
 </head>
 <body>
-<header><div><b>LEXORA</b><small>Admin</small></div><div id="who" class="note" style="color:#ccc"></div></header>
+<header><div><b>LEXORA</b><small>Admin</small></div><div class="row" style="align-items:center"><span id="who" class="note" style="color:#ccc"></span><button class="btn ghost sm" id="out3" hidden style="color:#fff;border-color:#555">Sign out</button></div></header>
 <main>
  <section id="signin" class="card" hidden style="max-width:420px">
   <h1>Sign in</h1><p class="note">This page is for the people who run LEXORA. Use the account you created in LEXORA.</p>
@@ -38,6 +43,30 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left
  </section>
  <section id="notowner" class="card" hidden><h1>Not an owner account</h1><p>You are signed in, but this account has not been made an owner. Run <b>make-me-owner.sql</b> in Supabase with this email, then reload this page.</p><button class="btn ghost" id="out1">Sign out</button></section>
  <section id="app" hidden>
+  <div class="tabs"><button type="button" data-tab="firms" class="on">Firms and subscriptions</button><button type="button" data-tab="watch">LEXORA Watch</button></div>
+  <div id="tabWatch" hidden>
+   <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><div><h1>LEXORA Watch</h1><p class="note" style="margin:0" id="wsumm">New Acts, instruments, Bills and judgments for every firm with a current subscription.</p></div><a class="btn ghost" href="app.html">Open LEXORA</a></div>
+   <div class="card"><h2 id="wfh">Post an update</h2>
+    <form id="wf">
+     <div class="row"><label>Type<select name="kind"></select></label><label class="grow">Title<input name="title" required placeholder="e.g. Rent Act, 2026"></label><label>Number or citation<input name="citation" placeholder="e.g. Act 1100, L.I. 2480"></label></div>
+     <div class="row"><label>Date passed, gazetted, laid or delivered<input name="pub_date" type="date" required></label><label>Comes into force (if known)<input name="effective" type="date"></label><label class="grow">Source<input name="source_name" placeholder="e.g. Ghana Gazette, 4 December 2026"></label><label class="grow">Link to the official text<input name="source_url" type="url" placeholder="https://…"></label></div>
+     <details open><summary>Draft the summary with AI</summary>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+       <label>Paste the text of the law or judgment, or its key parts. It is used only to draft the summary and is not saved.<textarea id="wtext" rows="8"></textarea></label>
+       <label id="wkeyrow" hidden>Your Anthropic API key (kept in this browser only)<input id="wkey" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+       <div class="row" style="align-items:center"><button type="button" class="btn" id="wdraft">Draft summary with AI</button><span id="wdst" class="note"></span></div>
+      </div></details>
+     <label>Summary for lawyers (plain English; start a line with "- " for a bullet point)<textarea name="summary" rows="9" required></textarea></label>
+     <fieldset><legend>Areas of practice it touches</legend><div id="wareas"></div></fieldset>
+     <label>Laws in LEXORA's library that it changes, repeals or brings into force (hold Ctrl to pick several)<select name="laws" multiple size="7" id="wlaws"></select></label>
+     <label>Words an affected client file would contain (separate with commas)<input name="keywords" placeholder="e.g. rent advance, eviction, Rent Control"></label>
+     <p class="note" style="margin:0">LEXORA flags a lawyer's matter when its documents or analysis mention one of those laws or words. The check runs on the lawyer's own computer.</p>
+     <div class="row"><button class="btn ghost" data-st="draft">Save as draft</button><button class="btn red" data-st="published">Publish to all firms</button><button type="button" class="btn ghost" id="wcancel" hidden>Cancel editing</button></div>
+     <div id="wmsg"></div>
+    </form></div>
+   <div class="card"><h2>Posted updates</h2><div id="wlist"><p class="note">Loading…</p></div></div>
+  </div>
+  <div id="tabFirms">
   <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><div><h1>Firms and subscriptions</h1><p class="note" style="margin:0" id="sum"></p></div><div class="row"><a class="btn ghost" href="app.html">Open LEXORA</a><button class="btn ghost" id="out2">Sign out</button></div></div>
   <div id="msg"></div>
   <div class="card"><h2>Add a firm</h2>
@@ -46,11 +75,14 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left
     <label class="grow">Firm administrator's email<input id="afa" type="email" placeholder="optional"></label><button class="btn red">Add firm</button></form>
    <p class="note" style="margin:8px 0 0">The administrator then creates their LEXORA account with that email, and can invite the firm's other lawyers up to the number of places.</p></div>
   <div class="card"><table class="f"><thead><tr><th>Firm</th><th>Plan</th><th>Places used</th><th>Paid until</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table><p class="note" id="empty" hidden>No firms yet. Add the first one above.</p></div>
+  </div>
  </section>
 </main>
 <script src="vendor/supabase.js"></script>
+<script src="vendor/anthropic.min.js"></script>
 <script>
 const SUPA={"url": "https://mtvewacuhyhxnewzmayd.supabase.co", "key": "sb_publishable_JGfqjF8uW-7rBNNV6LShRQ_cuOju4hy"};
+const ACTS=["Alternative Dispute Resolution Act, 2010 (Act 798)", "Banks and Specialised Deposit-Taking Institutions Act, 2016 (Act 930)", "Committee of Inquiry (Malpractices in Insurance Claims and Related Matters) Law, 1983 (P.N.D.C.L. 60)", "Citizenship Act, 2000 (Act 591)", "Immigration Act, 2000 (Act 573)", "Courts Act, 1993 (Act 459) (as amended)", "Evidence Act, 1975 (N.R.C.D. 323)", "High Court (Civil Procedure) Rules, 2004 (C.I. 47)", "High Court (Civil Procedure) (Amendment) Rules, 2020 (C.I. 133)", "High Court (Civil Procedure) Rules, 2026", "Supreme Court Rules, 1996 (C.I. 16) (as amended by C.I. 24)", "Court of Appeal Rules, 1997 (C.I. 19)", "District Court Rules, 2009 (C.I. 59)", "Court (Award of Interest and Post Judgment Interest) Rules, 2005 (C.I. 52)", "Limitation Act, 1972 (N.R.C.D. 54)", "Companies Act, 2019 (Act 992)", "Incorporated Private Partnerships Act, 1962 (Act 152) (as amended)", "Corporate Insolvency and Restructuring Act, 2020 (Act 1015)", "Constitution of the Republic of Ghana, 1992", "Interpretation Act, 1960 (C.A. 4)", "Commission on Human Rights and Administrative Justice Act, 1993 (Act 456)", "Electoral Commission materials (filed as \"Electoral Commission Act, Act 451\")", "Chieftaincy Act, 2008 (Act 759)", "Imposition of Restrictions Act, 2020 (Act 1012)", "Contracts Act, 1960 (Act 25)", "Bills of Exchange Act, 1961 (Act 55)", "Auction Sales Law, 1989 (P.N.D.C.L. 230)", "Criminal Offences Act, 1960 (Act 29)", "Criminal and Other Offences (Procedure) Act, 1960 (Act 30)", "Juvenile Justice Act, 2003 (Act 653)", "Economic and Organised Crime Office Act, 2010 (Act 804)", "Anti-Money Laundering Act, 2020 (Act 1044)", "Environmental Protection Agency Act, 1994 (Act 490)", "Environmental Assessment Regulations, 1999 (L.I. 1652)", "Fisheries Act, 2002 (Act 625)", "Ghana Maritime Authority Act, 2002 (Act 630) (as amended)", "Children's Act, 1998 (Act 560)", "Children's (Amendment) Act, 2016 (Act 937)", "Domestic Violence Act, 2007 (Act 732)", "Ghana Investment Promotion Centre Act, 2013 (Act 865)", "Ghana Investment Promotion Authority Act, 2026 (Act 1173)", "Free Zones Act, 1995 (Act 504)", "Labour Act, 2003 (Act 651)", "Land Act, 2020 (Act 1036)", "Legal Profession (Professional Conduct and Etiquette) Rules, 2020 (L.I. 2423)", "Internal Revenue Act, 2000 (Act 592) (as amended)", "Revenue Administration Act, 2016 (Act 915)", "Electronic Transactions Act, 2008 (Act 772) (as amended)", "Electronic Communications Act, 2008 (Act 775)", "National Communications Authority Act, 2008 (Act 769)", "Cybersecurity Act, 2020 (Act 1038)", "Copyright Act, 2005 (Act 690)"];
 const PLANS={pilot:'Pilot',monthly_firm:'Monthly, per firm',yearly_firm:'Yearly, per firm',yearly_lawyer:'Yearly, per lawyer'};
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())).toISOString().slice(0,10)};
@@ -66,7 +98,7 @@ async function start(){
  if(!SUPA||!window.supabase){document.querySelector('main').innerHTML='<div class="card err">The admin page is not set up. Check the Supabase settings in the build.</div>';return}
  sb=supabase.createClient(SUPA.url,SUPA.key,{auth:{persistSession:true,autoRefreshToken:true}});
  const {data:{session}}=await sb.auth.getSession();if(!session){show('signin');return}
- $('#who').textContent=session.user.email;
+ $('#who').textContent=session.user.email;$('#out3').hidden=false;
  const {data:own,error:oe}=await sb.from('owners').select('user_id').eq('user_id',session.user.id);
  if(oe){show('notowner');$('#notowner p').textContent='Could not check your account: '+(oe.message||oe)+'. Send this message to your LEXORA support.';return}
  if(!own||!own.length){show('notowner');return}
@@ -83,7 +115,7 @@ function draw(){const act=F.filter(x=>days(x.expires)>=0).length;$('#sum').textC
    <h2 style="margin-top:16px">Lawyers</h2><div class="people">${m.map(y=>`<div class="person"><div>${esc(y.name||y.email)}<small>${esc(y.email)} · ${y.role==='admin'?'Firm administrator':'Lawyer'}</small></div><div class="row"><button class="btn ghost sm" data-role="${y.user_id}" data-to="${y.role==='admin'?'lawyer':'admin'}">${y.role==='admin'?'Make lawyer':'Make administrator'}</button><button class="btn ghost sm" data-rmm="${y.user_id}">Remove</button></div></div>`).join('')}${iv.map(y=>`<div class="person"><div>${esc(y.name||y.email)}<small>${esc(y.email)} · invited as ${y.role==='admin'?'administrator':'lawyer'}, not signed up yet</small></div><button class="btn ghost sm" data-rmi="${esc(y.email)}">Cancel</button></div>`).join('')||(m.length?'':'<p class="note">Nobody yet.</p>')}</div>
    <form class="row" data-inv="${x.id}"><label class="grow">Name<input name="name"></label><label class="grow">Email<input name="email" type="email" required></label><label>Role<select name="role"><option value="lawyer">Lawyer</option><option value="admin">Firm administrator</option></select></label><button class="btn">Invite</button></form>
    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost sm" data-delf="${x.id}" style="color:#a3140c">Delete this firm</button></div></td></tr>`:'')}).join('')}
-document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault();const b=f.querySelector('button');if(b){b.disabled=true;b.dataset.t=b.textContent;b.textContent='Working…'}
+document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault();if(f.id==='wf')return wSave(e.submitter&&e.submitter.dataset.st||'draft');const b=e.submitter||f.querySelector('button');if(b){b.disabled=true;b.dataset.t=b.textContent;b.textContent='Working…'}
  saidAt=null;if(f.dataset.inv||f.dataset.edit){let m=f.nextElementSibling;if(!m||!m.classList.contains('fmsg')){m=document.createElement('div');m.className='fmsg';f.after(m)}saidAt=m}
  try{
  if(f.id==='sif'){const {error}=await sb.auth.signInWithPassword({email:$('#siem').value.trim(),password:$('#sipw').value});if(error){$('#sierr').textContent=/invalid/i.test(error.message)?'The email or password is not right.':error.message;$('#sierr').hidden=false;return}location.reload();return}
@@ -94,13 +126,89 @@ document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault()
  if(f.dataset.inv){const d=Object.fromEntries(new FormData(f));const {error}=await sb.from('invites').insert({email:d.email.trim().toLowerCase(),name:d.name.trim()||null,role:d.role,firm_id:f.dataset.inv});if(error)return say(/duplicate|unique/i.test(error.message)?'That email has already been invited: it is on the list above.':/row-level|policy/i.test(error.message)?'Could not invite: that email already belongs to a firm.':'Could not invite: '+error.message,1);const fid=f.dataset.inv;await load();const nf=document.querySelector(`form[data-inv="${fid}"]`);saidAt=null;if(nf){const m=document.createElement('div');m.className='fmsg';nf.after(m);saidAt=m}say('Invited. They now create their account in LEXORA with that email.');return}
 }catch(x){say('Something went wrong: '+(x&&x.message||x)+'. Check your internet connection and try again.',1)}finally{if(b){b.disabled=false;if(b.dataset.t)b.textContent=b.dataset.t}}});
 document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
- if(t.id==='out1'||t.id==='out2'){await sb.auth.signOut();location.reload();return}
+ if(t.id==='out1'||t.id==='out2'||t.id==='out3'){await sb.auth.signOut();location.reload();return}
  if(t.dataset.open){const id=t.dataset.open;open.has(id)?open.delete(id):open.add(id);draw();return}
  if(t.dataset.rmm){if(!confirm('Remove this lawyer from the firm?'))return;const {error}=await sb.from('members').delete().eq('user_id',t.dataset.rmm);if(error)say('Could not remove: '+error.message,1);return load()}
  if(t.dataset.rmi){const {error}=await sb.from('invites').delete().eq('email',t.dataset.rmi);if(error)say('Could not cancel: '+error.message,1);return load()}
  if(t.dataset.role){const {error}=await sb.from('members').update({role:t.dataset.to}).eq('user_id',t.dataset.role);if(error)say('Could not change the role: '+error.message,1);return load()}
  if(t.dataset.delf){const x=F.find(y=>y.id===t.dataset.delf);if(!confirm(`Delete ${x.name}? Its lawyers lose access and their invitations are cancelled. This cannot be undone.`))return;const {error}=await sb.from('firms').delete().eq('id',x.id);if(error)say('Could not delete: '+error.message,1);else say('Firm deleted.');return load()}});
-start();
+/* ---------- LEXORA Watch: legal updates for every firm ---------- */
+const WKIND={act:'New Act',li:'Legislative Instrument (L.I.)',ci:'Constitutional Instrument (C.I.)',ei:'Executive Instrument (E.I.)',bill:'Bill laid in Parliament',judgment:'Judgment',amendment:'Amendment of an existing law',repeal:'Repeal of an existing law',commencement:'Law comes into force',other:'Other update'};
+const AREAS=[['civil','Civil litigation'],['criminal','Criminal'],['family','Family and succession'],['employment','Employment and labour'],['land','Land and property'],['corporate','Corporate and commercial'],['intl','International law'],['advisory','General advisory']];
+const AI_MODEL='claude-opus-5-5';
+let W=[],wEdit=null,wLoaded=false;
+const wf=()=>$('#wf'),wsay=(t,bad)=>{$('#wmsg').innerHTML=`<div class="${bad?'err':'ok'}">${esc(t)}</div>`;if(!bad)setTimeout(()=>{$('#wmsg').innerHTML=''},6000)};
+function wInit(){const f=wf();f.kind.innerHTML=Object.entries(WKIND).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+ $('#wareas').innerHTML=AREAS.map(([k,v])=>`<label class="chk"><input type="checkbox" value="${k}">${esc(v)}</label>`).join('');
+ $('#wlaws').innerHTML=ACTS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join('');$('#wkeyrow').hidden=!!aiKey()}
+function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#tabFirms').hidden=t!=='firms';$('#tabWatch').hidden=t!=='watch';
+ if(t==='watch'&&!wLoaded){wLoaded=true;wInit();wLoad()}try{history.replaceState(null,'',t==='watch'?'#watch':'#')}catch(e){}}
+async function wLoad(){const {data,error}=await sb.from('updates').select('*').order('pub_date',{ascending:false});
+ if(error){$('#wlist').innerHTML=`<div class="err">Could not load the updates: ${esc(error.message)}. If this says the table does not exist, run watch.sql in Supabase first.</div>`;return}W=data;wDraw()}
+function wDraw(){const pub=W.filter(u=>u.status==='published').length;$('#wsumm').textContent=`${W.length} update${W.length===1?'':'s'}, ${pub} published, ${W.length-pub} draft${W.length-pub===1?'':'s'}. Published updates reach every firm with a current subscription.`;
+ $('#wlist').innerHTML=W.length?W.map(u=>`<div class="wrow"><div><b>${esc(u.title)}</b>${u.citation?' · '+esc(u.citation):''}<small>${esc(WKIND[u.kind]||u.kind)} · ${fmt(u.pub_date)}${u.effective?' · in force '+fmt(u.effective):''}</small></div>
+  <div class="row" style="align-items:center;justify-content:flex-end">${u.status==='published'?'<span class="st ok">Published</span>':'<span class="st soon">Draft</span>'}<button class="btn ghost sm" data-wedit="${u.id}">Edit</button><button class="btn ghost sm" data-wpub="${u.id}" data-to="${u.status==='published'?'draft':'published'}">${u.status==='published'?'Unpublish':'Publish'}</button><button class="btn ghost sm" data-wdel="${u.id}" style="color:#a3140c">Delete</button></div></div>`).join(''):'<p class="note">Nothing posted yet. Your first update will appear here.</p>'}
+function wFill(u){const f=wf();f.reset();['kind','title','citation','pub_date','effective','source_name','source_url','summary'].forEach(k=>{if(u&&u[k]!=null)f[k].value=u[k]});
+ document.querySelectorAll('#wareas input').forEach(c=>c.checked=!!(u&&(u.areas||[]).includes(c.value)));[...$('#wlaws').options].forEach(o=>o.selected=!!(u&&(u.laws||[]).includes(o.value)));
+ f.keywords.value=u?(u.keywords||[]).join(', '):'';$('#wtext').value='';$('#wdst').textContent=''}
+function wData(){const f=wf();return{kind:f.kind.value,title:f.title.value.trim(),citation:f.citation.value.trim()||null,pub_date:f.pub_date.value,effective:f.effective.value||null,source_name:f.source_name.value.trim()||null,source_url:f.source_url.value.trim()||null,summary:f.summary.value.trim(),
+ areas:[...document.querySelectorAll('#wareas input:checked')].map(c=>c.value),laws:[...$('#wlaws').selectedOptions].map(o=>o.value),keywords:[...new Set(f.keywords.value.split(',').map(x=>x.trim()).filter(Boolean))]}}
+async function wSave(st){const f=wf();if(!f.reportValidity())return;const d=wData();const btns=f.querySelectorAll('button');btns.forEach(b=>b.disabled=true);
+ try{const old=wEdit&&W.find(x=>x.id===wEdit);d.status=st;d.updated_at=new Date().toISOString();if(st==='published'&&!(old&&old.published_at))d.published_at=new Date().toISOString();
+  const r=wEdit?await sb.from('updates').update(d).eq('id',wEdit):await sb.from('updates').insert(d);if(r.error)return wsay('Could not save: '+r.error.message,1);
+  wsay(st==='published'?'Published. Lawyers see it next time they open LEXORA.':'Saved as a draft. Only you can see it.');wEdit=null;$('#wfh').textContent='Post an update';$('#wcancel').hidden=true;wFill(null);await wLoad()}
+ catch(x){wsay('Something went wrong: '+(x&&x.message||x),1)}finally{btns.forEach(b=>b.disabled=false)}}
+function aiKey(){try{const a=JSON.parse(localStorage.getItem('lexora-api')||sessionStorage.getItem('lexora-api')||'null');if(a&&a.k)return a.k}catch(e){}try{return localStorage.getItem('lexora-admin-key')||''}catch(e){return''}}
+function parseJ(t){t=String(t||'').replace(/^\s*```(?:json)?\s*/i,'').replace(/\s*```\s*$/,'');try{return JSON.parse(t)}catch(e){}const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)return JSON.parse(t.slice(a,b+1));throw new Error('The AI reply could not be read. Try again.')}
+async function wDraft(){const f=wf(),txt=$('#wtext').value.trim(),st=$('#wdst'),btn=$('#wdraft');
+ if(txt.length<200){st.textContent='Paste the text of the law or judgment first (at least a few paragraphs).';return}
+ let key=aiKey();if(!key){key=$('#wkey').value.trim();if(!key){$('#wkeyrow').hidden=false;st.textContent='Enter your Anthropic API key first.';return}try{localStorage.setItem('lexora-admin-key',key)}catch(e){}}
+ if(txt.length>700000){st.textContent='That text is too long to send in one go. Paste the main parts: the long title, the key sections and the commencement provision.';return}
+ if(f.summary.value.trim()&&!confirm('Replace the summary you have already written with an AI draft?'))return;
+ btn.disabled=true;st.textContent='Drafting… this can take a minute.';
+ const prompt=`You help the publisher of LEXORA, a tool for Ghanaian lawyers, write a short update about a new legal development for lawyers in practice.
+
+Use ONLY the text between the markers. Do not add any law, case, date, section number or fact that is not in that text. If something a lawyer needs (for example the commencement date) is not stated in the text, say that it is "not stated in the text provided". Do not guess.
+
+Type of update chosen by the publisher: ${WKIND[f.kind.value]}.${f.title.value.trim()?`\nTitle entered by the publisher: ${f.title.value.trim()}`:''}
+
+Reply with one JSON object with exactly these keys:
+- "title": the official short title as it appears in the text (for a judgment, the case name).
+- "citation": the Act, L.I., C.I. or E.I. number, Bill number or case citation exactly as it appears in the text, or "".
+- "pub_date": the date of assent, gazetting, laying or judgment as YYYY-MM-DD if the text states it, otherwise "".
+- "effective": the commencement date as YYYY-MM-DD only if the text states a specific date, otherwise "".
+- "summary": 120 to 250 words of plain English in British spelling for busy lawyers: what it is; what it changes; who is affected; when it takes effect; the practical points a lawyer should act on. Refer to sections by number where the text gives them. Use short paragraphs, or lines starting with "- " for lists. No headings, no markdown other than "- ".
+- "areas": the practice areas it touches, chosen only from these keys: ${AREAS.map(([k,v])=>`${k} (${v})`).join(', ')}.
+- "laws": the laws it amends, repeals, replaces or brings into force, chosen ONLY from this exact list and copied exactly; [] if none apply:
+${ACTS.map(a=>'  '+a).join('\n')}
+- "keywords": 3 to 8 short words or phrases that would appear in a client's file if this update affects it (for example "rent advance", "winding up"). Avoid very common words.
+
+<<<TEXT
+${txt}
+TEXT>>>`;
+ try{const cl=new Anthropic({apiKey:key,dangerouslyAllowBrowser:true,maxRetries:2});
+  const msg=await cl.beta.messages.stream({model:AI_MODEL,max_tokens:16000,system:'Reply with a single JSON object and nothing else: no explanation and no code fences.',messages:[{role:'user',content:prompt}],output_config:{effort:'high'},betas:['server-side-fallback-2026-07-01'],fallbacks:'default'}).finalMessage();
+  if(msg.stop_reason==='refusal')throw new Error('The AI declined to draft this one. Write the summary yourself.');
+  const j=parseJ(msg.content.filter(c=>c.type==='text').map(c=>c.text).join(''));
+  f.summary.value=String(j.summary||'').trim();
+  if(!f.title.value.trim()&&j.title)f.title.value=j.title;if(!f.citation.value.trim()&&j.citation)f.citation.value=j.citation;
+  const dt=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')?x:'';if(!f.pub_date.value&&dt(j.pub_date))f.pub_date.value=j.pub_date;if(!f.effective.value&&dt(j.effective))f.effective.value=j.effective;
+  const ar=new Set(Array.isArray(j.areas)?j.areas:[]);document.querySelectorAll('#wareas input').forEach(c=>{if(ar.has(c.value))c.checked=true});
+  const lw=new Set(Array.isArray(j.laws)?j.laws:[]);[...$('#wlaws').options].forEach(o=>{if(lw.has(o.value))o.selected=true});
+  if(!f.keywords.value.trim()&&Array.isArray(j.keywords))f.keywords.value=j.keywords.filter(x=>typeof x==='string').join(', ');
+  $('#wkeyrow').hidden=true;st.textContent='AI draft ready. Check every point against the official text before you publish.'}
+ catch(x){const m=String(x&&x.message||x),s=x&&x.status;st.textContent=s===401||s===403?'The API key was not accepted. Check it and try again.':/credit|billing|spend limit/i.test(m)?'Your Anthropic account is out of credit or has reached its spend limit.':!s&&/fetch|network/i.test(m)?'Could not reach Anthropic. Check your internet connection.':'Could not draft the summary: '+m;
+  if(s===401||s===403){try{localStorage.removeItem('lexora-admin-key')}catch(e){}$('#wkeyrow').hidden=false}}
+ finally{btn.disabled=false}}
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.tab){tab(t.dataset.tab);return}
+ if(t.id==='wdraft'){wDraft();return}
+ if(t.id==='wcancel'){wEdit=null;wFill(null);$('#wfh').textContent='Post an update';t.hidden=true;return}
+ if(t.dataset.wedit){const u=W.find(x=>x.id===t.dataset.wedit);if(!u)return;wEdit=u.id;wFill(u);$('#wfh').textContent='Edit update';$('#wcancel').hidden=false;$('#wf').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(t.dataset.wpub){const u=W.find(x=>x.id===t.dataset.wpub);const d={status:t.dataset.to,updated_at:new Date().toISOString()};if(t.dataset.to==='published'&&!u.published_at)d.published_at=d.updated_at;const {error}=await sb.from('updates').update(d).eq('id',u.id);if(error)wsay('Could not change it: '+error.message,1);else wsay(t.dataset.to==='published'?'Published.':'Unpublished. Lawyers no longer see it.');return wLoad()}
+ if(t.dataset.wdel){const u=W.find(x=>x.id===t.dataset.wdel);if(!confirm(`Delete "${u.title}"? This cannot be undone.`))return;const {error}=await sb.from('updates').delete().eq('id',u.id);if(error)wsay('Could not delete: '+error.message,1);else wsay('Deleted.');return wLoad()}});
+
+start().then(()=>{if(location.hash==='#watch'&&!$('#app').hidden)tab('watch')});
 </script>
 </body>
 </html>
