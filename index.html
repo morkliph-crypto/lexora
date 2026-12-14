@@ -252,7 +252,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
   <section class="view" id="v-evidence">
     <h2>Evidence and issue matrix</h2>
-    <p class="lede">Each issue, who must prove it, what supports it and where it is weak. Each party carries the burden on the facts essential to its own claim or defence (Evidence Act, NRCD 323, s. 14).</p>
+    <p class="lede" id="mxlede">Each issue, who must prove it, what supports it and where it is weak. Each party carries the burden on the facts essential to its own claim or defence (Evidence Act, NRCD 323, s. 14).</p>
     <div id="mxw"></div>
   </section>
 
@@ -302,9 +302,15 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   </section>
 
   <section class="view" id="v-check">
-    <h2>Searches and checklist</h2>
-    <p class="lede">Track every search and outstanding document. Record results as they come in; the title report uses them.</p>
+    <h2 id="ckh">Searches and checklist</h2>
+    <p class="lede" id="cklede">Track every search and outstanding document. Record results as they come in; the title report uses them.</p>
     <div id="checkw"></div>
+  </section>
+
+  <section class="view" id="v-risks">
+    <h2>Issues and risks</h2>
+    <p class="lede">Each issue for the client, how serious it is, what the documents show and what to do. Ranked from the highest risk. Nothing here is advice until you have checked it.</p>
+    <div id="riskw"></div>
   </section>
 
   <section class="view" id="v-report">
@@ -413,7 +419,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
  </form></div>
 <div class="modal" id="modal"><form id="mform">
   <h2>New matter</h2>
-  <label class="f">Type of matter<select id="f-type"><option value="lit">Litigation</option><option value="title">Land title investigation (TitleTrace)</option></select></label>
+  <label class="f">Area of practice<select id="f-type"><optgroup label="Disputes and litigation"><option value="civil">Civil litigation</option><option value="criminal">Criminal (prosecution or defence)</option><option value="family">Family and succession</option><option value="employment">Employment and labour dispute</option></optgroup><optgroup label="Property"><option value="land">Land title investigation (TitleTrace)</option></optgroup><optgroup label="Advisory and transactions"><option value="corporate">Corporate and commercial</option><option value="intl">International law</option><option value="advisory">General advisory (any other area)</option></optgroup></select></label>
   <label class="f">Matter name<input id="f-name" required placeholder="e.g. Mensah v Osei"></label>
   <label class="f"><span id="f-court-l">Court</span><input id="f-court" placeholder="e.g. High Court (Land Division), Accra"></label>
   <label class="f">We act for<select id="f-side"></select></label>
@@ -433,10 +439,36 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VIEWS_LIT=[['overview','Overview'],['documents','Case file'],['deadlines','Deadlines'],['chronology','Chronology'],['evidence','Evidence matrix'],['contradictions','Inconsistencies'],['cross','Cross-examination'],['ask','Ask your case'],['research','Ghana law research'],['challenge','Challenge my case'],['drafts','Drafting']];
 const VIEWS_TITLE=[['overview','Overview'],['documents','Documents'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['deadlines','Deadlines'],['report','Title report'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
-const views=()=>M&&M.type==='title'?VIEWS_TITLE:VIEWS_LIT;
-const SIDES={lit:['Plaintiff','Defendant','Applicant','Respondent','Petitioner','Prosecution','Accused','Appellant'],title:['Purchaser','Lessee','Mortgagee (lender)','Vendor','Assignee','Developer']};
+const VIEWS_ADV=[['overview','Overview'],['documents','Documents'],['risks','Issues and risks'],['check','Compliance checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deadlines','Deadlines'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
+const views=()=>!M?VIEWS_LIT:M.type==='title'?VIEWS_TITLE:M.type==='adv'?VIEWS_ADV:VIEWS_LIT;
+const AREAS={
+ civil:{ty:'lit',n:'Civil litigation',s:'Litigation',sides:['Plaintiff','Defendant','Applicant','Respondent','Petitioner','Appellant'],court:'e.g. High Court (Land Division), Accra',name:'e.g. Mensah v Osei',desc:'e.g. Claim for balance of price under a supply contract'},
+ criminal:{ty:'lit',n:'Criminal',s:'Criminal',sides:['Accused (defence)','Prosecution','Complainant (watching brief)','Appellant','Respondent'],court:'e.g. Circuit Court, Accra',name:'e.g. The Republic v Mensah',desc:'e.g. Defending A1 on charges of fraud by false pretences',
+  g:'This is a criminal matter. The prosecution must prove guilt beyond reasonable doubt; where a burden falls on the accused it is usually only to raise a reasonable doubt. Work charge by charge: the elements of each offence, the evidence on each element, identification, the admissibility and voluntariness of any statement by the accused, the chain of custody of exhibits, any alibi or other defence, and inconsistencies between and within the prosecution witnesses\' statements.'},
+ family:{ty:'lit',n:'Family and succession',s:'Family',sides:['Petitioner','Respondent','Applicant','Plaintiff','Defendant','Executor or administrator','Beneficiary'],court:'e.g. High Court (Family Division), Accra',name:'e.g. Mensah v Mensah, or Estate of the late Kofi Osei',desc:'e.g. Divorce with custody and property settlement',
+  g:'This is a family or succession matter. Focus on the facts the court must find: the marriage (type, date, place, registration), whether it has broken down and the facts relied on, the children and their welfare, maintenance and each party\'s means, property acquired during the marriage and each party\'s contribution; and for succession, the deceased, the date of death, whether there is a valid will, the estate, the beneficiaries and who is entitled to a grant.'},
+ employment:{ty:'lit',n:'Employment and labour dispute',s:'Employment',sides:['Employee','Employer','Union','Applicant','Respondent'],court:'e.g. National Labour Commission, Accra',name:'e.g. Owusu v ABC Ltd',desc:'e.g. Claim for unfair termination and end-of-service benefits',
+  g:'This is an employment or labour dispute. Focus on the contract and its terms, the employee\'s status and length of service, the reason given for termination and the procedure followed, notice and pay in lieu, benefits owed, redundancy, whether the termination was fair, the remedies, and whether the matter belongs before the National Labour Commission or a court.'},
+ land:{ty:'title',n:'Land title investigation',s:'TitleTrace',sides:['Purchaser','Lessee','Mortgagee (lender)','Vendor','Assignee','Developer']},
+ corporate:{ty:'adv',n:'Corporate and commercial',s:'Corporate',sides:['Company','Investor','Buyer','Seller','Director(s)','Shareholder(s)','Lender','Borrower'],court:'e.g. Acme Ghana Ltd: Series A investment',name:'e.g. Acme Ghana Ltd: share subscription',desc:'e.g. Advising the investor on a 30% share subscription',
+  g:'This is a corporate or commercial matter (advice or a transaction). Focus on corporate authority and approvals, the constitution, shareholding and share transfers, directors\' duties and conflicts, regulatory licences and filings, tax, contractual risks, conditions precedent, and what must be done to complete the transaction or comply.',
+  check:['Search the company at the Office of the Registrar of Companies (directors, shareholders, charges, filings)','Obtain the constitution and confirm it permits the transaction','Board resolution approving the transaction','Shareholder approval, where the constitution or the law requires it','Directors\' interests and conflicts disclosed','Regulatory licences, permits and sector approvals in place','Tax filings and clearance up to date','Consents needed from lenders, landlords or other counterparties','Searches for charges over the company\'s assets','Who signs, and how each document is executed','Filings to make after completion']},
+ intl:{ty:'adv',n:'International law',s:'International',sides:['Client','State or government','Ministry or public body','International organisation','Company','Individual'],court:'e.g. ECOWAS Court, or a treaty negotiation',name:'e.g. Advice on a bilateral investment treaty claim',desc:'e.g. Whether the investor can bring a treaty claim against the State',
+  g:'This is an international law matter. Identify the questions the client needs answered, the treaties or other instruments in the documents, the states and bodies involved, the forum and its jurisdiction, any time limits, how the instrument applies in Ghana, and the practical and legal risks. Rely on the documents and the library list only; flag anything else to be checked.',
+  check:['Identify each treaty or instrument that applies','Confirm Ghana (and any other state involved) is a party, and any reservations','Check how Ghana has given effect to it in domestic law','Confirm the forum and whether it has jurisdiction','Check time limits for any claim, notice or communication','Identify the ministry, agency or organisation to deal with','Record the client\'s instructions and objectives in writing']},
+ advisory:{ty:'adv',n:'General advisory',s:'Advisory',sides:['Client','Company','Individual','Organisation','Government or public body'],court:'e.g. the client, project or subject',name:'e.g. Data protection advice for XYZ Ltd',desc:'e.g. What the client must do to comply with the Data Protection Act',
+  g:'This is an advisory matter. Identify the questions the client needs answered, the facts that matter, the legal and practical risks, and what the client must do.',
+  check:['Confirm the question and the client\'s instructions in writing','Collect the key documents','Find the Acts and regulations that apply in Ghana law research','Check for any time limits','Agree what we deliver, and by when']}};
+const areaOf=m=>m&&(m.area||(m.type==='title'?'land':m.type==='adv'?'advisory':'civil'));
+const AR=m=>AREAS[areaOf(m)]||AREAS.civil;
+const civilTT=m=>m.type==='lit'&&areaOf(m)==='civil';
+function matterLine(m){return m.type==='title'?'Land title investigation. Property: '+(m.location||'not stated'):m.type==='adv'?AR(m).n+(m.location?'. Subject: '+m.location:''):AR(m).n+'. Court: '+(m.court||'not stated')}
 const ST={est:'Established',alleg:'Allegation',view:"Lawyer's view",unver:'Unverified'};
 const KINDS=['Pleading','Witness statement','Contract','Correspondence','Exhibit','Financial record','Court order','Lawyer\'s note','Other'];
+const AKINDS={criminal:['Charge sheet','Statement to police','Witness statement','Exhibit','Medical or forensic report','Court order','Correspondence','Lawyer\'s note','Other'],
+ family:['Petition or pleading','Affidavit','Marriage or birth record','Will or estate document','Financial record','Correspondence','Court order','Lawyer\'s note','Other'],
+ adv:['Contract or agreement','Company record','Regulatory document','Treaty or instrument','Correspondence','Financial record','Report','Lawyer\'s note','Other']};
+const kindsOf=m=>m.type==='adv'?AKINDS.adv:AKINDS[areaOf(m)]||KINDS;
 const POS={strong:'Strong',moderate:'Moderate',at_risk:'At risk'};
 
 /* ---------- state & storage (IndexedDB, this browser only) ---------- */
@@ -587,15 +619,15 @@ async function ocr(d){
 let actl=null;
 function lawCandidates(text,n){const words=[...new Set(norm(text).split(/[^a-z]+/).filter(w=>w.length>4&&!STOP.has(w)))];const sc=LAW.s.map((s,i)=>{const t=norm(s[2]);let k=0;for(const w of words)if(t.includes(w))k++;return[k,i]}).filter(x=>x[0]>1).sort((a,b)=>b[0]-a[0]).slice(0,n);return sc.map(([,i])=>LAW.s[i])}
 const STOP=new Set('which their there about would should these those other under after before where being between shall party parties plaintiff defendant document documents court claim claims matter state stated dated letter section within without against further'.split(' '));
-function docPrompt(d,part,total,chunk){return `You are a careful litigation assistant for a lawyer in Ghana. Read ONE document from a case file and extract structured information. Use only what the document says. Never invent facts.
-Matter: ${M.name}. Court: ${M.court||'not stated'}. We act for: ${M.side}.${M.desc?' About: '+M.desc:''}
+function docPrompt(d,part,total,chunk){return `You are a careful ${M.type==='adv'?'legal':'litigation'} assistant for a lawyer in Ghana. Read ONE document from a ${M.type==='adv'?'client file':'case file'} and extract structured information. Use only what the document says. Never invent facts.
+Matter: ${M.name}. ${matterLine(M)}. We act for: ${M.side}.${M.desc?' About: '+M.desc:''}${AR(M).g?'\n'+AR(M).g:''}
 Document ID: ${d.id}. File name: ${d.name}.${total>1?` This is part ${part} of ${total} of the document.`:''}
 
 Reply with only a JSON object in this shape:
-{"kind":"one of: ${KINDS.join(' | ')}","title":"short title, e.g. Statement of defence","date":"YYYY-MM-DD, or null","author":"who wrote or made it, or null","summary":"2-3 plain sentences on what it is and why it matters","events":[{"date":"YYYY-MM-DD, or YYYY-MM or YYYY if that is all it gives","event":"one plain sentence","status":"est | alleg | view | unver","quote":"exact words copied from the document, max 30 words"}],"assertions":[{"topic":"2-5 words, e.g. date of first complaint","claim":"what this document says on it","quote":"exact words copied from the document, max 30 words"}]}
+{"kind":"one of: ${kindsOf(M).join(' | ')}","title":"short title, e.g. Statement of defence","date":"YYYY-MM-DD, or null","author":"who wrote or made it, or null","summary":"2-3 plain sentences on what it is and why it matters","events":[{"date":"YYYY-MM-DD, or YYYY-MM or YYYY if that is all it gives","event":"one plain sentence","status":"est | alleg | view | unver","quote":"exact words copied from the document, max 30 words"}],"assertions":[{"topic":"2-5 words, e.g. date of first complaint","claim":"what this document says on it","quote":"exact words copied from the document, max 30 words"}]}
 
 Status: "est" = the document itself records or evidences it (signed contract, bank record, court order, dated receipt); "alleg" = a party asserts it (pleadings, witness statements, letters making claims); "view" = the lawyer's own opinion or note; "unver" = unclear, illegible, or inconsistent within this document.
-Give every dated event that matters to the dispute (max 25) and up to 15 assertions on points likely to be disputed: dates, amounts, quantities, who did what, authority, notice, condition, admissions. Copy quotes character for character from the text below.
+Give every dated event that matters to the ${M.type==='adv'?'matter':'dispute'} (max 25) and up to 15 assertions on points likely to be disputed: dates, amounts, quantities, who did what, authority, notice, condition, admissions. Copy quotes character for character from the text below.
 
 Document text:
 """
@@ -605,7 +637,7 @@ async function analyseDoc(d){
  const N=60000,t=d.text.slice(0,N*4),parts=[];for(let i=0;i<t.length;i+=N)parts.push(t.slice(i,i+N));
  d.events=[];d.assertions=[];
  for(let p=0;p<parts.length;p++){const r=await S.json(M.type==='title'?titleDocPrompt(d,parts[p]):docPrompt(d,p+1,parts.length,parts[p]),{signal:actl.signal,modelTier:'default'});
-  if(p===0){const KS=M.type==='title'?TKINDS:KINDS;d.kind=KS.includes(r.kind)?r.kind:'Other';if(M.type==='title')d.tx={grantor:r.grantor||{},grantee:r.grantee||{},interest:String(r.interest||''),term:String(r.term||''),consideration:String(r.consideration||''),land:r.land||{},registration:r.registration||{},consents:Array.isArray(r.consents)?r.consents:[]};d.title=String(r.title||d.name).slice(0,140);d.date=r.date&&r.date!=='null'?String(r.date):'';d.author=r.author?String(r.author):'';d.summary=String(r.summary||'')}
+  if(p===0){const KS=M.type==='title'?TKINDS:kindsOf(M);d.kind=KS.includes(r.kind)?r.kind:'Other';if(M.type==='title')d.tx={grantor:r.grantor||{},grantee:r.grantee||{},interest:String(r.interest||''),term:String(r.term||''),consideration:String(r.consideration||''),land:r.land||{},registration:r.registration||{},consents:Array.isArray(r.consents)?r.consents:[]};d.title=String(r.title||d.name).slice(0,140);d.date=r.date&&r.date!=='null'?String(r.date):'';d.author=r.author?String(r.author):'';d.summary=String(r.summary||'')}
   for(const e of (Array.isArray(r.events)?r.events:[]))d.events.push({date:String(e.date||''),event:String(e.event||''),status:ST[e.status]?e.status:'alleg',quote:String(e.quote||'')});
   for(const a of (Array.isArray(r.assertions)?r.assertions:[]))d.assertions.push({topic:String(a.topic||''),claim:String(a.claim||''),quote:String(a.quote||'')})}
  if(d.text.length>N*4)d.err='Only the first 240,000 characters were analysed.';
@@ -613,9 +645,9 @@ async function analyseDoc(d){
 async function analyseMatter(){
  const docs=M.docs.filter(d=>d.status==='done').map(d=>({id:d.id,kind:d.kind,title:d.title,date:d.date,author:d.author,summary:d.summary,events:d.events,assertions:d.assertions}));
  let js=JSON.stringify(docs);if(js.length>180000){docs.forEach(d=>{d.events=d.events.slice(0,12);d.assertions=d.assertions.slice(0,8)});js=JSON.stringify(docs).slice(0,180000)}
- const law=lawCandidates(docs.map(d=>d.summary+' '+d.assertions.map(a=>a.topic).join(' ')).join(' ')+' burden of persuasion',40).map(s=>`${LAW.acts[s[0]][0]} | ${s[1]} — ${s[2]}`).join('\n');
+ const law=lawCandidates(docs.map(d=>d.summary+' '+d.assertions.map(a=>a.topic).join(' ')).join(' ')+' burden of persuasion'+(areaOf(M)==='criminal'?' reasonable doubt offence':''),40).map(s=>`${LAW.acts[s[0]][0]} | ${s[1]} — ${s[2]}`).join('\n');
  const prompt=`You are a senior Ghanaian litigation lawyer reviewing a case file for a colleague. Be rigorous and even-handed: expose weaknesses in our own side as well as theirs. Never invent facts; use only the extracts below.
-Matter: ${M.name}. Court: ${M.court||'not stated'}. We act for: ${M.side}.${M.desc?' About: '+M.desc:''}
+Matter: ${M.name}. ${matterLine(M)}. We act for: ${M.side}.${M.desc?' About: '+M.desc:''}${AR(M).g?'\n'+AR(M).g:''}
 
 Reply with only a JSON object:
 {"summary":"4-6 sentences: what the dispute is, where it stands, the key risks. Cite documents as [D01].",
@@ -644,7 +676,7 @@ async function runAnalysis(){
  actl=new AbortController();$('#analyse').disabled=true;$('#stopa').hidden=false;$('#prog').classList.add('on');
  const steps=todo.length+1;let k=0;const tick=t=>{$('#pfill').style.width=(k/steps*100)+'%';toast(t)};
  try{for(const d of todo){tick(`Reading ${d.id} (${k+1} of ${todo.length}): ${d.name}`);d.status='working';renderDocs();try{await analyseDoc(d)}catch(e){if(e&&e.code==='cancelled')throw e;d.status='read';d.err=errText(e);if(['not_granted','sampling_disabled','rate_limited','session_expired','bad_key','no_credit','offline','busy'].includes(e&&e.code))throw e}k++;save();renderDocs()}
-  tick(M.type==='title'?'Tracing the root of title and comparing every document. This can take a minute or two…':'Connecting facts, evidence and law across the whole file. This can take a minute or two…');await (M.type==='title'?analyseTitle():analyseMatter());k=steps;tick(M.type==='title'?'Done. Your title analysis is ready.':'Done. Your case intelligence is ready.');save();render();location.hash='overview'}
+  tick(M.type==='title'?'Tracing the root of title and comparing every document. This can take a minute or two…':M.type==='adv'?'Finding the issues, risks and compliance steps across the whole file. This can take a minute or two…':'Connecting facts, evidence and law across the whole file. This can take a minute or two…');await (M.type==='title'?analyseTitle():M.type==='adv'?analyseAdv():analyseMatter());k=steps;tick(M.type==='title'?'Done. Your title analysis is ready.':M.type==='adv'?'Done. Your issues and checklist are ready.':'Done. Your case intelligence is ready.');save();render();location.hash='overview'}
  catch(e){M.docs.forEach(d=>{if(d.status==='working')d.status='read'});toast(errText(e));renderDocs()}
  finally{$('#analyse').disabled=false;$('#stopa').hidden=true;actl=null}}
 function alert0(){if(HOSTED){openApi();return}$('#prog').classList.add('on');toast('Open this page on claude.ai, signed in, to use Claude.')}
@@ -655,10 +687,10 @@ function openCx(){const a=M.analysis;if(!a)return[];return a.contradictions.map(
 function updNav(){const nb=openCx().length,nd=urgentCount(M);$('#nav').innerHTML=views().map(([k,l])=>`<a href="#${k}" data-k="${k}">${l}${(k==='contradictions'||k==='disc')&&nb?`<b>${nb}</b>`:''}${k==='deadlines'&&nd?`<b title="Overdue or due within 14 days">${nd}</b>`:''}</a>`).join('');const on=document.querySelector('nav a[data-k="'+((location.hash||'#overview').slice(1))+'"]');if(on)on.classList.add('on')}
 function render(){if(!M)return;
  $('#mname').textContent=M.name;$('#mtag').textContent=M.sample?'Sample matter':'Matter';
- $('#mcrumb').innerHTML=[M.kindLabel||(M.type==='title'?'Land title investigation':''),M.location,M.court,'Acting for the '+M.side.toLowerCase(),M.desc].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
- $('#sub').textContent=M.type==='title'?'TitleTrace':'Litigation';cloudStatus();updNav();
+ $('#mcrumb').innerHTML=[M.kindLabel||AR(M).n,M.location,M.court,'Acting for the '+M.side.toLowerCase(),M.desc].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
+ $('#sub').textContent=AR(M).s;cloudStatus();updNav();
  $('#msel').innerHTML=matters.map(m=>`<option value="${esc(m.id)}"${m===M?' selected':''}>${esc(m.name)}</option>`).join('');
- if(M.type==='title'){renderTitleOverview();renderTitle()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}renderDocs();renderDL();renderAsk();renderDrafts();route()}
+ if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}renderDocs();renderDL();renderAsk();renderDrafts();route()}
 function needAnalysis(what){return `<div class="empty"><h3>No ${what} yet</h3><p>${M.docs.length?'Run "Analyse case file" to build it from your documents.':'Start by adding the documents for this matter.'}</p><a class="btn red" href="#documents" style="display:inline-flex;align-items:center;text-decoration:none">${M.docs.length?'Go to case file':'Add documents'}</a></div>`}
 function renderOverview(){const a=M.analysis,v=$('#v-overview');
  const counts={};M.docs.forEach(d=>{const k=d.kind||'Not yet analysed';counts[k]=(counts[k]||0)+1});const mx=Math.max(1,...Object.values(counts));
@@ -672,7 +704,8 @@ function renderOverview(){const a=M.analysis,v=$('#v-overview');
  <div class="card"><h3>Needs your attention</h3>${openCx().map(([c])=>`<div class="flag"><span class="sev ${c.priority}"></span><div><a href="#contradictions">${esc(c.title)}</a><div class="note">${esc(c.priority)} priority${c.side?' · hurts '+(c.side==='ours'?'our case':c.side==='theirs'?'their case':'neither side clearly'):''}</div></div></div>`).join('')||'<p class="note">All items reviewed.</p>'}
  ${M.sample?'':`<button class="btn ghost sm" id="delm" style="margin-top:14px">Delete this matter</button>`}</div></div></div>`}
 const SLAB={reading:'Reading…',read:'Ready to analyse',scanned:'Needs reading: scanned or image',ocr:'Reading scanned pages…',working:'Analysing…',done:'Analysed',error:'Could not read'};
-function renderDocs(){if(!M)return;const T=M.type==='title';$('#dh').textContent=T?'Title documents':'Case file';$('#dlede').textContent=T?'Add indentures, leases, deeds of assignment, site plans, search reports, land certificates, consents and receipts. PDF, Word, text and photos or scans (JPG, PNG) work.':'Add the pleadings, witness statements, exhibits, correspondence and notes. PDF, Word (.docx), text and image files work. Old .doc files need saving as .docx or PDF first.';$('#analyse').textContent=T?'Analyse title documents':'Analyse case file';
+const DLEDE={criminal:'Add the charge sheet, statements to the police, witness statements, exhibits, medical or forensic reports, court orders and your notes.',family:'Add the petition or writ, affidavits, marriage and birth records, wills, financial records, correspondence and your notes.',employment:'Add the employment contract, letters of appointment and termination, pay records, the staff handbook or collective agreement, correspondence and your notes.',corporate:'Add the agreements, the constitution, company search reports, resolutions, licences, financial statements, correspondence and your notes.',intl:'Add the treaties or instruments, correspondence, government documents, reports and your notes.',advisory:'Add the documents the client has given you, correspondence and your notes.'};
+function renderDocs(){if(!M)return;const T=M.type==='title',A=M.type==='adv';$('#dh').textContent=T?'Title documents':A?'Documents':'Case file';$('#dlede').textContent=T?'Add indentures, leases, deeds of assignment, site plans, search reports, land certificates, consents and receipts. PDF, Word, text and photos or scans (JPG, PNG) work.':DLEDE[areaOf(M)]?DLEDE[areaOf(M)]+' PDF, Word (.docx), text and image files work. Old .doc files need saving as .docx or PDF first.':'Add the pleadings, witness statements, exhibits, correspondence and notes. PDF, Word (.docx), text and image files work. Old .doc files need saving as .docx or PDF first.';$('#analyse').textContent=T?'Analyse title documents':A?'Analyse documents':'Analyse case file';
  $('#dcount').textContent=M.docs.length?`${M.docs.length} document${M.docs.length>1?'s':''}`:'';
  $('#analyse').disabled=!!actl||M.sample;$('#smpnote').hidden=!M.sample;$('#drop').style.display=M.sample?'none':'';
  $('#dlist').innerHTML=M.docs.map(d=>`<div class="di"><span class="id">${esc(d.id)}</span><div><span class="nm">${esc(d.title||d.name)}</span><small>${[d.kind,d.date&&fmtDate(d.date),d.pages&&d.pages+' pages',d.text&&Math.round(d.text.split(/\s+/).length).toLocaleString()+' words',d.ocr&&'read from scans'].filter(Boolean).map(esc).join(' · ')}</small><small style="color:${d.status==='error'||d.status==='scanned'?'var(--red)':'var(--mute)'}">${esc(d.prog||SLAB[d.status]||'')}${d.err?' · '+esc(d.err):''}</small></div><div class="row act">${d.text?`<button class="btn ghost sm" data-open="${esc(d.id)}">Open</button>`:''}${d.status==='scanned'&&!M.sample?`<button class="btn sm" data-ocr="${esc(d.id)}">${d.img?'Read image with Claude':'Read scans with Claude'}</button>`:''}${M.sample?'':`<button class="btn ghost sm" data-del="${esc(d.id)}" aria-label="Remove ${esc(d.id)}">Remove</button>`}</div></div>`).join('')||'<p class="note" style="padding:14px 0">No documents yet.</p>'}
@@ -680,7 +713,7 @@ let tlf='all';
 function renderTL(){const ev=events();
  $('#tlf').innerHTML=[['all',`All ${ev.length}`],...Object.entries(ST)].map(([k,l])=>`<button class="chip${k===tlf?' on':''}" data-f="${k}">${l}</button>`).join('');
  $('#tl').innerHTML=ev.length?ev.filter(e=>tlf==='all'||e.status===tlf).map(e=>{const ok=verify(e.doc,e.quote);return `<div class="ev${e.status==='unver'?' unv':''}"><time>${esc(fmtDate(e.date))}</time><span class="tag ${e.status==='view'?'view_':e.status}">${ST[e.status]}</span><p>${esc(e.event)} ${chip(e.doc)}</p>${e.quote?`<small>"${esc(e.quote)}"${ok===false?' <span style="color:var(--red)">· not found word for word in the source</span>':''}</small>`:''}</div>`}).join(''):needAnalysis('chronology')}
-function renderMX(){const a=M.analysis;
+function renderMX(){const a=M.analysis;$('#mxlede').textContent=areaOf(M)==='criminal'?'Each charge and issue, who must prove it, what supports it and where it is weak. The prosecution must prove guilt beyond reasonable doubt; where a burden falls on the accused it is usually only to raise a reasonable doubt (Evidence Act, NRCD 323, s. 13).':'Each issue, who must prove it, what supports it and where it is weak. Each party carries the burden on the facts essential to its own claim or defence (Evidence Act, NRCD 323, s. 14).';
  $('#mxw').innerHTML=a?`<div class="scroll"><table class="stack"><thead><tr><th>Issue</th><th>Burden</th><th>Supporting material</th><th>Weakness</th><th>Our position</th></tr></thead><tbody>${a.issues.map(i=>`<tr><td>${esc(i.issue)}${i.elements?`<div class="note" style="font-weight:400">${esc(i.elements)}</div>`:''}</td><td>${esc(i.burden)}</td><td>${i.support.map(s=>`${esc(s.note)} ${chip(s.doc)}`).join('<br>')}${i.law.length?`<div class="cites">${i.law.map(esc).join('<br>')}</div>`:''}</td><td>${esc(i.weakness)}</td><td><span class="st ${i.position}">${POS[i.position]}</span></td></tr>`).join('')}</tbody></table></div>`:needAnalysis('evidence matrix')}
 function renderCX(el){el=el||$('#cxs');const a=M.analysis;if(!a){el.innerHTML=needAnalysis(M.type==='title'?'discrepancies':'inconsistencies');return}
  el.innerHTML=a.contradictions.length?a.contradictions.map((c,i)=>{const rv=(M.reviewed||[]).includes(i);return `<article class="cx${rv?' done':''}"><header><h3><span class="sev ${c.priority}"></span>${esc(c.title)}</h3><span class="note">${esc(c.priority)} priority${c.type?' · '+esc(c.type):''}${c.side?' · hurts '+(c.side==='ours'?'our case':c.side==='theirs'?'their case':'neither side clearly'):''}</span></header><div class="pair">${[c.a,c.b].map(s=>{const ok=verify(s.doc,s.quote);const d=docById(s.doc);return `<blockquote><cite>${esc(d?d.title:'Unknown document')} ${chip(s.doc)}</cite>"${esc(s.quote)}"${ok===null?'':`<span class="vf ${ok?'ok':'no'}">${ok?'Quote found in source':'Not found word for word: check the source'}</span>`}</blockquote>`}).join('')}</div><footer><span>${esc(c.why)}${c.action?' <b>'+esc(c.action)+'</b>':''}</span><button class="btn ghost sm" data-r="${i}">${rv?'Reopen':'Mark as reviewed'}</button></footer></article>`}).join(''):'<p>No inconsistencies were found. That is not a guarantee: check the key documents yourself.</p>'}
@@ -693,7 +726,10 @@ function retrieve(q,max){const words=[...new Set(norm(q).split(/[^a-z0-9₵]+/).
  const sc=cs.map(c=>{const t=norm(c.s);let k=0;for(const w of words)if(df[w]&&t.includes(w))k+=Math.log(1+cs.length/df[w]);return[k,c]}).sort((a,b)=>b[0]-a[0]);
  let tot=0;const picked=[];for(const [k,c] of sc){if(picked.length&&k<=0)break;if(tot+c.s.length>max)break;picked.push(c);tot+=c.s.length;if(picked.length>=14)break}return picked}
 let turns=[],qctl=null;
-function renderAsk(){$('#presets').innerHTML=PRESETS.map(p=>`<button class="chip" data-q="${esc(p)}">${esc(p)}</button>`).join('');$('#chat').innerHTML=(M.chat||[]).map(m=>m.role==='user'?`<div class="msg q">${esc(m.content)}</div>`:`<div class="msg a">${md(m.content)}</div>`).join('');turns=[]}
+const PRESETS_A={criminal:['What is the complete history of this matter?','What are the elements of each charge, and what evidence goes to each?','Where is the prosecution evidence weakest?','What do the statements to the police say, and do they differ?','What should we do next?'],
+ family:['What is the complete history of this matter?','What does the file show about the children\'s welfare?','What property was acquired during the marriage, and who contributed?','What issues remain unresolved?','What should we do next?'],
+ adv:['What is this matter about, in brief?','What approvals, consents and filings are still needed?','What are the biggest risks for our client?','Which documents are missing?','What should we do next?']};
+function renderAsk(){$('#presets').innerHTML=(M.type==='adv'?PRESETS_A.adv:PRESETS_A[areaOf(M)]||PRESETS).map(p=>`<button class="chip" data-q="${esc(p)}">${esc(p)}</button>`).join('');$('#chat').innerHTML=(M.chat||[]).map(m=>m.role==='user'?`<div class="msg q">${esc(m.content)}</div>`:`<div class="msg a">${md(m.content)}</div>`).join('');turns=[]}
 async function ask(q){q=q.trim();if(!q)return;if(M.sample){M.chat=M.chat||[];}
  const c=$('#chat');c.insertAdjacentHTML('beforeend',`<div class="msg q">${esc(q)}</div>`);const box=document.createElement('div');box.className='msg a';box.innerHTML='<span class="note">Searching the file…</span>';c.appendChild(box);
  if(!S){box.innerHTML='<p>Asking questions needs this page opened on claude.ai while signed in.</p>';return}
@@ -701,7 +737,7 @@ async function ask(q){q=q.trim();if(!q)return;if(M.sample){M.chat=M.chat||[];}
  const ex=retrieve(q+' '+turns.slice(-2).map(t=>t.content).join(' '),60000).map(x=>`[${x.doc}${x.page?' p.'+x.page:''}] ${x.s}`).join('\n\n---\n\n');
  const a=M.analysis;
  const rules=`You are LEXORA, a careful assistant to a Ghanaian lawyer. Answer ONLY from the case-file material given. After each statement cite its source like [D03 p.2] or [D03]. If the material does not answer the question, say so plainly and say what document would. Keep facts, allegations and opinions apart, and say which is which. Be concise; use short bullet points where helpful. Never give a source you were not shown.
-Matter: ${M.name}. ${M.type==='title'?'Land title investigation. Property: '+(M.location||'not stated'):'Court: '+(M.court||'not stated')}. We act for: ${M.side}.
+Matter: ${M.name}. ${matterLine(M)}. We act for: ${M.side}.
 Documents in the file: ${M.docs.map(d=>`${d.id} ${d.title||d.name}${d.kind?' ('+d.kind+(d.date?', '+d.date:'')+')':''}`).join('; ')}
 ${a?'Case summary so far: '+a.summary:''}`;
  turns.push({role:'user',content:`${q}\n\nRelevant excerpts from the case file:\n${ex||'(no matching text found)'}`});
@@ -868,6 +904,52 @@ ${js}`;
   competing:(r.competing||[]).map(c=>({claimant:String(c.claimant||''),basis:String(c.basis||''),doc:okId(c.doc),note:String(c.note||'')})),
   outstanding:(r.outstanding||[]).map(String),requisitions:(r.requisitions||[]).map(String),issues:[],next:[],missing:[],at:new Date().toLocaleString()};
  M.reviewed=[];M.report=null;M.stale=false}
+const RISK={high:['High risk','unver'],medium:['Medium risk','alleg'],low:['Low risk','est']};
+async function analyseAdv(){
+ const docs=M.docs.filter(d=>d.status==='done').map(d=>({id:d.id,kind:d.kind,title:d.title,date:d.date,author:d.author,summary:d.summary,events:d.events,assertions:d.assertions}));
+ let js=JSON.stringify(docs);if(js.length>180000){docs.forEach(d=>{d.events=d.events.slice(0,12);d.assertions=d.assertions.slice(0,8)});js=JSON.stringify(docs).slice(0,180000)}
+ const law=lawCandidates((M.desc||'')+' '+docs.map(d=>d.summary+' '+d.assertions.map(a=>a.topic).join(' ')).join(' ')+(areaOf(M)==='corporate'?' company directors shareholders resolution registrar':''),45).map(s=>`${LAW.acts[s[0]][0]} | ${s[1]} — ${s[2]}`).join('\n');
+ const prompt=`You are a senior Ghanaian lawyer reviewing a client file for a colleague. Be rigorous and practical: say plainly what could go wrong for the client and what must be done. Never invent facts; use only the extracts below.
+Matter: ${M.name}. ${matterLine(M)}. We act for: ${M.side}.${M.desc?' About: '+M.desc:''}
+${AR(M).g||''}
+
+Reply with only a JSON object:
+{"summary":"4-6 sentences: what the client wants, where things stand, the main risks. Cite documents as [D01].",
+"issues":[{"issue":"short name","risk":"high | medium | low (for our client)","detail":"what the problem is and why it matters","support":[{"doc":"D01","note":"what this document shows"}],"action":"what to do about it","law":["exact line copied from the law list below, only if clearly relevant"]}],
+"checklist":["an approval, consent, filing, search or document still needed, as a short instruction"],
+"contradictions":[{"title":"short","priority":"high | medium | low","side":"ours | theirs | neutral","a":{"doc":"D01","quote":"exact quote taken from the extracts"},"b":{"doc":"D02","quote":"exact quote taken from the extracts"},"why":"why they conflict","action":"what the lawyer should do"}],
+"next":[{"action":"concrete next step","why":"short reason","docs":["D01"]}],
+"missing":["documents or information the file does not contain but the matter needs"]}
+
+Give 5-14 issues ranked from highest risk, up to 15 checklist items, every real inconsistency between documents (names, dates, sums, shareholdings, signatories), and 4-8 next steps. Quotes must be copied exactly from the "quote" fields in the extracts. For law, use only lines from this list (they come from the lawyer's library); leave the list empty if none fits:
+${law}
+
+Document extracts (JSON):
+${js}`;
+ const r=await S.json(prompt,{signal:actl.signal,modelTier:'complex'});
+ const ids=new Set(M.docs.map(d=>d.id));const okId=x=>ids.has(String(x))?String(x):'';
+ M.analysis={summary:String(r.summary||''),
+  issues:(r.issues||[]).map(i=>({issue:String(i.issue||''),risk:RISK[i.risk]?i.risk:'medium',detail:String(i.detail||''),action:String(i.action||''),support:(i.support||[]).map(s=>({doc:okId(s.doc),note:String(s.note||'')})),law:(i.law||[]).map(String)})),
+  contradictions:(r.contradictions||[]).map(c=>({title:String(c.title||''),priority:['high','medium','low'].includes(c.priority)?c.priority:'medium',side:String(c.side||''),a:{doc:okId(c.a?.doc),quote:String(c.a?.quote||'')},b:{doc:okId(c.b?.doc),quote:String(c.b?.quote||'')},why:String(c.why||''),action:String(c.action||'')})),
+  next:(r.next||[]).map(n=>({action:String(n.action||''),why:String(n.why||''),docs:(n.docs||[]).map(okId).filter(Boolean)})),
+  missing:(r.missing||[]).map(String),at:new Date().toLocaleString()};
+ M.checklist=M.checklist||(AR(M).check||[]).map(t=>({t,s:'todo',note:''}));const have=new Set(M.checklist.map(c=>norm(c.t)));
+ for(const t of (r.checklist||[]).map(String).filter(Boolean).slice(0,15))if(!have.has(norm(t))){M.checklist.push({t,s:'todo',note:'Suggested by LEXORA from the file'});have.add(norm(t))}
+ M.reviewed=[];M.challenge={};M.stale=false}
+function renderAdvOverview(){const a=M.analysis,v=$('#v-overview');const hi=a?a.issues.filter(i=>i.risk==='high'):[];
+ const stats=`<div class="stats"><div><b>${M.docs.length}</b><span>Documents</span></div><div><b>${a?a.issues.length:'–'}</b><span>Issues found</span></div><div class="hot"><b>${a?hi.length:'–'}</b><span>High risks</span></div><div><b>${checkOpen()}</b><span>Checklist items open</span></div></div>`;
+ const h=`<h2>${esc(AR(M).n)}: issues and risks</h2>`;
+ if(!a){v.innerHTML=`${h}<p class="lede">Upload the documents, then run the analysis. LEXORA finds the issues and risks for your client, builds a compliance checklist, and links every finding to its source.</p>${stats}${needAnalysis('analysis')}${M.sample?'':`<button class="btn ghost sm" id="delm" style="margin-top:14px">Delete this matter</button>`}`;return}
+ v.innerHTML=`${h}<p class="lede">Analysed ${esc(a.at)}. Every statement links to its source: click a document tag to open it.${M.stale?' <b style="color:var(--red)">Documents have changed since. Run the analysis again to update.</b>':''}</p>${stats}
+ <div class="grid2"><div><div class="card" style="margin-bottom:20px"><h3>Summary</h3>${md(a.summary)}</div>
+ <div class="card" style="margin-bottom:20px"><h3>Next steps</h3><ol>${a.next.map(n=>`<li><b>${esc(n.action)}</b>${n.why?' '+esc(n.why):''} ${n.docs.map(chip).join('')}</li>`).join('')}</ol></div>
+ ${a.missing.length?`<div class="card"><h3>Not in the file yet</h3><ul>${a.missing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>
+ <div><div class="card" style="margin-bottom:20px"><h3>High risks</h3>${hi.map(i=>`<div class="flag"><span class="sev high"></span><div><a href="#risks">${esc(i.issue)}</a><div class="note">${esc(i.action)}</div></div></div>`).join('')||'<p class="note">None rated high. Check the full list.</p>'}</div>
+ <div class="card"><h3>Needs your attention</h3>${openCx().map(([c])=>`<div class="flag"><span class="sev ${c.priority}"></span><div><a href="#contradictions">${esc(c.title)}</a><div class="note">${esc(c.priority)} priority</div></div></div>`).join('')||'<p class="note">No open inconsistencies.</p>'}
+ <p class="note" style="margin-top:12px"><a href="#check">${checkOpen()} checklist item${checkOpen()===1?'':'s'} still open</a></p>
+ <button class="btn ghost sm" id="delm" style="margin-top:14px">Delete this matter</button></div></div></div>`}
+function renderRisks(){const el=$('#riskw');if(!el)return;const a=M.analysis;if(!a||!a.issues){el.innerHTML=needAnalysis('issues');return}
+ el.innerHTML=a.issues.length?`<div class="scroll"><table class="stack"><thead><tr><th>Issue</th><th>Risk</th><th>What the file shows</th><th>What to do</th></tr></thead><tbody>${a.issues.map(i=>`<tr><td>${esc(i.issue)}${i.detail?`<div class="note" style="font-weight:400">${esc(i.detail)}</div>`:''}</td><td><span class="tag ${RISK[i.risk][1]}">${RISK[i.risk][0]}</span></td><td>${i.support.map(s=>`${esc(s.note)} ${chip(s.doc)}`).join('<br>')||'<span class="note">No document cited</span>'}${i.law.length?`<div class="cites">${i.law.map(esc).join('<br>')}</div>`:''}</td><td>${esc(i.action)}</td></tr>`).join('')}</tbody></table></div>`:'<p>No issues were found. That is not a guarantee: read the key documents yourself.</p>'}
 const ASSESS={clear:['No major defect found so far','est'],qualified:['Title qualified: issues to resolve','alleg'],defective:['Serious defects found','unver']};
 function checkOpen(){return (M.checklist||[]).filter(c=>c.s==='todo'||c.s==='issue').length}
 function renderTitleOverview(){const a=M.analysis,v=$('#v-overview');
@@ -887,10 +969,11 @@ function renderChain(){const a=M.analysis,el=$('#chainw');if(!el)return;if(!a||!
  const R={yes:['Registered','est'],no:['Not registered','unver'],unclear:['Registration unclear','alleg']};
  el.innerHTML=a.chain.map((c,i)=>`${i?'<div aria-hidden="true" style="text-align:center;font-size:22px;color:var(--mute);line-height:1;margin:4px 0">↓</div>':''}<div class="card" style="${c.issue?'border-left:4px solid var(--red)':''}"><div class="row" style="justify-content:space-between"><h3>${esc(c.from)} → ${esc(c.to)}</h3><span class="tag ${R[c.registered][1]}">${R[c.registered][0]}</span></div><p class="note" style="margin:6px 0">${[c.interest,c.date&&fmtDate(c.date)].filter(Boolean).map(esc).join(' · ')} ${chip(c.doc)}</p>${c.note?`<p style="margin:0">${esc(c.note)}</p>`:''}${c.issue?`<p style="margin:8px 0 0;color:var(--red)"><b>Issue:</b> ${esc(c.issue)}</p>`:''}</div>`).join('')+
  (a.competing.length?`<h3 style="margin:28px 0 10px">Competing claims to the same land</h3>${a.competing.map(c=>`<div class="card" style="margin-bottom:10px;border-left:4px solid var(--red)"><b>${esc(c.claimant)}</b> ${chip(c.doc)}<p style="margin:4px 0 0">${esc(c.basis)}</p><p class="note" style="margin:4px 0 0">${esc(c.note)}</p></div>`).join('')}`:'')}
-function renderCheck(){const el=$('#checkw');if(!el)return;M.checklist=M.checklist||DEFAULT_CHECK.map(t=>({t,s:'todo',note:''}));
+function renderCheck(){const el=$('#checkw');if(!el)return;const A=M.type==='adv';M.checklist=M.checklist||(A?AR(M).check||[]:DEFAULT_CHECK).map(t=>({t,s:'todo',note:''}));
+ $('#ckh').textContent=A?'Compliance checklist':'Searches and checklist';$('#cklede').textContent=A?'Track approvals, consents, filings and documents. LEXORA adds items it finds when it analyses the file. Record results as they come in.':'Track every search and outstanding document. Record results as they come in; the title report uses them.';
  const SS=[['todo','To do'],['done','Done'],['issue','Issue found'],['na','Not needed']];
  el.innerHTML=`<p class="note">${checkOpen()} of ${M.checklist.length} still open. ${M.sample?'':'Changes save automatically in this browser.'}</p><div class="dl">${M.checklist.map((c,i)=>`<div class="di" style="grid-template-columns:minmax(0,1fr) auto"><div><span class="nm" style="${c.s==='done'||c.s==='na'?'text-decoration:line-through;color:var(--mute)':''}">${esc(c.t)}</span><input data-cn="${i}" value="${esc(c.note)}" placeholder="Note, reference or result" aria-label="Note for ${esc(c.t)}" style="display:block;width:100%;margin-top:6px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)"></div><div class="row"><select data-cs="${i}" aria-label="Status" style="font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px;${c.s==='issue'?'color:var(--red);font-weight:600':''}">${SS.map(([k,l])=>`<option value="${k}"${k===c.s?' selected':''}>${l}</option>`).join('')}</select><button class="btn ghost sm" data-cx="${i}" aria-label="Remove">×</button></div></div>`).join('')}</div>
- <form id="ckadd" class="ask" style="max-width:none"><input id="ckt" placeholder="Add a check, e.g. Confirm vendor's marriage status" aria-label="New check"><button class="btn">Add</button></form><p class="note">The default list is a starting point. Adjust it to the transaction.</p>`}
+ <form id="ckadd" class="ask" style="max-width:none"><input id="ckt" placeholder="Add a check, e.g. ${A?'Obtain the signed board resolution':'Confirm vendor\'s marriage status'}" aria-label="New check"><button class="btn">Add</button></form><p class="note">The default list is a starting point. Adjust it to the transaction.</p>`}
 let rctl=null;
 function renderReport(){const el=$('#reportw');if(!el)return;const a=M.analysis;if(!a||!a.chain){el.innerHTML=needAnalysis('title report');return}
  const r=M.report;el.innerHTML=`<div class="row" style="margin-bottom:16px"><button class="btn red" id="rgo"${S&&!M.sample?'':' disabled'}>${r?'Draft again':'Draft title report'}</button>${r?'<button class="btn ghost" id="rcopy">Copy report</button>':''}<span class="note" id="rst"></span></div><div class="paper" id="rbox" style="white-space:normal;font:16px/1.6 Georgia,serif">${r?md(r.text):'<p style="color:#666">The report draws on the analysis, the documents and your checklist results. You review and sign it.</p>'}</div>`}
@@ -953,7 +1036,7 @@ function route(){const k=(location.hash||'#overview').slice(1);const v=views().s
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===v));
  const on=document.querySelector('nav a.on');if(on)on.parentNode.scrollLeft=on.offsetLeft-12}
 function pick(id){M=matters.find(m=>m.id===id)||matters[0];try{localStorage.setItem('lexora-m',M.id)}catch(e){}turns=[];render()}
-function setType(){const ty=$('#f-type').value;$('#f-side').innerHTML=SIDES[ty].map(s=>`<option>${s}</option>`).join('');$('#f-court-l').textContent=ty==='title'?'Property location':'Court';$('#f-court').placeholder=ty==='title'?'e.g. Plot 12, Oyarifa, Accra (site plan no. if known)':'e.g. High Court (Land Division), Accra';$('#f-name').placeholder=ty==='title'?'e.g. Purchase of Plot 12, Oyarifa':'e.g. Mensah v Osei'}
+function setType(){const A=AREAS[$('#f-type').value]||AREAS.civil,ty=A.ty;$('#f-side').innerHTML=A.sides.map(s=>`<option>${esc(s)}</option>`).join('');$('#f-court-l').textContent=ty==='title'?'Property location':ty==='adv'?'Company, project or subject (optional)':'Court';$('#f-court').placeholder=ty==='title'?'e.g. Plot 12, Oyarifa, Accra (site plan no. if known)':A.court;$('#f-name').placeholder=ty==='title'?'e.g. Purchase of Plot 12, Oyarifa':A.name;$('#f-desc').placeholder=A.desc||'e.g. Purchase of a residential plot for the client'}
 function openNew(){setType();$('#f-local').closest('label').hidden=!CL.ok;$('#modal').classList.add('on');$('#f-name').focus()}
 
 /* ---------- events ---------- */
@@ -962,8 +1045,8 @@ $('#msel').addEventListener('change',e=>pick(e.target.value));
 $('#newm').addEventListener('click',openNew);
 $('#mcancel').addEventListener('click',()=>$('#modal').classList.remove('on'));
 $('#f-type').addEventListener('change',setType);
-$('#mform').addEventListener('submit',e=>{e.preventDefault();const ty=$('#f-type').value,loc=$('#f-court').value.trim();const m={id:'m'+Date.now(),localOnly:$('#f-local').checked,type:ty,name:$('#f-name').value.trim()||'Untitled matter',court:ty==='title'?'':loc,location:ty==='title'?loc:'',side:$('#f-side').value,desc:$('#f-desc').value.trim(),docs:[],next:1,created:Date.now()};
- if(ty==='title')m.checklist=DEFAULT_CHECK.map(t=>({t,s:'todo',note:''}));
+$('#mform').addEventListener('submit',e=>{e.preventDefault();const area=$('#f-type').value,ty=(AREAS[area]||AREAS.civil).ty,loc=$('#f-court').value.trim();const m={id:'m'+Date.now(),localOnly:$('#f-local').checked,type:ty,area,name:$('#f-name').value.trim()||'Untitled matter',court:ty==='lit'?loc:'',location:ty==='lit'?'':loc,side:$('#f-side').value,desc:$('#f-desc').value.trim(),docs:[],next:1,created:Date.now()};
+ if(ty==='title')m.checklist=DEFAULT_CHECK.map(t=>({t,s:'todo',note:''}));if(ty==='adv')m.checklist=(AREAS[area].check||[]).map(t=>({t,s:'todo',note:''}));
  matters.splice(SAMPLES.length,0,m);$('#modal').classList.remove('on');$('#mform').reset();pick(m.id);save();location.hash='documents'});
 $('#fin').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
 const drop=$('#drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
@@ -1119,7 +1202,7 @@ function timeline(m){const dl=m.dl||{},ev=dl.ev||{},rules=dl.rules||'r26',H=holi
   out.push({st,rr,res,note,needs:st.f==='appearDue'?'served':st.f==='closeFrom'?'defServed':st.f==='closedAt'?(toD(ev.closed)?'':'defServed'):st.f,closedGiven:st.id==='close'&&toD(ev.closed)})}
  return out}
 function allDeadlines(m){const out=[],dl=m.dl||{},done=dl.done||{};
- if(m.type!=='title')for(const x of timeline(m)){if(x.st.info||!x.res)continue;out.push({key:'s:'+x.st.id,title:x.st.t,date:x.res.d,basis:x.res.rule,kind:'court',done:!!done[x.st.id]})}
+ if(civilTT(m))for(const x of timeline(m)){if(x.st.info||!x.res)continue;out.push({key:'s:'+x.st.id,title:x.st.t,date:x.res.d,basis:x.res.rule,kind:'court',done:!!done[x.st.id]})}
  for(const it of dl.items||[])out.push({key:'i:'+it.id,title:it.title,date:it.date,basis:it.basis||'',kind:it.kind||'own',done:!!it.done,note:it.note});
  return out.filter(x=>toD(x.date)).sort((a,b)=>a.date.localeCompare(b.date))}
 function dueBadge(s,done){if(done)return'<span class="due ok">Done</span>';const n=daysTo(s);if(n<0)return`<span class="due over">${-n} day${n===-1?'':'s'} overdue</span>`;if(n===0)return'<span class="due over">Today</span>';if(n<=14)return`<span class="due soon">${n} day${n===1?'':'s'} left</span>`;if(n<=60)return`<span class="due soon">${n} days left</span>`;return`<span class="due fine">${n>730?Math.floor(n/365)+' years left':n+' days left'}</span>`}
@@ -1150,7 +1233,7 @@ function calLinks(items,name){const q=encodeURIComponent;
 
 /* ---------- deadlines view ---------- */
 function dlOf(m){m.dl=m.dl||{};m.dl.ev=m.dl.ev||{};m.dl.done=m.dl.done||{};m.dl.items=m.dl.items||[];if(!m.dl.rules)m.dl.rules='r26';return m.dl}
-function renderDL(){const el=$('#dlw');if(!el||!M)return;const dl=dlOf(M),T=M.type==='title',ro=!!M.sample;const all=allDeadlines(M);
+function renderDL(){const el=$('#dlw');if(!el||!M)return;const dl=dlOf(M),T=!civilTT(M),ro=!!M.sample;const all=allDeadlines(M);
  const rows=all.map(x=>`<tr class="${x.done?'isdone':''}"><td><b>${esc(x.title)}</b>${x.note?`<small>${esc(x.note)}</small>`:''}</td><td>${fmtD(x.date)}</td><td>${dueBadge(x.date,x.done)}</td><td><small>${esc(x.basis)}</small></td><td class="act"><label class="chk sm"><input type="checkbox" data-done="${esc(x.key)}"${x.done?' checked':''}${ro?' disabled':''}> Done</label>${x.key.startsWith('i:')&&!ro?`<button class="x sm" data-delit="${esc(x.key.slice(2))}" aria-label="Remove ${esc(x.title)}">×</button>`:''}</td></tr>`).join('');
  const tl=T?[]:timeline(M);
  el.innerHTML=`${ro?'<div class="banner" style="margin:0 0 16px">This is a sample matter, so changes here are not kept. Create your own matter to track its deadlines.</div>':''}
@@ -1204,10 +1287,11 @@ function libSearch(q,max){if(!LIB)return[];const ws=qWords(q);if(!ws.length)retu
 async function caseSearch(q,max){const ws=qWords(q);if(!ws.length)return[];
  const sc=LAW.c.map((c,i)=>{const t=norm(c[0]+' '+c[1]+' '+c[2]+' '+(c[4]||''));let k=0;for(const w of ws)if(t.includes(w))k++;return[k,i]}).filter(x=>x[0]>=Math.min(2,ws.length)).sort((a,b)=>b[0]-a[0]).slice(0,3);
  const out=[];for(const [,i] of sc){const c=LAW.c[i];let ex='';if(c[3]){try{const t=caseCache[i]||(caseCache[i]=(await (await fetch(`law/cases/c${i}.json`)).json()).t);const nt=norm(t);let best=0,bi=0;for(let p=0;p<t.length;p+=600){const w=nt.slice(p,p+2400);let k=0;for(const x of ws)if(w.includes(x))k++;if(k>best){best=k;bi=p}}ex=t.slice(bi,bi+Math.floor(max/3))}catch(e){}}out.push({name:c[0],cite:c[1],ex})}return out}
-function matterBrief(q){if(!M)return'';const a=M.analysis,lines=[`Open matter: ${M.name}${M.sample?' (a sample matter)':''}. ${M.type==='title'?'Land title investigation. Property: '+(M.location||'not stated'):'Litigation. Court: '+(M.court||'not stated')}. We act for: ${M.side}.`];
+function matterBrief(q){if(!M)return'';const a=M.analysis,lines=[`Open matter: ${M.name}${M.sample?' (a sample matter)':''}. ${matterLine(M)}. We act for: ${M.side}.`];
  if(M.desc)lines.push('Description: '+M.desc);if(a&&a.summary)lines.push('Summary from the analysis: '+a.summary);
- if(a&&a.issues&&a.issues.length)lines.push('Issues: '+a.issues.map(i=>i.issue+(i.position?' ('+i.position+')':'')).join('; '));
- if(M.type!=='title')lines.push('Court rules chosen for this matter: '+RULESETS[(M.dl&&M.dl.rules)||'r26']);
+ if(a&&a.issues&&a.issues.length)lines.push('Issues: '+a.issues.map(i=>i.issue+(i.position?' ('+i.position+')':i.risk?' ('+i.risk+' risk)':'')).join('; '));
+ if(M.type==='adv'&&M.checklist)lines.push('Checklist still open: '+M.checklist.filter(c=>c.s==='todo'||c.s==='issue').map(c=>c.t).join('; '));
+ if(civilTT(M))lines.push('Court rules chosen for this matter: '+RULESETS[(M.dl&&M.dl.rules)||'r26']);
  const dls=allDeadlines(M);lines.push(dls.length?'Deadlines LEXORA has for this matter (today is '+fmtD(todayS(),true)+'):\n'+dls.map(x=>`- ${x.title}: ${fmtD(x.date,true)}${x.done?' (done)':' ('+(daysTo(x.date)<0?-daysTo(x.date)+' days overdue':daysTo(x.date)+' days from today')+')'}. Basis: ${x.basis}`).join('\n'):'No deadlines have been entered for this matter yet.');
  const ex=M.docs&&M.docs.some(d=>d.text)?retrieve(q,14000):[];if(ex.length)lines.push('Excerpts from the case file that may be relevant:\n'+ex.map(x=>`[${x.doc}${x.page?' p.'+x.page:''}] ${x.s}`).join('\n---\n'));
  return lines.join('\n')}
@@ -1269,7 +1353,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){$('#calc').classList.remove(
 
 /* ---------- Drafting ---------- */
 // Document types. g = group, n = name, f = details the draft needs, how = structure notes (form only, never law).
-const DGROUPS=['Pleadings','Motions and affidavits','Trial and appeal','Letters and opinions','Conveyancing and agreements','Other'];
+const DGROUPS=['Pleadings','Motions and affidavits','Trial and appeal','Criminal','Family and succession','Corporate and company','Letters and opinions','Conveyancing and agreements','Other'];
 const DTYPES=[
  {k:'writ',g:'Pleadings',n:'Writ of summons and statement of claim',f:'parties and addresses, capacity, reliefs, facts relied on, amounts, dates, documents to be relied on',how:'Writ in the prescribed High Court form: court heading and suit number left blank, parties with addresses and capacity, the endorsement of claim stating each relief, then the statement of claim in numbered paragraphs (parties, facts, breach or wrong, loss) ending "WHEREFORE the Plaintiff claims" with the reliefs repeated, then the lawyer\'s signature block.'},
  {k:'defence',g:'Pleadings',n:'Statement of defence (and counterclaim)',f:'which paragraphs are admitted, denied or not admitted, the defendant\'s version, any counterclaim reliefs',how:'Court heading and suit number, title of the action, numbered paragraphs answering the statement of claim paragraph by paragraph (admit, deny, not admitted, with the defendant\'s positive case), then any counterclaim in numbered paragraphs with its reliefs, then the signature block.'},
@@ -1301,6 +1385,23 @@ const DTYPES=[
  {k:'contract',g:'Conveyancing and agreements',n:'Contract or commercial agreement',f:'parties, purpose, obligations, price and payment, term, termination, liability, disputes',how:'Title, date, parties, recitals, definitions, operative clauses in numbered order, boilerplate (notices, entire agreement, governing law of Ghana, dispute resolution), signatures and witnesses.'},
  {k:'nda',g:'Conveyancing and agreements',n:'Non-disclosure agreement',f:'parties, purpose, what is confidential, term, exceptions',how:'Parties, purpose, definition of confidential information, obligations, exceptions, return of information, term, remedies, governing law of Ghana, signatures.'},
  {k:'employ',g:'Conveyancing and agreements',n:'Employment contract',f:'employer, employee, role, start date, pay, hours, leave, probation, termination',how:'Parties, appointment and duties, commencement and probation, remuneration and benefits, hours, leave, confidentiality, termination and notice consistent with the Labour Act extracts, signatures.'},
+ {k:'bail',g:'Criminal',n:'Application for bail with supporting affidavit',f:'accused, charge, court, date taken into custody, sureties offered, fixed address and ties to the community, why bail should be granted',how:'Court heading and title (The Republic v ...), motion praying that the accused be admitted to bail on terms the court thinks fit, then the supporting affidavit: the charge, how long the accused has been in custody, the accused\'s background, fixed address, work and family ties, readiness to provide sureties, and the matters the court weighs on bail as they appear in the extracts; signature block and jurat.'},
+ {k:'nocase',g:'Criminal',n:'Submission of no case to answer',f:'charges, elements of each offence, the prosecution evidence, gaps and contradictions',how:'Court heading and title (The Republic v ...), "SUBMISSION OF NO CASE TO ANSWER", introduction, the charges, the elements of each offence, the prosecution evidence tested against each element, why no case has been made out that requires the accused to open a defence (an essential element not proved, or the evidence so discredited that no reasonable tribunal could convict on it), conclusion praying that the accused be acquitted and discharged; signature block.'},
+ {k:'mitigation',g:'Criminal',n:'Plea in mitigation',f:'accused\'s age, family and work, first offender or not, remorse, restitution, circumstances of the offence, sentence asked for',how:'Address to the court after conviction or a guilty plea: the accused\'s personal circumstances, the circumstances of the offence, remorse and conduct since, any restitution or compensation, the effect of a custodial sentence on dependants, and the sentence asked for. Respectful, concise, no attack on the verdict.'},
+ {k:'petition',g:'Criminal',n:'Petition (e.g. to the Attorney-General or the police)',f:'addressee, petitioner, the facts, the complaint, what is requested',how:'Addressee and address, date, heading "PETITION" with a short subject, who the petitioner is and who we act for, the facts in numbered paragraphs, the complaint, the specific request (e.g. review of the docket, discontinuance, investigation), list of attachments, signature block.'},
+ {k:'crimappeal',g:'Criminal',n:'Notice of appeal against conviction or sentence',f:'conviction or sentence appealed, trial court, date, grounds, relief',how:'Heading in the appellate court, title (Appellant v The Republic), notice of appeal against conviction and/or sentence identifying the trial court, the decision and its date, the grounds numbered, the relief sought, address for service, signature block. Check the time limit in the extracts; if it is not there, mark it [VERIFY].'},
+ {k:'divorce',g:'Family and succession',n:'Petition for divorce',f:'petitioner, respondent, date, place and type of marriage, registration, children, facts showing the breakdown, reliefs (custody, maintenance, property, costs)',how:'Court heading and title, "PETITION FOR DIVORCE", the parties and their addresses, the marriage (date, place, type, registration), where the parties last lived together, the children, the facts relied on to show the marriage has broken down beyond reconciliation (as set out in the extracts), attempts at reconciliation, then the reliefs prayed for in numbered paragraphs; signature block.'},
+ {k:'answer',g:'Family and succession',n:'Answer to petition (and cross-petition)',f:'paragraphs of the petition admitted or denied, the respondent\'s version, cross-petition reliefs',how:'Court heading and title, "ANSWER TO PETITION", numbered paragraphs answering the petition paragraph by paragraph, the respondent\'s own account, then any cross-petition with its reliefs; signature block.'},
+ {k:'custody',g:'Family and succession',n:'Application for custody, access or maintenance',f:'applicant, respondent, children (names, ages), present arrangements, the children\'s needs, each party\'s means, orders sought',how:'Motion with supporting affidavit: the children, present arrangements, what serves their welfare, each party\'s means and the children\'s needs, and the orders sought (custody, access, maintenance, school fees, medical costs). Base the welfare points on the Children\'s Act extracts.'},
+ {k:'loa',g:'Family and succession',n:'Application for letters of administration',f:'deceased, date and place of death, last address, intestacy, applicant and relationship, beneficiaries, assets of the estate',how:'Application to the High Court for a grant of letters of administration, with an affidavit stating the death, that the deceased died intestate, the applicant\'s relationship and right to the grant, the beneficiaries, and an inventory of the estate in a schedule. Use the registry\'s forms; mark form numbers, fees and notices not in the extracts as [VERIFY].'},
+ {k:'probate',g:'Family and succession',n:'Application for probate',f:'testator, date of the will, executors, attesting witnesses, assets of the estate',how:'Application for a grant of probate, with an affidavit of the executor(s) stating the death, exhibiting the will and stating how it was executed and witnessed, and an inventory of the estate. Mark form numbers, fees and notices not in the extracts as [VERIFY].'},
+ {k:'will',g:'Family and succession',n:'Will',f:'testator, executors, guardians, beneficiaries, specific gifts, residue, witnesses',how:'"THIS IS THE LAST WILL AND TESTAMENT of ...", revocation of earlier wills, appointment of executors (and guardians of minor children), specific gifts in numbered clauses with clear descriptions of property, gift of the residue, then the attestation clause and signatures of the testator and witnesses, following the execution requirements in the extracts (mark them [VERIFY] if the extracts do not give them).'},
+ {k:'boardres',g:'Corporate and company',n:'Board resolution',f:'company and registration number, meeting or written resolution, date, directors present, matters resolved, who signs',how:'Company name and number, "RESOLUTIONS OF THE BOARD OF DIRECTORS", whether passed at a meeting (date, place, quorum) or in writing, background recitals if useful, numbered resolutions each beginning "IT WAS RESOLVED THAT", authority for named persons to sign and file, then signatures of the chair or all directors and the company secretary.'},
+ {k:'shres',g:'Corporate and company',n:'Shareholders\' resolution (ordinary or special)',f:'company, ordinary or special, meeting or written, date, matters resolved',how:'Company name and number, "ORDINARY RESOLUTION" or "SPECIAL RESOLUTION" of the shareholders, how and when passed, numbered resolutions, signatures. Follow the majority and notice requirements in the Companies Act extracts and the company\'s constitution.'},
+ {k:'sha',g:'Corporate and company',n:'Shareholders\' agreement',f:'company, shareholders and holdings, board seats, reserved matters, transfers and pre-emption, tag-along and drag-along, deadlock, dividends, exit, confidentiality',how:'Parties, recitals, definitions, numbered clauses: business of the company, board composition and meetings, reserved matters needing consent, issue and transfer of shares (pre-emption, permitted transfers, tag-along, drag-along), deadlock, dividends, information rights, non-compete and confidentiality, default and exit, relationship with the constitution, governing law of Ghana and dispute resolution, signatures.'},
+ {k:'regs',g:'Corporate and company',n:'Company constitution',f:'type of company, share classes, directors, meetings, transfers, any special provisions',how:'Constitution in numbered articles: interpretation, share capital and classes, issue and transfer of shares, general meetings and voting, directors (appointment, powers, proceedings), secretary, dividends, accounts and audit, notices, indemnity, winding up. Keep it consistent with the Companies Act extracts.'},
+ {k:'sharetransfer',g:'Corporate and company',n:'Share transfer instrument and board approval',f:'company, transferor, transferee, number and class of shares, consideration, date',how:'Instrument of transfer in the usual form (company, shares, consideration, transferor and transferee with addresses, signatures and witnesses), then a board resolution approving the transfer, directing that the register of members be updated, and authorising any filings with the Registrar of Companies.'},
+ {k:'dd',g:'Corporate and company',n:'Due diligence report',f:'target, scope, documents reviewed, findings by area, red flags',how:'Title, addressee and date, scope and documents reviewed, executive summary of the key findings ranked by risk, then findings by area (corporate and shareholding, material contracts, assets and property, employment, regulatory and licences, tax, litigation), each with the source document [Dxx], the risk and the recommended action, then assumptions and qualifications.'},
  {k:'other',g:'Other',n:'Anything else (describe it in your instructions)',f:'whatever the document needs',how:'Choose the conventional Ghanaian form for the document described in the instructions.'}];
 const dtype=k=>DTYPES.find(t=>t.k===k)||DTYPES[DTYPES.length-1];
 // Firm precedents: kept in this browser only.
@@ -1329,7 +1430,7 @@ async function dContext(t,instr,useFile,precText){
  try{await loadLib();lib=libSearch(q,12000).map(x=>`[${LAW.acts[x.ai][0]} | ${x.ref}${x.title?' — '+x.title:''}]\n${x.body}`).join('\n\n')}catch(e){}
  const parts=[];
  if(useFile)parts.push('MATTER INFORMATION AND CASE FILE\n'+matterBrief(q)+(M.analysis&&M.analysis.property?'\nProperty details from the title analysis: '+JSON.stringify(M.analysis.property):'')+'\nDocuments in the file: '+M.docs.map(d=>`${d.id} ${d.title||d.name}${d.kind?' ('+d.kind+')':''}${d.date?' '+d.date:''}`).join('; '));
- else parts.push(`MATTER: ${M.name}. ${M.type==='title'?'Property: '+(M.location||'not stated'):'Court: '+(M.court||'not stated')}. We act for: ${M.side}.`);
+ else parts.push(`MATTER: ${M.name}. ${matterLine(M)}. We act for: ${M.side}.`);
  parts.push(lib?'LIBRARY EXTRACTS (the only law you may cite)\n'+lib:'LIBRARY EXTRACTS: none found. Cite no law; mark any provision needed as [VERIFY].');
  if(precText)parts.push('FIRM PRECEDENT: follow its wording, clause order and layout closely, adapting it to this matter. Do not copy details that belong to another client.\n'+precText.slice(0,30000));
  return parts.join('\n\n')}
@@ -1371,7 +1472,9 @@ async function dCopy(d,btn){const html=`<div style="font-family:'Times New Roman
  const plain=d.text.replace(/\s*\[D\d+(?:[,;]\s*D\d+)*\]/g,'').replace(/^(#{1,2}|\^|>)\s/gm,'').replace(/\*\*/g,'');
  try{if(window.ClipboardItem&&navigator.clipboard.write)await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);else await navigator.clipboard.writeText(plain);flashBtn(btn,'Copied: paste into Word')}
  catch(e){const p=$('#dprev');if(p){const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r)}flashBtn(btn,'Selected: press Ctrl+C')}}
-function typeOptions(sel){const T=M&&M.type==='title';const order=T?['Conveyancing and agreements','Letters and opinions','Pleadings','Motions and affidavits','Trial and appeal','Other']:DGROUPS;
+const DFIRST={land:['Conveyancing and agreements','Letters and opinions'],criminal:['Criminal','Motions and affidavits','Trial and appeal','Letters and opinions'],family:['Family and succession','Pleadings','Motions and affidavits','Trial and appeal'],employment:['Pleadings','Letters and opinions','Motions and affidavits','Trial and appeal','Conveyancing and agreements'],corporate:['Corporate and company','Conveyancing and agreements','Letters and opinions'],intl:['Letters and opinions','Conveyancing and agreements','Corporate and company'],advisory:['Letters and opinions','Conveyancing and agreements','Corporate and company']};
+const DDEF={land:'assign',criminal:'bail',family:'divorce',employment:'writ',corporate:'boardres',intl:'opinion',advisory:'opinion'};
+function typeOptions(sel){const f=(M&&DFIRST[areaOf(M)])||[];const order=[...f,...DGROUPS.filter(g=>!f.includes(g))];
  return order.map(g=>`<optgroup label="${g}">${DTYPES.filter(t=>t.g===g).map(t=>`<option value="${t.k}"${t.k===sel?' selected':''}>${esc(t.n)}</option>`).join('')}</optgroup>`).join('')}
 function renderDrafts(){const el=$('#drw');if(!el||!M)return;const ds=drafts(),ps=precs();
  if(DR.cur&&!ds.includes(DR.cur)){DR.cur=null;DR.stage='list'}
@@ -1381,7 +1484,7 @@ function renderDrafts(){const el=$('#drw');if(!el||!M)return;const ds=drafts(),p
  if(M.sample)main=`<div class="banner" style="margin:0 0 16px">This is a sample matter, so drafting is switched off. Create your own matter to draft pleadings, motions, letters and agreements from its file.</div>`;
  if(DR.stage==='setup'&&!M.sample){const s=DR.setup||{};const pp=ps.filter(p=>!p.type||p.type===s.type||p.type==='any');
   main+=`<form class="card dsetup" id="dsf"><h3>New draft</h3>
-  <label class="f">What are you drafting?<select id="dtype">${typeOptions(s.type||(M.type==='title'?'assign':'writ'))}</select></label>
+  <label class="f">What are you drafting?<select id="dtype">${typeOptions(s.type||DDEF[areaOf(M)]||'writ')}</select></label>
   <label class="f">Title for this draft (optional)<input id="dtitle" value="${esc(s.title||'')}" placeholder="e.g. Writ: ABC v XYZ"></label>
   <label class="f">Your instructions<textarea id="dinstr" rows="4" placeholder="What should it say? e.g. Claim GH₵476,000 for goods delivered, interest at the commercial rate from 5 September 2024, and costs. Rely on the supply agreement and the demand letter.">${esc(s.instr||'')}</textarea></label>
   <label class="f">Precedent to follow<select id="dprec"><option value="">None: use LEXORA's standard form</option>${ps.map(p=>`<option value="${esc(p.id)}"${p.id===s.prec?' selected':''}>${esc(p.name)}${p.type&&p.type!=='any'?' ('+esc(dtype(p.type).n)+')':''}</option>`).join('')}</select></label>
