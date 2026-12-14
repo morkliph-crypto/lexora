@@ -58,7 +58,10 @@ const days=s=>Math.round((Date.parse(s)-Date.parse(today()))/864e5);
 const fmt=s=>s?new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'';
 let sb,F=[],MEM=[],INV=[],open=new Set();
 const show=id=>['signin','notowner','app'].forEach(x=>$('#'+x).hidden=x!==id);
-const say=(t,bad)=>{$('#msg').innerHTML=`<div class="${bad?'err':'ok'}">${esc(t)}</div>`;if(!bad)setTimeout(()=>{$('#msg').innerHTML=''},4000)};
+let saidAt=null;
+const say=(t,bad)=>{const box=`<div class="${bad?'err':'ok'}">${esc(t)}</div>`;const here=saidAt&&document.body.contains(saidAt)?saidAt:null;
+ if(here){here.innerHTML=box}else{$('#msg').innerHTML=box;$('#msg').scrollIntoView({behavior:'smooth',block:'center'})}
+ if(!bad)setTimeout(()=>{(here||$('#msg')).innerHTML=''},6000)};
 async function start(){
  if(!SUPA||!window.supabase){document.querySelector('main').innerHTML='<div class="card err">The admin page is not set up. Check the Supabase settings in the build.</div>';return}
  sb=supabase.createClient(SUPA.url,SUPA.key,{auth:{persistSession:true,autoRefreshToken:true}});
@@ -80,14 +83,16 @@ function draw(){const act=F.filter(x=>days(x.expires)>=0).length;$('#sum').textC
    <h2 style="margin-top:16px">Lawyers</h2><div class="people">${m.map(y=>`<div class="person"><div>${esc(y.name||y.email)}<small>${esc(y.email)} · ${y.role==='admin'?'Firm administrator':'Lawyer'}</small></div><div class="row"><button class="btn ghost sm" data-role="${y.user_id}" data-to="${y.role==='admin'?'lawyer':'admin'}">${y.role==='admin'?'Make lawyer':'Make administrator'}</button><button class="btn ghost sm" data-rmm="${y.user_id}">Remove</button></div></div>`).join('')}${iv.map(y=>`<div class="person"><div>${esc(y.name||y.email)}<small>${esc(y.email)} · invited as ${y.role==='admin'?'administrator':'lawyer'}, not signed up yet</small></div><button class="btn ghost sm" data-rmi="${esc(y.email)}">Cancel</button></div>`).join('')||(m.length?'':'<p class="note">Nobody yet.</p>')}</div>
    <form class="row" data-inv="${x.id}"><label class="grow">Name<input name="name"></label><label class="grow">Email<input name="email" type="email" required></label><label>Role<select name="role"><option value="lawyer">Lawyer</option><option value="admin">Firm administrator</option></select></label><button class="btn">Invite</button></form>
    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost sm" data-delf="${x.id}" style="color:#a3140c">Delete this firm</button></div></td></tr>`:'')}).join('')}
-document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault();const b=f.querySelector('button');if(b)b.disabled=true;try{
+document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault();const b=f.querySelector('button');if(b){b.disabled=true;b.dataset.t=b.textContent;b.textContent='Working…'}
+ saidAt=null;if(f.dataset.inv||f.dataset.edit){let m=f.nextElementSibling;if(!m||!m.classList.contains('fmsg')){m=document.createElement('div');m.className='fmsg';f.after(m)}saidAt=m}
+ try{
  if(f.id==='sif'){const {error}=await sb.auth.signInWithPassword({email:$('#siem').value.trim(),password:$('#sipw').value});if(error){$('#sierr').textContent=/invalid/i.test(error.message)?'The email or password is not right.':error.message;$('#sierr').hidden=false;return}location.reload();return}
  if(f.id==='addf'){const {data,error}=await sb.from('firms').insert({name:$('#afn').value.trim(),plan:$('#afp').value,seats:+$('#afs').value,expires:$('#afe').value}).select().single();if(error)return say('Could not add the firm: '+error.message,1);
   const ad=$('#afa').value.trim().toLowerCase();if(ad){const r=await sb.from('invites').insert({email:ad,firm_id:data.id,role:'admin'});if(r.error)say('Firm added, but the administrator could not be invited: '+(/duplicate|unique/i.test(r.error.message)?'that email is already invited.':'they may already belong to a firm.'),1);else say('Firm added and administrator invited.')}else say('Firm added.');
   f.reset();$('#afs').value=5;const y=new Date();y.setFullYear(y.getFullYear()+1);$('#afe').value=y.toISOString().slice(0,10);open.add(data.id);return load()}
  if(f.dataset.edit){const d=Object.fromEntries(new FormData(f));const {error}=await sb.from('firms').update({name:d.name.trim(),plan:d.plan,seats:+d.seats,expires:d.expires,notes:d.notes.trim()||null}).eq('id',f.dataset.edit);if(error)return say('Could not save: '+error.message,1);say('Saved.');return load()}
- if(f.dataset.inv){const d=Object.fromEntries(new FormData(f));const {error}=await sb.from('invites').insert({email:d.email.trim().toLowerCase(),name:d.name.trim()||null,role:d.role,firm_id:f.dataset.inv});if(error)return say(/duplicate|unique/i.test(error.message)?'That email has already been invited.':'Could not invite: they may already belong to a firm.',1);say('Invited. They now create their account in LEXORA with that email.');return load()}
-}finally{if(b)b.disabled=false}});
+ if(f.dataset.inv){const d=Object.fromEntries(new FormData(f));const {error}=await sb.from('invites').insert({email:d.email.trim().toLowerCase(),name:d.name.trim()||null,role:d.role,firm_id:f.dataset.inv});if(error)return say(/duplicate|unique/i.test(error.message)?'That email has already been invited: it is on the list above.':/row-level|policy/i.test(error.message)?'Could not invite: that email already belongs to a firm.':'Could not invite: '+error.message,1);const fid=f.dataset.inv;await load();const nf=document.querySelector(`form[data-inv="${fid}"]`);saidAt=null;if(nf){const m=document.createElement('div');m.className='fmsg';nf.after(m);saidAt=m}say('Invited. They now create their account in LEXORA with that email.');return}
+}catch(x){say('Something went wrong: '+(x&&x.message||x)+'. Check your internet connection and try again.',1)}finally{if(b){b.disabled=false;if(b.dataset.t)b.textContent=b.dataset.t}}});
 document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
  if(t.id==='out1'||t.id==='out2'){await sb.auth.signOut();location.reload();return}
  if(t.dataset.open){const id=t.dataset.open;open.has(id)?open.delete(id):open.add(id);draw();return}
