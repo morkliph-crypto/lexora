@@ -196,6 +196,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .f.inl select{min-height:44px}.owndl{display:flex;flex-direction:column;gap:12px;margin-bottom:16px;max-width:560px}
 .hol summary{cursor:pointer;min-height:32px}.hol textarea{width:100%;max-width:340px;font:15px ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .limres{border-radius:12px;background:var(--okbg);padding:16px 18px}.limres.barred{background:var(--redbg)}.limres .kick{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.jlaw{border-top:1px solid var(--line);padding:6px 0}.jlaw summary{cursor:pointer;font-size:14px;font-weight:600}.jtx{white-space:pre-wrap;font-size:13.5px;line-height:1.55;margin-top:6px;max-height:320px;overflow:auto;background:var(--bg);border-radius:8px;padding:10px 12px}.jlaws{margin-top:4px}
+.jcard{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.jcard .kick{display:block;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.jcard b{font-size:17px}
 .limres .big{font:700 24px/1.2 "Inter Tight",Inter,sans-serif;margin:2px 0 6px}.limres h4{margin:14px 0 4px;font-size:14px}.limres ol,.limres ul{margin:0;padding-left:20px;font-size:14px;line-height:1.5}.limres li{margin:2px 0}
 [hidden]{display:none!important}.dwrap{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:start}.dlist{display:flex;flex-direction:column;gap:8px}.ditem{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;cursor:pointer}.ditem.on{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--red)}.ditem b{display:block;font-size:14.5px}.ditem small{color:var(--mute);font-size:12.5px}.dsetup{display:flex;flex-direction:column;gap:14px;max-width:760px}.dsetup h3{margin:0}.dfields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ded .dhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px}.dtools{gap:8px;flex-wrap:wrap}.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;background:var(--bg);padding:6px 14px;min-height:36px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--bg)}.dpaper{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:40px 48px;font:16px/1.6 "Times New Roman",Times,serif;max-height:70vh;overflow:auto}.dpaper p{margin:0 0 8px}.dpaper .dc{text-align:center}.dpaper .dr{text-align:right}.dpaper .dj{text-align:justify}.dpaper .b{font-weight:700}.dpaper .dsp{height:6px;margin:0}.dpaper mark{background:#fff2a8;padding:0 2px}.dpaper .doc{font:600 11px Inter,sans-serif;vertical-align:1px}.dedit{width:100%;box-sizing:border-box;min-height:60vh;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.dnotes{margin-top:16px;background:var(--bg);border:1px solid var(--line)}.dnotes h3{margin-top:0}.plist{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto}.pitem{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 12px}.pitem small{display:block;color:var(--mute);font-size:12.5px}@media(max-width:860px){.dwrap{grid-template-columns:1fr}.dfields{grid-template-columns:1fr}.dpaper{padding:20px 16px;font-size:15px}}.apif .err{margin:0;padding:10px 12px;border-radius:8px;background:#fdecea;color:#a3140c;font-size:14.5px}.okline{margin:0 0 12px;font-weight:600;color:#17733b}.apihow{font-size:14.5px;line-height:1.5}.apihow summary{cursor:pointer;font-weight:600}.apihow ol{padding-left:20px;margin:8px 0}.apif input:not([type=checkbox]){font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;width:100%;box-sizing:border-box}.calls{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}.calls li{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:12px}#calc form{width:min(660px,100%)}#calc form>*,.cx>*{flex:none}.cx{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:12px}.cx .chk{margin:4px 0}
 .botb{position:fixed;right:20px;bottom:20px;z-index:24;border:0;border-radius:99px;background:var(--red);color:#fff;font-weight:600;padding:12px 18px;min-height:48px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
@@ -213,7 +215,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#e8251a"/><path d="M9 7v16h12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="10" r="2.6" fill="#fff"/></svg><div>LEXORA<small id="sub">Litigation</small></div></div>
   <div class="mpick"><label for="msel">Matter</label><select id="msel"></select><button id="newm" type="button">New matter</button></div>
   <nav id="nav"></nav>
-  <div class="sidelinks"><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
+  <div class="sidelinks"><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
   <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters are private to your login: nobody else who uses LEXORA can see them. Text is sent to Claude, on your own Claude account, only when you analyse or ask.</span> Always check findings against the source.</div>
 </aside>
 <main>
@@ -404,6 +406,30 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   </div>
   <div id="cres" aria-live="polite"></div>
   <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="ccancel">Close</button><button type="button" class="btn ghost" id="cics" disabled>Add to my calendar (.ics)</button><button type="button" class="btn red" id="cadd" hidden disabled></button></div>
+ </form></div>
+<div class="modal" id="jur" role="dialog" aria-modal="true" aria-labelledby="jurh"><form id="jurf">
+  <h2 id="jurh">Which court?</h2>
+  <p class="note" style="margin:-6px 0 0">Jurisdiction and venue under the Courts Act, 1993 (Act 459), the court rules and the other Acts in your library. LEXORA shows the exact text it relied on.</p>
+  <label class="f">What kind of case is it?<select id="jkind"><option value="">Choose…</option><option value="civil">A civil claim, or a special court or forum</option><option value="crim">A criminal case</option><option value="appeal">An appeal</option></select></label>
+  <label class="f" hidden>What is the claim?<select id="jciv"></select></label>
+  <label class="f" id="jamtw" hidden><span id="jamtl">Amount claimed (GH₵)</span><input id="jamt" inputmode="decimal" placeholder="e.g. 85000"></label>
+  <div id="jcrimw" hidden><label class="f">The offence<select id="jcrim"></select></label>
+   <label class="chk" style="margin-top:10px"><input type="checkbox" id="ju18"> The accused is under eighteen</label>
+   <label class="chk" id="jpenw" hidden><input type="checkbox" id="jpen"> The maximum penalty is a fine of 500 penalty units or less, or imprisonment of 2 years or less, or both</label>
+   <label class="chk" id="jlifew" hidden><input type="checkbox" id="jlife"> It is punishable by imprisonment for life</label></div>
+  <div id="japw" hidden><label class="f">Appealing from<select id="jfrom"></select></label>
+   <label class="f" hidden>Civil or criminal<select id="jnat"><option value="civ">Civil</option><option value="crim">Criminal</option></select></label>
+   <label class="f" hidden>Final judgment or interlocutory order<select id="jfin"><option value="fin">Final judgment</option><option value="int">Interlocutory order or decision</option></select></label>
+   <label class="f" hidden>Where did the case begin?<select id="jbegan"><option value="hc">In the High Court or a Regional Tribunal</option><option value="lower">In a lower court</option></select></label>
+   <label class="chk" id="jwritw" hidden><input type="checkbox" id="jwrit"> It is about habeas corpus, certiorari, mandamus, prohibition or quo warranto</label></div>
+  <div id="jvenw" hidden><label class="f">For venue: what is the claim about?<select id="jven"></select></label>
+   <label class="f">High Court rules<select id="jrules"><option value="r26">High Court (Civil Procedure) Rules, 2026</option><option value="ci47">High Court (Civil Procedure) Rules, 2004 (C.I. 47)</option></select></label></div>
+  <div id="jres" aria-live="polite"></div>
+  <div id="jaiout"></div>
+  <details class="card hol" id="jlim"><summary><b>Court money limits</b></summary><p class="note">The Courts Act text in your library shows the limits in old cedis (s. 47: ¢50 million; s. 42: ¢100 million). Enter the limits that apply today, in Ghana cedis. They are kept on this computer for all your matters.</p>
+   <label class="f">District Court limit (GH₵)<input id="jld" inputmode="decimal"></label><label class="f">Circuit Court limit (GH₵)<input id="jlc" inputmode="decimal"></label>
+   <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn sm" id="jlsave">Save limits</button></div></details>
+  <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="jclose">Close</button><button type="button" class="btn ghost" id="jai" hidden></button><button type="button" class="btn red" id="jsave" hidden disabled></button></div>
  </form></div>
 <button class="botb" id="botb" type="button" aria-expanded="false" aria-controls="bot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Ask LEXORA</span></button>
 <div class="bot" id="bot" role="dialog" aria-labelledby="both">
@@ -695,8 +721,8 @@ function needAnalysis(what){return `<div class="empty"><h3>No ${what} yet</h3><p
 function renderOverview(){const a=M.analysis,v=$('#v-overview');
  const counts={};M.docs.forEach(d=>{const k=d.kind||'Not yet analysed';counts[k]=(counts[k]||0)+1});const mx=Math.max(1,...Object.values(counts));
  const stats=`<div class="stats"><div><b>${M.docs.length}</b><span>Documents</span></div><div><b>${a?a.issues.length:'–'}</b><span>Identified issues</span></div><div><b>${events().length||'–'}</b><span>Timeline events</span></div><div class="hot"><b>${a?openCx().length:'–'}</b><span>Items requiring review</span></div></div>`;
- if(!a){v.innerHTML=`<h2>Your case intelligence</h2><p class="lede">Upload the case file, then run the analysis. LEXORA reads every document and links every finding to its source.</p>${stats}${needAnalysis('analysis')}`;return}
- v.innerHTML=`<h2>Your case intelligence</h2><p class="lede">${M.sample?'Sample analysis of a made-up file. Create a new matter to analyse your own documents.':'Analysed '+esc(a.at)+'. Every statement links to its source: click a document tag to open it.'}${M.stale&&!M.sample?' <b style="color:var(--red)">Documents have changed since. Run the analysis again to update.</b>':''}</p>${stats}
+ if(!a){v.innerHTML=`<h2>Your case intelligence</h2><p class="lede">Upload the case file, then run the analysis. LEXORA reads every document and links every finding to its source.</p>${stats}${jurCard()}${needAnalysis('analysis')}`;return}
+ v.innerHTML=`<h2>Your case intelligence</h2><p class="lede">${M.sample?'Sample analysis of a made-up file. Create a new matter to analyse your own documents.':'Analysed '+esc(a.at)+'. Every statement links to its source: click a document tag to open it.'}${M.stale&&!M.sample?' <b style="color:var(--red)">Documents have changed since. Run the analysis again to update.</b>':''}</p>${stats}${jurCard()}
  <div class="grid2"><div><div class="card" style="margin-bottom:20px"><h3>Case summary</h3>${md(a.summary)}</div>
  <div class="card" style="margin-bottom:20px"><h3>Next steps</h3><ol>${a.next.map(n=>`<li><b>${esc(n.action)}</b>${n.why?' '+esc(n.why):''} ${n.docs.map(chip).join('')}</li>`).join('')}</ol></div>
  ${a.missing.length?`<div class="card"><h3>Not in the file yet</h3><ul>${a.missing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>
@@ -1269,6 +1295,153 @@ function calcUpdate(){const o=calcInput(),L=limById(o.type);
  <h4>How LEXORA worked it out</h4><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><h4>Check these</h4><ul>${r.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><p class="note">File well before the last day. This is a calculation aid, not advice: confirm when the cause of action accrued on your facts.</p></div>`}
 function calcItem(){const r=calcLast;return{id:'l'+Date.now(),title:'Limitation: '+r.L.t,date:r.last,basis:`Limitation Act, 1972 (NRCD 54), ${r.L.s}`,kind:'lim',note:'Time ran from '+fmtD(r.base)}}
 
+/* ---------- Which court? (jurisdiction and venue) ----------
+   Only provisions in the library are cited, and the tool shows their exact text. Money limits come from the firm. */
+const JACT={courts:'Courts Act, 1993',proc:'Criminal and Other Offences (Procedure) Act',chief:'Chieftaincy Act',dcr:'District Court Rules',r26:'High Court (Civil Procedure) Rules, 2026',ci47:'High Court (Civil Procedure) Rules, 2004',labour:'Labour Act',kids:'Children\'s Act, 1998',adr:'Alternative Dispute Resolution Act',chraj:'Commission on Human Rights',ca:'Court of Appeal Rules'};
+const jai=k=>LAW.acts.findIndex(a=>a[0].startsWith(JACT[k]));
+// P(act key, library ref, shown label, start marker, end marker): a provision to quote word for word
+const P=(k,ref,label,from,to)=>({k,ref,label:label||ref,from,to});
+const CA=s=>P('courts','s. '+s);
+function jurLim(){try{const o=JSON.parse(localStorage.getItem('lexora-jurlim')||'{}');return{d:+o.d||0,c:+o.c||0}}catch(e){return{d:0,c:0}}}
+const cedi=n=>'GH₵ '+Number(n).toLocaleString('en-GB');
+const JCIV=[['Ordinary civil claims',[['liq','Contract or tort: a debt or other fixed (liquidated) sum','amt'],['dmg','Contract or tort: damages to be assessed','amt'],['land','Ownership, possession, occupation of or title to land','val'],['lt','Landlord and tenant, including recovery of possession'],['estate','Probate, letters of administration or succession','val'],['matr','Divorce or other matrimonial cause, paternity or custody'],['other','A declaration or any other civil claim']]],
+ ['Special courts and forums',[['kids','Children\'s Act matters: parentage, custody, access, maintenance'],['const','Interpreting or enforcing the Constitution, or whether an enactment is beyond powers'],['hr','Enforcing fundamental human rights'],['writ','Certiorari, mandamus, prohibition, habeas corpus or quo warranto'],['adm','Admiralty: ships, salvage, towage, seamen\'s wages'],['chief','A cause or matter affecting chieftaincy'],['lab','Unfair termination or another complaint under the Labour Act'],['arb','The contract has an arbitration agreement'],['chraj','Complaint about a public officer or body: rights, injustice, abuse of power']]]];
+const JCRIM=[['either','An offence with no special rule (triable summarily or on indictment)'],['sum','The enactment says it is punishable on summary conviction only'],['small','No mode of trial stated, and the maximum on first conviction is 6 months or less'],['ind','The enactment says it is tried on indictment'],['fdf','Declared by an enactment to be a first degree felony'],['death','Punishable by death'],['treason','Treason or high treason'],['piracy','Piracy']];
+const JFROM=[['dc','District Court'],['juv','Juvenile Court'],['cc','Circuit Court'],['hc','High Court'],['rt','Regional Tribunal'],['ca','Court of Appeal'],['tc','Traditional Council (Judicial Committee)'],['rh','Regional House of Chiefs'],['nh','National House of Chiefs (Judicial Committee)']];
+const JVEN=[['land','Land or other immovable property'],['mov','Movable property distrained or seized'],['off','A claim against a public officer for a penalty or forfeiture'],['con','Specific performance or breach of contract'],['oth','Anything else']];
+const civById=id=>JCIV.flatMap(g=>g[1]).find(x=>x[0]===id);
+
+function jurInput(){const v=id=>{const e=$('#'+id);return e?(e.type==='checkbox'?e.checked:e.value):''};
+ return{kind:v('jkind'),civ:v('jciv'),amt:v('jamt'),crim:v('jcrim'),u18:v('ju18'),pen:v('jpen'),life:v('jlife'),from:v('jfrom'),nat:v('jnat'),fin:v('jfin'),began:v('jbegan'),writ:v('jwrit'),ven:v('jven'),rules:v('jrules')||'r26'}}
+
+// Money tiers: compares the amount with the firm's limits
+function tier(o,dRef,cRef,dNote){const L=jurLim(),a=parseFloat(String(o.amt).replace(/[^\d.]/g,''));const why=[],law=[];
+ if(!(a>=0)||!o.amt)return{court:'Depends on the '+(civById(o.civ)[2]==='val'?'value':'amount'),why:['Enter the '+(civById(o.civ)[2]==='val'?'value':'amount claimed')+' to see which court.'],law,need:1};
+ if(!L.d||!L.c)return{court:'Enter your court limits',why:['LEXORA needs the current District Court and Circuit Court money limits. Open "Court money limits" below and enter them once; they are kept on this computer.'],law,need:1};
+ return{a,L}}
+
+function jurDecide(o){const R={court:'',also:'',why:[],law:[],warn:[],venue:false,lvl:''};
+ if(o.kind==='civil'){const c=o.civ;if(!c)return null;const t=(civById(c)||[])[2];
+  if(t){const T=tier(o);if(T.need)return{...R,court:T.court,why:T.why,law:[CA(47),CA(42),CA(15)],pending:1};
+   const {a,L}=T;
+   if(c==='liq'){if(a<=L.d){R.court='District Court';R.lvl='dc';R.why.push(`${cedi(a)} is within the District Court limit of ${cedi(L.d)} you entered (s. 47(1)(a): personal actions in contract or tort to recover a liquidated sum).`)}
+    else if(a<=L.c){R.court='Circuit Court';R.lvl='cc';R.why.push(`${cedi(a)} is above the District Court limit (${cedi(L.d)}) but within the Circuit Court limit of ${cedi(L.c)} (s. 42(1)(a)(i)).`)}
+    else{R.court='High Court';R.lvl='hc';R.why.push(`${cedi(a)} is above the Circuit Court limit of ${cedi(L.c)}, so only the High Court has jurisdiction (s. 15(1)(a): original jurisdiction in all matters).`)}
+    R.law.push(CA(47),CA(42),CA(15))}
+   if(c==='dmg'){R.why.push('The District Court\'s money jurisdiction in s. 47(1)(a) is for recovering a liquidated sum, so a claim for damages to be assessed starts in the Circuit Court or the High Court.');
+    if(a<=L.c){R.court='Circuit Court';R.lvl='cc';R.why.push(`${cedi(a)} is within the Circuit Court limit of ${cedi(L.c)} you entered (s. 42(1)(a)(i)).`)}else{R.court='High Court';R.lvl='hc';R.why.push(`${cedi(a)} is above the Circuit Court limit of ${cedi(L.c)} (s. 15(1)(a)).`)}
+    R.law.push(CA(42),CA(47),CA(15))}
+   if(c==='land'){if(a<=L.d){R.court='District Court';R.lvl='dc';R.why.push(`The land is valued at ${cedi(a)}, within the District Court limit of ${cedi(L.d)} you entered (s. 47(1)(e)).`);R.also='The Circuit Court (s. 42(1)(a)(iii)) and the High Court (s. 15(1)(a)) also have jurisdiction.'}
+    else{R.court='Circuit Court or High Court';R.lvl='cc';R.why.push(`The land is valued above the District Court limit of ${cedi(L.d)}. Section 42(1)(a)(iii) gives the Circuit Court jurisdiction over the ownership, possession, occupation of or title to land, and the text in your library states no value limit for it. The High Court has original jurisdiction in all matters (s. 15(1)(a)).`)}
+    R.law.push(CA(47),CA(42),CA(15));R.warn.push('If the value is disputed, the court takes evidence on it (s. 42(2), s. 47(2)).')}
+   if(c==='estate'){if(a<=L.d){R.court='District Court';R.lvl='dc';R.why.push(`The estate is valued at ${cedi(a)}, within the District Court limit of ${cedi(L.d)} (s. 47(1)(g)), if the deceased had a fixed place of abode within that court's area.`)}
+    else if(a<=L.c){R.court='Circuit Court';R.lvl='cc';R.why.push(`The estate is valued at ${cedi(a)}, within the Circuit Court limit of ${cedi(L.c)} (s. 42(1)(a)(vii)), if the deceased had a fixed place of abode within that court's area.`)}
+    else{R.court='High Court';R.lvl='hc';R.why.push(`The estate is valued above the Circuit Court limit of ${cedi(L.c)} (s. 15(1)(a)).`)}
+    R.law.push(CA(47),CA(42),CA(15));R.warn.push('Where the deceased lived matters for the District and Circuit Courts: check the fixed place of abode at death.')}
+   R.venue=R.lvl&&R.lvl!=='';return R}
+  if(c==='lt'){R.court='District Court or Circuit Court';R.lvl='dc';R.why.push('The District Court hears landlord and tenant matters "as required or authorised by any law relating to landlord and tenant" (s. 47(1)(d)). The Circuit Court hears actions between landlord and tenant for possession of land claimed under a lease (s. 42(1)(a)(ii)). The High Court has original jurisdiction in all matters (s. 15(1)(a)).');R.law.push(CA(47),CA(42),CA(15));R.warn.push('The landlord and tenant law that s. 47(1)(d) refers to is not in your library. Check it for the forum it names.');R.venue=true;return R}
+  if(c==='matr'){R.court='District Court';R.lvl='dc';R.why.push('The District Court hears divorce and other matrimonial causes, and actions for paternity and custody of children (s. 47(1)(f)). The Circuit Court can appoint guardians and make custody orders (s. 42(1)(a)(iv)). The High Court has original jurisdiction in all matters (s. 15(1)(a)).');R.also='The High Court also has jurisdiction.';R.law.push(CA(47),CA(42),CA(15));R.warn.push('The Matrimonial Causes Act is not in your library. Check it for anything it says about the court.');R.venue=true;return R}
+  if(c==='other'){R.court='High Court';R.lvl='hc';R.why.push('The High Court has original jurisdiction in all matters (s. 15(1)(a)). The District and Circuit Courts only hear what ss. 47 and 42 list.');R.law.push(CA(15),CA(42),CA(47));R.venue=true;return R}
+  if(c==='kids'){R.court='Family Tribunal (the District Court)';R.lvl='dc';R.why.push('A District Court hears any action under the Children\'s Act, 1998 (Act 560) and is the Family Tribunal for that Act (Courts Act s. 50). The Family Tribunal has jurisdiction in parentage, custody, access and maintenance of children (Act 560, s. 35).');R.law.push(CA(50),P('kids','s. 35'));R.venue=true;return R}
+  if(c==='const'){R.court='Supreme Court';R.why.push('The Supreme Court has exclusive original jurisdiction in all matters about enforcing or interpreting the Constitution, and whether an enactment was made beyond the powers conferred by law (s. 3(1)). This is subject to the High Court\'s jurisdiction to enforce fundamental human rights.','If the question comes up in another court, that court must stay the case and refer the question to the Supreme Court (s. 3(2)).');R.law.push(CA(3),CA(2));return R}
+  if(c==='hr'){R.court='High Court';R.lvl='hc';R.why.push('The High Court has jurisdiction to enforce the fundamental human rights and freedoms guaranteed by the Constitution (s. 15(1)(d)), and the Supreme Court\'s exclusive jurisdiction is subject to it (s. 3(1)).');R.law.push(CA(15),CA(3));return R}
+  if(c==='writ'){R.court='High Court or Supreme Court';R.why.push('Against a lower court or a lower adjudicating authority: the High Court, in its supervisory jurisdiction (s. 16).','Against the High Court or another superior court: the Supreme Court, which has supervisory jurisdiction over all courts and any adjudicating authority (s. 5).');R.law.push(CA(16),CA(5));return R}
+  if(c==='adm'){R.court='High Court';R.lvl='hc';R.why.push('The High Court hears the admiralty questions and claims listed in s. 20 (title to ships, damage, salvage, towage, necessaries, seamen\'s wages and more), subject to any other enactment.');R.law.push(CA(20));R.warn.push('Check the full list in s. 20 matches your claim, and any other enactment it is subject to.');return R}
+  if(c==='chief'){R.court='Traditional Council (Judicial Committee)';R.why.push('A Traditional Council has exclusive jurisdiction in a cause or matter affecting chieftaincy that arises within its area, exercised by its Judicial Committee (Chieftaincy Act s. 29(1), (2)).','The Court of Appeal, High Court, Regional Tribunal and Circuit Court have no jurisdiction in it, at first instance or on appeal (Courts Act s. 57).');R.law.push(P('chief','s. 29'),CA(57),CA(39));R.warn.push('Section 29(1) excludes a case to which the Asantehene or a paramount chief is a party. Check the Chieftaincy Act for the House that hears it.');return R}
+  if(c==='lab'){R.court='National Labour Commission';R.why.push('A worker who says the employment was unfairly terminated may present a complaint to the Commission (Labour Act s. 64). Other Labour Act complaints also go to the Commission (for example ss. 56, 65 and 77).');R.law.push(P('labour','s. 64'));R.warn.push('LEXORA does not decide whether a court can also hear the claim, or whether the Commission must be used first. Check this before filing.');return R}
+  if(c==='arb'){R.court='Arbitration, as the agreement provides';R.why.push('If a party starts court proceedings on a matter covered by an arbitration agreement, the court may refer it to arbitration and stay the proceedings (ADR Act s. 6). A court that realises the action is subject to an arbitration agreement must stay it and refer the parties to arbitration (s. 7(5)).');R.law.push(P('adr','s. 6'),P('adr','s. 7'));R.warn.push('Read the agreement: its scope, the seat, and any steps before arbitration.');return R}
+  if(c==='chraj'){R.court='CHRAJ (Commission on Human Rights and Administrative Justice)';R.why.push('The Commission investigates complaints of violations of fundamental rights, injustice, corruption, abuse of power and unfair treatment by public officers, among others (Act 456, s. 7).');R.law.push(P('chraj','s. 7'));R.warn.push('A complaint to the Commission is an alternative to court, not a court. Consider whether the client needs a court order instead.');return R}
+  return null}
+ if(o.kind==='crim'){const c=o.crim;if(!c)return null;R.law.push(P('proc','s. 2'));
+  if(o.u18){R.court='Juvenile Court';R.lvl='juv';R.why.push('A Juvenile Court hears any matter, civil or criminal, involving a person under eighteen, with the powers of a District Court (s. 49(3)).');R.law.unshift(CA(49));R.warn.push('Check the Juvenile Justice Act, 2003 (Act 653) in your library for how the case proceeds.');return R}
+  if(c==='treason'){R.court='High Court (three Justices)';R.lvl='hc';R.why.push('Treason or high treason is tried by three Justices of the High Court (s. 14(2)(e)). A Circuit Court has no jurisdiction in treason (s. 43). An appeal goes to the Supreme Court, not the Court of Appeal (s. 4(3)).');R.law.unshift(CA(14),CA(43),CA(4));return R}
+  if(c==='piracy'){R.court='High Court';R.lvl='hc';R.why.push('Only the High Court can try an act of piracy (s. 17(1)).');R.law.unshift(CA(17));return R}
+  if(c==='death'||c==='fdf'||c==='ind'){R.court='High Court (trial on indictment)';R.lvl='hc';
+   R.why.push(c==='ind'?'The enactment says the offence is tried on indictment (Act 30, s. 2(2)(b)).':`An offence ${c==='death'?'punishable by death':'declared to be a first degree felony'} is tried on indictment (Act 30, s. 2(2)(a)).`,
+    'Act 30, s. 2(4)(a) names the High Court or a Circuit Court as the venue for a trial on indictment, "subject to the limitations on the jurisdiction of the Court". The Courts Act gives the Circuit Court jurisdiction in all criminal matters "other than treason, offences triable on indictment and offences punishable by death" (s. 43).',
+    'The case must first go before a District Court and the accused be committed for trial (Act 30, s. 44(1)).');
+   R.law.unshift(CA(43),CA(15));R.law.push(P('proc','s. 44'));R.warn.push('Read s. 43 of the Courts Act with s. 2(4) of Act 30 before deciding between the High Court and a Circuit Court.');return R}
+  const small=o.pen||c==='small';
+  if(c==='sum'||c==='small'){R.why.push(c==='sum'?'The enactment makes it punishable on summary conviction only, so it is tried summarily (Act 30, s. 2(1)(a)).':'No mode of trial is stated and the maximum on first conviction is 6 months or less, so it is tried summarily (Act 30, s. 2(1)(b)).')}
+  else R.why.push('It is triable either on indictment or summarily (Act 30, s. 2(3)).');
+  if(small){R.court='District Court';R.lvl='dc';R.why.push('A District Court tries summarily an offence punishable by a fine of not more than 500 penalty units or imprisonment of not more than 2 years, or both (s. 48(1)(a)).');R.also='The High Court and a Circuit Court are also venues for a summary trial (Act 30, s. 2(4)(b)).'}
+  else{R.court='Circuit Court';R.lvl='cc';R.why.push('A Circuit Court has jurisdiction in all criminal matters other than treason, offences triable on indictment and offences punishable by death (s. 43).');
+   if(!o.life)R.why.push('A District Court can also try it if the Attorney-General considers it suitable for summary trial (s. 48(1)(b)), unless an enactment sets a minimum penalty above what a District Court can impose (s. 48(3)).');else R.why.push('A District Court cannot try it under s. 48(1)(b) because it is punishable by imprisonment for life.');
+   R.also='The High Court has original jurisdiction in all matters (s. 15(1)(a)).'}
+  R.law.unshift(CA(48),CA(43),CA(15));R.warn.push('Courts in Ghana try offences committed in Ghana, its waters and air space, and on Ghanaian ships and aircraft, with the exceptions in s. 56.');return R}
+ if(o.kind==='appeal'){const f=o.from;if(!f)return null;const civ=o.nat!=='crim',fin=o.fin!=='int';
+  const ci19=P('ca','r. 9');
+  if(f==='dc'||f==='juv'){if(civ&&f==='dc'){R.court='High Court';R.why.push(fin?'A person aggrieved by a District Court judgment in a civil matter may appeal to the High Court (s. 21(2)).':'An appeal against a District Court interlocutory order needs the leave of the District Court or of the High Court (s. 21(3)).')}
+   else{R.court='High Court';R.why.push(`The prosecution or a person convicted by a ${f==='juv'?'Juvenile':'District'} Court may appeal to the High Court (s. 21(1)).`)}
+   R.why.push('The appeal goes to the High Court Judge with jurisdiction over that court\'s area, unless the Chief Justice transfers it (s. 21(4)).');R.law.push(CA(21));return R}
+  if(f==='cc'){if(civ){R.court='Court of Appeal';R.why.push(fin?'A person aggrieved by a Circuit Court judgment in a civil matter may appeal to the Court of Appeal (ss. 11(3)(a), 11(4), 44(1)).':'An appeal against a Circuit Court interlocutory order needs the leave of the Circuit Court or, if it refuses, of the Court of Appeal (s. 11(5)).');R.why.push(fin?'Time: three months from a final decision, unless extended (Court of Appeal Rules, C.I. 19, r. 9(1)(b)).':'Time: twenty-one days from an interlocutory decision, unless extended (C.I. 19, r. 9(1)(a)).');R.law.push(CA(11),CA(44),ci19)}
+   else{R.court='High Court';R.why.push('A person aggrieved by a Circuit Court judgment in a criminal trial may appeal to the High Court (s. 44(2); s. 21(1)).');R.law.push(CA(44),CA(21))}return R}
+  if(f==='hc'||f==='rt'){R.court='Court of Appeal';R.why.push('An appeal lies as of right from a judgment, decree or order of the High Court or a Regional Tribunal to the Court of Appeal, except as the Constitution provides (s. 11(1), (2)).');
+   if(civ)R.why.push(fin?'Time: three months from a final decision, unless extended (C.I. 19, r. 9(1)(b)).':'Time: twenty-one days from an interlocutory decision, unless extended (C.I. 19, r. 9(1)(a)).');
+   else R.why.push('In a criminal case, give notice of appeal (or of an application for leave) within one month of the decision, unless extended (s. 11(6)). A conviction for treason or high treason by the High Court goes to the Supreme Court instead (s. 4(3)).');
+   R.law.push(CA(11),...(civ?[ci19]:[CA(4)]));return R}
+  if(f==='ca'){R.court='Supreme Court';
+   if(o.writ)R.why.push('An appeal lies as of right in a matter about the issue or refusal of habeas corpus, certiorari, mandamus, prohibition or quo warranto (s. 4(1)(c)).');
+   else if(o.began==='lower')R.why.push('The case began in a court lower than the High Court or a Regional Tribunal, so the appeal needs the leave of the Court of Appeal, which must be satisfied that it involves a substantial question of law or is in the public interest (s. 4(1)(b)).');
+   else R.why.push('The case began in the High Court or a Regional Tribunal in its original jurisdiction, so the appeal lies as of right (s. 4(1)(a)).');
+   R.why.push('The Supreme Court may also grant special leave to appeal in any cause or matter, civil or criminal, including interlocutory matters (s. 4(2)).');R.law.push(CA(4));R.warn.push('Check the Supreme Court Rules (C.I. 16) in your library for the time limit and conditions of appeal (s. 4(5)).');return R}
+  if(f==='tc'){R.court='Regional House of Chiefs';R.why.push('A person aggrieved by a Traditional Council\'s judgment or order in a chieftaincy matter may appeal as of right to the Regional House (Chieftaincy Act s. 29(3)).','Time: within thirty days of the decision; the Regional House may extend it by up to thirty more days (s. 29(4)).');R.law.push(P('chief','s. 29'));return R}
+  if(f==='rh'){R.court='National House of Chiefs';R.why.push('An appeal against a judgment, decision or order of a Regional House goes to the National House, within thirty days of the decision unless extended by up to thirty days (Chieftaincy Act s. 33(1)).');R.law.push(P('chief','s. 33'));return R}
+  if(f==='nh'){R.court='Supreme Court';R.why.push('An appeal from the Judicial Committee of the National House of Chiefs lies to the Supreme Court with the leave of that Judicial Committee or of the Supreme Court (Courts Act s. 4(4)).');R.law.push(CA(4));return R}}
+ return null}
+
+// The venue rules for the court chosen
+function jurVenue(o,R){if(!R.venue||!R.lvl)return null;const v=o.ven;if(!v)return{need:1};
+ const dc=R.lvl==='dc'||R.lvl==='juv';const rs=o.rules==='ci47'?'ci47':'r26';
+ const unit=dc?'magisterial district':rs==='ci47'?'Region':'district';
+ const t={land:`where the land or immovable property, or part of it, is (r. 1(1))`,mov:dc||rs==='ci47'?`where the distraint or seizure took place (r. 1(2))`:`where the movable property is (r. 1(2))`,off:`where the cause of action arose (r. 1(3))`,con:`where the contract ought to have been performed, or where the defendant lives or carries on business (r. 1(4))`,oth:`where the defendant lives or carries on business (r. 1(5))`}[v];
+ const law=dc?[P('dcr','Order 5 r. 1'),P('dcr','Order 5 r. 2')]:rs==='ci47'?[P('ci47','Order 3 r. 1'),P('ci47','Order 3 r. 2')]:[P('r26','Order 2 r. 2','Order 3 rr. 1–2','Venue of proceedings','(2) Proceedings taken prior')];
+ const lines=[`File in the ${unit} ${t}. If the defendants live in different ${unit}s, any of them will do (r. 1(6)).`];
+ lines.push(dc?'A case filed in the wrong district can continue unless the defendant objects before or when the plaintiff\'s case begins, or the court reports it for transfer (C.I. 59, Order 5 r. 2(1)).':'A case filed in the wrong place can continue unless the defendant objects before or when the defence is due, or the court reports it for transfer (Order 3 r. 2(1)).');
+ if(R.lvl==='cc'){lines.push('A Circuit Court exercises its jurisdiction over causes and matters arising within its area (Courts Act s. 40(5)). LEXORA shows the High Court venue rule: check which venue rule applies in the Circuit Court.');law.push(CA(40))}
+ if(dc)lines.push('A District Court\'s civil jurisdiction is "within the area of its jurisdiction" (Courts Act s. 47(1)).');
+ return{lines,law,src:dc?'District Court Rules, 2009 (C.I. 59), Order 5':rs==='ci47'?'High Court (Civil Procedure) Rules, 2004 (C.I. 47), Order 3':'High Court (Civil Procedure) Rules, 2026, Order 3'}}
+
+async function provText(p){const ai=jai(p.k);if(ai<0)return null;try{let t=(await actText(ai))[p.ref];if(!t)return null;
+ if(p.from){const i=t.indexOf(p.from);if(i<0)return null;t=t.slice(i);if(p.to){const j=t.indexOf(p.to);if(j>0)t=t.slice(0,j)}}return{act:LAW.acts[ai][0],label:p.label,t:t.trim()}}catch(e){return null}}
+async function lawBlock(ps){const seen=new Set(),out=[];for(const p of ps){const key=p.k+p.ref+p.label;if(seen.has(key))continue;seen.add(key);const x=await provText(p);if(x)out.push(x)}
+ return out.map(x=>`<details class="jlaw"><summary>${esc(x.act)}, ${esc(x.label)}</summary><div class="jtx">${esc(x.t)}</div></details>`).join('')}
+
+let jurFor=null,jurLast=null,jurSeq=0;
+function jurFields(){const o=jurInput(),k=o.kind;
+ $('#jciv').closest('label').hidden=k!=='civil';const ct=k==='civil'&&civById(o.civ);$('#jamtw').hidden=!(ct&&ct[2]);if(ct&&ct[2])$('#jamtl').textContent=ct[2]==='val'?(o.civ==='estate'?'Value of the estate (GH₵)':'Value of the land (GH₵)'):'Amount claimed (GH₵)';
+ $('#jcrimw').hidden=k!=='crim';$('#jpenw').hidden=!(k==='crim'&&['either','sum'].includes(o.crim)&&!o.u18);$('#jlifew').hidden=!(k==='crim'&&o.crim==='either'&&!o.pen&&!o.u18);
+ $('#japw').hidden=k!=='appeal';const f=o.from;$('#jnat').closest('label').hidden=!['dc','cc','hc','rt'].includes(f);$('#jfin').closest('label').hidden=!(['dc','cc','hc','rt'].includes(f)&&o.nat!=='crim');$('#jbegan').closest('label').hidden=f!=='ca';$('#jwritw').hidden=f!=='ca'}
+async function jurUpdate(){jurFields();const o=jurInput(),R=jurLast=jurDecide(o),out=$('#jres'),seq=++jurSeq;
+ $('#jsave').disabled=!R||!!R.pending;$('#jai').hidden=!(R&&!R.pending&&jurFor&&S);$('#jaiout').innerHTML='';
+ $('#jvenw').hidden=!(R&&R.venue&&R.lvl&&!R.pending);
+ if(!R){out.innerHTML='<p class="note">Choose what kind of case it is to begin. LEXORA uses the Courts Act, 1993 (Act 459), the court rules and the other Acts in your library, and shows you the exact text it relied on.</p>';return}
+ const V=jurVenue(o,R);
+ let h=`<div class="limres"><span class="kick">${R.pending?'Not yet':'File in'}</span><div class="big">${esc(R.court)}</div>${R.also?`<div>${esc(R.also)}</div>`:''}<h4>Why</h4><ul>${R.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${R.warn.length?`<h4>Check these</h4><ul>${R.warn.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
+ ${V&&!V.need?`<h4>Where to file (venue)</h4><ul>${V.lines.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><p class="note" style="margin:4px 0 0">${esc(V.src)}</p>`:''}
+ <h4>The law LEXORA used</h4><div class="jlaws"><p class="note">Loading the text…</p></div><p class="note">This is a guide, not advice. Read the provisions above against your facts before filing.</p></div>`;
+ out.innerHTML=h;const lb=await lawBlock([...R.law,...(V&&V.law?V.law:[])]);if(seq!==jurSeq)return;const w=out.querySelector('.jlaws');if(w)w.innerHTML=lb||'<p class="note">The text could not be loaded.</p>'}
+function jurPrefill(m){const a=areaOf(m),f={kind:'civil',civ:''};
+ if(a==='criminal')f.kind='crim';else if(a==='family')f.civ='matr';else if(a==='land'||m.type==='title')f.civ='land';else if(a==='employment')f.civ='lab';else if(a==='civil')f.civ='liq';return f}
+function openJur(forMatter){jurFor=forMatter&&M&&!M.sample?M:null;$('#jurf').reset();
+ $('#jciv').innerHTML='<option value="">Choose the kind of claim…</option>'+JCIV.map(([g,xs])=>`<optgroup label="${esc(g)}">${xs.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</optgroup>`).join('');
+ $('#jcrim').innerHTML='<option value="">Choose how the offence is punished or tried…</option>'+JCRIM.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('');
+ $('#jfrom').innerHTML='<option value="">Choose the court or body…</option>'+JFROM.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('');
+ $('#jven').innerHTML='<option value="">Choose what the claim is about…</option>'+JVEN.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('');
+ const L=jurLim();$('#jld').value=L.d||'';$('#jlc').value=L.c||'';$('#jlim').open=!L.d||!L.c;
+ const src=jurFor&&jurFor.jur&&jurFor.jur.input||(jurFor?jurPrefill(jurFor):null);
+ if(src){for(const [k,v] of Object.entries(src)){const e=$('#j'+k);if(!e)continue;if(e.type==='checkbox')e.checked=!!v;else e.value=v}}
+ if(jurFor&&jurFor.dl&&jurFor.dl.rules)$('#jrules').value=jurFor.dl.rules;
+ $('#jsave').hidden=!jurFor;$('#jsave').textContent=jurFor?'Save to '+jurFor.name:'';$('#jai').textContent='Ask LEXORA to check this against the matter';
+ jurUpdate();$('#jur').classList.add('on');$('#jkind').focus()}
+async function jurAI(){if(!jurFor||!S||!jurLast)return;const out=$('#jaiout'),btn=$('#jai');btn.disabled=true;out.innerHTML='<p class="note">Checking…</p>';
+ try{const o=jurInput(),V=jurVenue(o,jurLast);const ps=[...jurLast.law,...(V&&V.law?V.law:[])];let law='';for(const p of ps){const x=await provText(p);if(x)law+=`\n\n[${x.act}, ${x.label}]\n${x.t.slice(0,3000)}`}
+  const L=jurLim();const prompt=`You are helping a Ghanaian lawyer decide which court to file in. LEXORA's rules engine has given a provisional answer. Using ONLY the provisions quoted below and the matter details, say briefly: (1) whether the proposed court has jurisdiction on these facts; (2) any fact in the matter that could change the answer (for example the amount, the value, where the defendant lives, where the property is, the nature of the claim or offence); (3) what the lawyer should confirm before filing. Cite provisions exactly as labelled in square brackets. Do not cite any other law or case. Where something depends on law not quoted, say "check" and name it, without stating what it says.\n\nProvisional answer: ${jurLast.court}. Reasons: ${jurLast.why.join(' ')}\n${V&&V.lines?'Venue: '+V.lines.join(' '):''}\nCourt money limits entered by the firm: District Court ${L.d?cedi(L.d):'not entered'}, Circuit Court ${L.c?cedi(L.c):'not entered'}.\n\n${matterBrief('jurisdiction court venue amount claim value land defendant resides offence')}\n\nPROVISIONS:${law}`;
+  const {text}=await S(prompt,{onText:({text})=>{out.innerHTML=md(text)}});out.innerHTML=md(text)+'<p class="note">Check this yourself before relying on it.</p>'}
+ catch(e){out.innerHTML=`<p class="note" style="color:var(--red)">${esc(errText(e))}</p>`}btn.disabled=false}
+function jurCard(){if(!M||M.type==='adv')return'';const j=M.jur;
+ return `<div class="card jcard" style="margin-bottom:20px"><div><span class="kick">Which court?</span>${j?`<b>${esc(j.court)}</b><div class="note">${esc(j.why)}${j.at?' · Checked '+esc(j.at):''}</div>`:`<div class="note">${M.sample?'Work out which court has jurisdiction and where to file.':'Not checked yet. Work out which court has jurisdiction and where to file, from the Courts Act and the rules.'}</div>`}</div><button class="btn ${j?'ghost':'red'} sm" data-jur="1">${j?'Check again':'Check jurisdiction'}</button></div>`}
+
 /* ---------- LEXORA chat (library + open matter) ---------- */
 let LIB=null,libP=null,botTurns=[],botCtl=null;
 const BOT_STOP=new Set('what when where which who whom whose why how does did do is are was were the and for with that this from into about have has had can could would should shall may might will must not any all our your their there here then than them they you its it his her him she been being under over after before upon also such each other some very just only more most much many what\'s whats tell explain please give need want know case matter law ghana ghanaian'.split(' '));
@@ -1337,6 +1510,13 @@ $('#dlw').addEventListener('change',e=>{if(!M||M.sample)return;const dl=dlOf(M),
  if(t.id==='dlrules'){dl.rules=t.value;save();renderDL();updNav();$('#dlrules').focus()}
  if(t.dataset.done){const k=t.dataset.done;if(k.startsWith('s:'))dl.done[k.slice(2)]=t.checked;else{const it=dl.items.find(i=>i.id===k.slice(2));if(it)it.done=t.checked}save();renderDL();updNav()}});
 $('#dlw').addEventListener('submit',e=>{e.preventDefault();if(!M||M.sample)return;const dl=dlOf(M);dl.items.push({id:'o'+Date.now(),title:$('#ownt').value.trim(),date:$('#ownd').value,basis:$('#ownb').value.trim(),kind:'own'});save();renderDL();updNav()});
+$('#jurb').addEventListener('click',()=>openJur(true));
+$('#jurf').addEventListener('change',e=>{if(!['jld','jlc'].includes(e.target.id))jurUpdate()});$('#jurf').addEventListener('input',e=>{if(e.target.id==='jamt')jurUpdate()});$('#jurf').addEventListener('submit',e=>e.preventDefault());
+$('#jclose').addEventListener('click',()=>$('#jur').classList.remove('on'));$('#jur').addEventListener('click',e=>{if(e.target.id==='jur')$('#jur').classList.remove('on')});
+$('#jlsave').addEventListener('click',e=>{const n=x=>parseFloat(String(x).replace(/[^\d.]/g,''))||0;try{localStorage.setItem('lexora-jurlim',JSON.stringify({d:n($('#jld').value),c:n($('#jlc').value)}))}catch(_){}flashBtn(e.target,'Saved');jurUpdate()});
+$('#jai').addEventListener('click',jurAI);
+$('#jsave').addEventListener('click',()=>{if(!jurFor||!jurLast||jurLast.pending)return;jurFor.jur={court:jurLast.court,why:jurLast.why[0]||'',at:fmtD(todayS(),true),input:jurInput()};if(jurFor===M){save();render()}$('#jur').classList.remove('on');toast('Saved to '+jurFor.name)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-jur]'))openJur(true)});
 $('#calcb').addEventListener('click',()=>openCalc(true));
 $('#calmx').addEventListener('click',()=>$('#calm').classList.remove('on'));$('#calm').addEventListener('click',e=>{if(e.target.id==='calm')$('#calm').classList.remove('on')});$('#calmf').addEventListener('submit',e=>e.preventDefault());
 $('#calcf').addEventListener('input',calcUpdate);$('#calcf').addEventListener('change',calcUpdate);$('#calcf').addEventListener('submit',e=>e.preventDefault());
@@ -1349,7 +1529,7 @@ $('#botx').addEventListener('click',closeBot);
 $('#botnew').addEventListener('click',()=>{botTurns=[];botCtl&&botCtl.abort();const l=$('#botlog');l.querySelectorAll('.msg').forEach((m,i)=>{if(i)m.remove()});$('#botsug').hidden=false;$('#botq').focus()});
 $('#botf').addEventListener('submit',e=>{e.preventDefault();const q=$('#botq').value;$('#botq').value='';botAsk(q)});
 $('#botsug').addEventListener('click',e=>{const b=e.target.closest('[data-bq]');if(b)botAsk(b.dataset.bq)});
-addEventListener('keydown',e=>{if(e.key==='Escape'){$('#calc').classList.remove('on');$('#calm').classList.remove('on');$('#precm').classList.remove('on');if($('#bot').classList.contains('on')&&!document.querySelector('.modal.on'))closeBot()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('#calc').classList.remove('on');$('#jur').classList.remove('on');$('#calm').classList.remove('on');$('#precm').classList.remove('on');if($('#bot').classList.contains('on')&&!document.querySelector('.modal.on'))closeBot()}});
 
 /* ---------- Drafting ---------- */
 // Document types. g = group, n = name, f = details the draft needs, how = structure notes (form only, never law).
