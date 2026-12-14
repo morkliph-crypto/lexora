@@ -222,6 +222,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 @media(max-width:600px){.rr{flex-wrap:wrap}.rkind{width:100%;padding:0}.rfollow{flex-direction:column;align-items:stretch}}
 .sgrid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px}.sform{margin:10px 0 4px}.sform .f{margin-bottom:8px}.sform textarea,.sform select,.sform input{width:100%;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;box-sizing:border-box}.sold{margin-top:22px;border-top:1px solid var(--line);padding-top:10px}.sold>summary{cursor:pointer;font-weight:600;margin-bottom:10px}.ssteps{margin-top:16px}.sadd{gap:8px;margin-top:6px;flex-wrap:wrap}.sadd input{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;min-height:40px}
 @media(max-width:700px){.sgrid{grid-template-columns:1fr}}
+.rkind.kn{color:#14612e}.ktext{white-space:pre-wrap;max-height:60vh;overflow:auto}.kform,.kscan{margin-top:10px;display:flex;flex-direction:column;gap:8px}.kform textarea,.kform input,.kform select,.kin,#knb select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;box-sizing:border-box;width:100%;min-height:44px}.kscanr{align-items:flex-start;gap:8px}.kscanr span{overflow-wrap:anywhere}.kfrom summary{cursor:pointer;font-weight:600}
 .rwarn{background:#fff4d6;color:#5c4100;border-radius:8px;padding:10px 12px;font-size:14px;margin-top:10px}.rhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rhead>div{flex:1;min-width:0}.rhead .x{flex:none}.ralso{font-size:13.5px;color:var(--mute);margin:0 0 4px}
 .csub{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.csub button{border:0;background:var(--panel);border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;color:inherit}.csub button.on{background:#1a4fa0;color:#fff}
 .ctext{width:100%;font:inherit;font-size:14.5px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;resize:vertical}
@@ -248,7 +249,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#e8251a"/><path d="M9 7v16h12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="10" r="2.6" fill="#fff"/></svg><div>LEXORA<small id="sub">Litigation</small></div></div>
   <div class="mpick"><label for="msel">Matter</label><select id="msel"></select><button id="newm" type="button">New matter</button></div>
   <nav id="nav"></nav>
-  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="resb">Research</button><button type="button" id="stb">Strategy</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
+  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="resb">Research</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
   <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters are private to your login: nobody else who uses LEXORA can see them. Text is sent to Claude, on your own Claude account, only when you analyse or ask.</span> Always check findings against the source.</div>
 </aside>
 <main>
@@ -414,6 +415,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="modal" id="stm" role="dialog" aria-modal="true" aria-labelledby="sth"><form id="stf" style="width:min(920px,100%)" onsubmit="return false">
   <div class="rhead"><div><h2 id="sth" style="margin:0">Strategy</h2><p class="note" style="margin:4px 0 0">For a set of facts you type in. To work from a case file, use the Strategy tab inside the matter.</p></div><button type="button" class="x" id="stx" aria-label="Close">×</button></div>
   <div class="shost" data-sh="gen"></div>
+</form></div>
+<div class="modal" id="knm" role="dialog" aria-modal="true" aria-labelledby="knh"><form id="knf" style="width:min(920px,100%)" onsubmit="return false">
+  <div class="rhead"><div><h2 id="knh" style="margin:0">Knowledge</h2><p class="note" style="margin:4px 0 0">Your firm's precedents, know-how notes, past work and court and registry practice, in one place. Research, Strategy and Drafting use it too.</p></div><button type="button" class="x" id="knx" aria-label="Close">×</button></div>
+  <div id="knb"></div>
 </form></div>
 <div class="modal" id="watch" role="dialog" aria-modal="true" aria-labelledby="watchh"><form id="watchf" style="width:min(780px,100%)" onsubmit="return false">
   <div class="row" style="justify-content:space-between;align-items:center"><h2 id="watchh" style="margin:0">What's new in Ghana law</h2><button type="button" class="x" id="watchx" aria-label="Close">×</button></div>
@@ -1714,17 +1719,18 @@ const RS={};const rst=h=>RS[h]||(RS[h]={q:'',f:'',tab:'res',res:null,note:null,b
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function paras(t,size){const out=[];let cur='';for(const p of String(t||'').split(/\n\s*\n/)){if(cur&&cur.length+p.length>size){out.push(cur);cur=''}cur+=(cur?'\n\n':'')+p;while(cur.length>size*1.8){out.push(cur.slice(0,size));cur=cur.slice(size)}}if(cur.trim())out.push(cur);return out}
 function dfAdd(df,tx){for(const w of new Set(tx.split(/[^a-z0-9]+/).map(stem)))df[w]=(df[w]||0)+1}
-async function loadRIX(st){if(RIX)return RIX;if(rixP)return rixP;
+async function loadRIX(st){if(RIX&&RIX.ks!==knSig())RIX=null;if(RIX)return RIX;if(rixP)return rixP;
  rixP=(async()=>{try{await rLoaded;await loadLib(t=>st&&st(t));
   if(!RCASES){const ids=LAW.c.map((c,i)=>c[3]?i:-1).filter(i=>i>=0);let n=0;const out=[],df={};
    await Promise.all(ids.map(async i=>{try{const t=caseCache[i]||(caseCache[i]=(await (await fetch(`law/cases/c${i}.json`)).json()).t);paras(t,1500).forEach((b,p)=>{const d={k:'case',i,p,title:LAW.c[i][0],body:b,tx:norm(b)};dfAdd(df,d.tx);out.push(d)})}catch(e){}n++;if(st)st(`Loading cases… ${n} of ${ids.length}`)}));
    RCASES=out;CDF=df}
   const ups=[],udf={};for(const u of RUPS)paras(u.text,1600).forEach((b,p)=>{const d={k:'up',uid:u.id,p,title:u.title,body:b,tx:norm(b)};dfAdd(udf,d.tx);ups.push(d)});
-  const docs=[...LIB.docs,...RCASES,...ups];RIX={docs,udf,N:LIB.N+RCASES.length+ups.length,avg:docs.reduce((a,d)=>a+d.tx.length,0)/Math.max(1,docs.length)};return RIX}finally{rixP=null}})();
+  try{await Promise.race([knLoad(),new Promise(r=>setTimeout(r,8000))])}catch(e){}for(const k of knLive())paras(k.body,1600).forEach((b,p)=>{const d={k:'kn',kid:k.id,p,title:k.title,body:b,tx:norm(b)};dfAdd(udf,d.tx);ups.push(d)});
+  const docs=[...LIB.docs,...RCASES,...ups];RIX={ks:knSig(),docs,udf,N:LIB.N+RCASES.length+ups.length,avg:docs.reduce((a,d)=>a+d.tx.length,0)/Math.max(1,docs.length)};return RIX}finally{rixP=null}})();
  return rixP}
 function rDf(w){return (LIB&&LIB.df[w]||0)+(CDF&&CDF[w]||0)+(RIX&&RIX.udf[w]||0)}
 const rk=d=>d.k||'law';
-function rOk(d,f){if(!f)return true;const k=rk(d);if(f==='law'||f==='case'||f==='up')return k===f;if(f[0]==='a')return k==='law'&&String(d.ai)===f.slice(1);return true}
+function rOk(d,f){if(!f)return true;const k=rk(d);if(f==='law'||f==='case'||f==='up'||f==='kn')return k===f;if(f[0]==='a')return k==='law'&&String(d.ai)===f.slice(1);return true}
 function secRef(q){const s=String(q).match(/\b(?:s\.?|sec\.?|section)\s*(\d+[a-z]?)\b/i),o=String(q).match(/\border\s*(\d+)(?:\s*(?:r\.?|rule)\s*(\d+))?/i);return s?{s:'s. '+s[1].toUpperCase()}:o?{o:o[1],r:o[2]}:null}
 function refHit(d,r){const ref=String(d.ref||'');if(r.s)return ref.toLowerCase()===r.s.toLowerCase();if(r.o){const m=ref.match(/^Order\s+(\d+)(?:\s+r\.?\s*(\d+))?/i);return !!m&&m[1]===r.o&&(!r.r||m[2]===r.r)}return false}
 function rSearch(q,f){const ws=qWords(q);if(!ws.length||!RIX)return{ws:[],hits:[]};const idf={};for(const w of ws){const n=rDf(w);if(n)idf[w]=Math.log(1+RIX.N/n)}
@@ -1737,28 +1743,28 @@ function rSearch(q,f){const ws=qWords(q);if(!ws.length||!RIX)return{ws:[],hits:[
   if(s)s*=(0.4+0.6*m/ks.length)/(0.6+0.4*Math.min(d.tx.length/RIX.avg,6));if(rk(d)==='law'){if(sr&&refHit(d,sr))s+=actW[d.ai]?40:8;if(s)s+=actW[d.ai]*0.5}if(!s)continue;hits.push([s,d])}
  hits.sort((a,b)=>b[0]-a[0]);return{ws:ks,hits}}
 // One row per provision, case or upload (its best passage)
-function rGroup(hits,max){const seen=new Set(),out=[],cap={law:40,case:15,up:15},n={law:0,case:0,up:0};for(const [s,d] of hits){const key=rKey(d),k=rk(d);if(seen.has(key)||n[k]>=cap[k])continue;seen.add(key);n[k]++;out.push([s,d]);if(out.length>=max)break}return out}
-const rKey=d=>rk(d)==='law'?`l:${d.ai}:${d.ref}`:rk(d)==='case'?`c:${d.i}`:`u:${d.uid}`;
+function rGroup(hits,max){const seen=new Set(),out=[],cap={law:40,case:15,up:15,kn:15},n={law:0,case:0,up:0,kn:0};for(const [s,d] of hits){const key=rKey(d),k=rk(d);if(seen.has(key)||n[k]>=cap[k])continue;seen.add(key);n[k]++;out.push([s,d]);if(out.length>=max)break}return out}
+const rKey=d=>rk(d)==='law'?`l:${d.ai}:${d.ref}`:rk(d)==='case'?`c:${d.i}`:rk(d)==='kn'?`k:${d.kid}`:`u:${d.uid}`;
 const reRx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function hlText(t,ws){let h=esc(t);if(!ws.length)return h;try{h=h.replace(new RegExp('\\b('+ws.map(w=>reRx(esc(w))+'\\w*').join('|')+')','gi'),'<mark>$1</mark>')}catch(e){}return h}
 function snip(body,ws){const lb=body.toLowerCase();let best=0,bp=0;for(let p=0;p<Math.max(1,lb.length-200);p+=150){const w=lb.slice(p,p+380);let k=0;for(const x of ws)if(w.includes(x))k++;if(k>best){best=k;bp=p}}
  let s=body.slice(bp,bp+380);if(bp>0)s='…'+s.replace(/^\S*\s/,'');if(bp+380<body.length)s=s.replace(/\s\S*$/,'')+'…';return hlText(s.replace(/\s+/g,' '),ws)}
-function rLabel(d){const k=rk(d);return k==='law'?`${LAW.acts[d.ai][0]}, ${d.ref}${d.title?' — '+d.title:''}`:k==='case'?LAW.c[d.i][0]:'Your upload: '+d.title}
-const RKT={law:'Act or rules',case:'Case',up:'Your upload'};
+function rLabel(d){const k=rk(d);return k==='law'?`${LAW.acts[d.ai][0]}, ${d.ref}${d.title?' — '+d.title:''}`:k==='case'?LAW.c[d.i][0]:k==='kn'?'Firm knowledge: '+d.title:'Your upload: '+d.title}
+const RKT={law:'Act or rules',case:'Case',up:'Your upload',kn:'Firm knowledge'};
 
 /* sources for a note */
-function srcFrom(d,body){const k=rk(d);return k==='law'?{k,ai:d.ai,ref:d.ref,title:d.title,label:rLabel(d),cite:`${LAW.acts[d.ai][0]}, ${d.ref}`,text:body}:k==='case'?{k,i:d.i,label:rLabel(d),cite:LAW.c[d.i][0],text:body}:{k,uid:d.uid,label:rLabel(d),cite:d.title,text:body}}
+function srcFrom(d,body){const k=rk(d);return k==='law'?{k,ai:d.ai,ref:d.ref,title:d.title,label:rLabel(d),cite:`${LAW.acts[d.ai][0]}, ${d.ref}`,text:body}:k==='case'?{k,i:d.i,label:rLabel(d),cite:LAW.c[d.i][0],text:body}:k==='kn'?{k,kid:d.kid,label:rLabel(d),cite:'Firm knowledge: '+d.title,text:body}:{k,uid:d.uid,label:rLabel(d),cite:d.title,text:body}}
 function pickSources(queries,f,have,limits){const tot=new Map();
  for(const q of queries){const {hits}=rSearch(q,f);const top=hits.length?hits[0][0]:1;hits.slice(0,400).forEach(([s,d])=>{const key=rKey(d)+(rk(d)==='law'?'':'#'+d.p);const o=tot.get(key);tot.set(key,{d,s:(o?o.s:0)+s/top})})}
- const ranked=[...tot.values()].sort((a,b)=>b.s-a.s),out=[],per={},cnt={law:0,case:0,up:0};let chars=0;
+ const ranked=[...tot.values()].sort((a,b)=>b.s-a.s),out=[],per={},cnt={law:0,case:0,up:0,kn:0};let chars=0;
  const floor=ranked.length?ranked[0].s*0.2:0;for(const {d,s:sc} of ranked){if(sc<floor)break;const k=rk(d),key=rKey(d);if(have.has(key))continue;
   if(k==='law'){if(cnt.law>=limits.law)continue;const b=d.body.slice(0,3000);if(chars+b.length>limits.chars)continue;cnt.law++;chars+=b.length;have.add(key);out.push(srcFrom(d,b))}
-  else{const g=out.find(s=>s.k===k&&(k==='case'?s.i===d.i:s.uid===d.uid)&&s.fresh);
+  else{const g=out.find(s=>s.k===k&&(k==='case'?s.i===d.i:k==='kn'?s.kid===d.kid:s.uid===d.uid)&&s.fresh);
    if(g){if((per[key]||0)>=2)continue;const b=d.body.slice(0,1500);if(chars+b.length>limits.chars)continue;g.text+='\n[…]\n'+b;per[key]++;chars+=b.length;continue}
-   if(cnt[k]>=limits[k])continue;const b=d.body.slice(0,1500);if(chars+b.length>limits.chars)continue;cnt[k]++;per[key]=1;chars+=b.length;const s=srcFrom(d,b);s.fresh=1;out.push(s)}}
- out.forEach(s=>{delete s.fresh;s.key=s.k==='law'?`l:${s.ai}:${s.ref}`:s.k==='case'?`c:${s.i}`:`u:${s.uid}`;have.add(s.key)});
- return out.sort((a,b)=>({law:0,case:1,up:2}[a.k]-{law:0,case:1,up:2}[b.k]))}
-const srcBlock=(src,from)=>src.slice(from).map((s,j)=>`[S${from+j+1}] ${s.k==='up'?'(the lawyer\'s own upload) ':''}${s.label}\n${s.text}`).join('\n\n---\n\n');
+   if(cnt[k]>=(limits[k]||0))continue;const b=d.body.slice(0,1500);if(chars+b.length>limits.chars)continue;cnt[k]++;per[key]=1;chars+=b.length;const s=srcFrom(d,b);s.fresh=1;out.push(s)}}
+ out.forEach(s=>{delete s.fresh;s.key=s.k==='law'?`l:${s.ai}:${s.ref}`:s.k==='case'?`c:${s.i}`:s.k==='kn'?`k:${s.kid}`:`u:${s.uid}`;have.add(s.key)});
+ return out.sort((a,b)=>({law:0,case:1,up:2,kn:3}[a.k]-{law:0,case:1,up:2,kn:3}[b.k]))}
+const srcBlock=(src,from)=>src.slice(from).map((s,j)=>`[S${from+j+1}] ${s.k==='up'?'(the lawyer\'s own upload) ':s.k==='kn'?'(the firm\'s own knowledge, not legal authority) ':''}${s.label}\n${s.text}`).join('\n\n---\n\n');
 const R_RULES=`You are LEXORA's research assistant for a lawyer in Ghana. Write a research note that answers the lawyer's question.
 Rules:
 - Base every legal statement on the numbered sources you are given (S1, S2 …). After each statement put its source number in square brackets, e.g. [S2] or [S2, S5]. Cite only source numbers you were given.
@@ -1767,6 +1773,7 @@ Rules:
 - If the sources do not answer the question, say so plainly and say what to look up next.
 - Say whether a case binds the court only where the deciding court is clear from the source.
 - Sources marked as the lawyer's own uploads are texts the lawyer added: use them, and say if they may be out of date.
+- Sources marked as the firm's own knowledge are the firm's precedents and practice notes: use them for practice and procedure, but they are not legal authority.
 - Where the High Court (Civil Procedure) Rules, C.I. 47 and the 2026 Rules differ and it matters, say which you are using.
 - Matter information, if given, is confidential background: use only what is given and never invent facts. Cite case-file documents as [D01].
 Format: plain text, headings on their own line starting "## ", short paragraphs and "- " bullets, under about 700 words unless the question needs more. Use these headings in this order: ## Short answer, ## The law, ## Cases (leave out if no case source helps), ## Applying it to this matter (only when matter information is given), ## Gaps and points to verify.
@@ -1796,12 +1803,12 @@ function noteWord(n){const cites=t=>t.replace(/\s*\[((?:S\d+(?:[,;]\s*|\s+)?)+)\
  L.push('','Check every authority against the official text, and for later amendments, before you rely on it.');return L.join('\n')}
 
 /* ---------- Research: views ---------- */
-const modalOn=()=>$('#resm').classList.contains('on')||$('#stm').classList.contains('on');
+const modalOn=()=>['#resm','#stm','#knm'].some(x=>$(x).classList.contains('on'));
 const rHosts=()=>document.querySelectorAll('.rhost');
 const rHost=h=>document.querySelector(`.rhost[data-rh="${h}"]`);
 const rMat=h=>h==='matter'?M:null;
-function rCounts(){return `${LAW.s.length.toLocaleString()} provisions from ${LAW.acts.length} Acts and rules, ${LAW.c.length} cases${RUPS.length?` and ${RUPS.length} text${RUPS.length===1?'':'s'} you added`:''}`}
-function rFilterOpts(f){return `<option value="">All sources</option><option value="law"${f==='law'?' selected':''}>Acts and rules</option><option value="case"${f==='case'?' selected':''}>Cases</option><option value="up"${f==='up'?' selected':''}>Your uploads</option><optgroup label="One Act or set of rules">${LAW.acts.map((a,i)=>`<option value="a${i}"${f==='a'+i?' selected':''}>${esc(a[0])}</option>`).join('')}</optgroup>`}
+function rCounts(){return `${LAW.s.length.toLocaleString()} provisions from ${LAW.acts.length} Acts and rules, ${LAW.c.length} cases${RUPS.length?`, ${RUPS.length} text${RUPS.length===1?'':'s'} you added`:''}${knLive().length?`, ${knLive().length} firm knowledge item${knLive().length===1?'':'s'}`:''}`}
+function rFilterOpts(f){return `<option value="">All sources</option><option value="law"${f==='law'?' selected':''}>Acts and rules</option><option value="case"${f==='case'?' selected':''}>Cases</option><option value="up"${f==='up'?' selected':''}>Your uploads</option><option value="kn"${f==='kn'?' selected':''}>Firm knowledge</option><optgroup label="One Act or set of rules">${LAW.acts.map((a,i)=>`<option value="a${i}"${f==='a'+i?' selected':''}>${esc(a[0])}</option>`).join('')}</optgroup>`}
 function renderRes(h){const el=rHost(h);if(!el)return;const s=rst(h),m=rMat(h);
  const saved=m&&!m.sample?(m.research||[]).length:0;
  const tabs=[['res','Search results'],['note',s.note?'Research note':'Research note'],['hist',`History (${RNOTES.length})`],['ups',`Your uploads (${RUPS.length})`],['cit','Citator']];if(m)tabs.splice(2,0,['saved',`Saved to this matter (${saved})`]);
@@ -1813,7 +1820,7 @@ function renderRes(h){const el=rHost(h);if(!el)return;const s=rst(h),m=rMat(h);
 function rBody(h){const s=rst(h),m=rMat(h);
  if(s.tab==='res'){if(!s.res)return `<p class="note">Search ${rCounts()}. Type words or a plain-English question. LEXORA looks for the words and their variants in the full text of every provision and judgment${S?', and turns a question into the legal terms a statute or judge would use':''}. ${S?'Click <b>Write research note</b> to have Claude read the closest sources and answer your question, citing each one.':''}</p>`;
   const {ws,rows}=s.res;if(!rows.length)return '<p class="note">Nothing matched. Try other words, or fewer of them.</p>';
-  return (s.res.also&&s.res.also.length?`<p class="ralso">Your question was also searched as: ${s.res.also.map(esc).join(' · ')}</p>`:'')+`<p class="note">${rows.length>=60?'Top '+rows.length:rows.length} result${rows.length===1?'':'s'}, best first. Click one to read it in full.</p>`+rows.map(([,d])=>{const k=rk(d);return `<div class="rr"><span class="rkind ${k}">${RKT[k]}</span><div><button type="button" class="rlink" data-open="${esc(rKey(d))}">${esc(k==='law'?`${d.ref}${d.title?' — '+d.title:''}`:d.title)}</button><small>${esc(k==='law'?LAW.acts[d.ai][0]:k==='case'?LAW.c[d.i][1]:'Added by you')}</small><p class="snip">${snip(d.body,ws)}</p></div></div>`}).join('')}
+  return (s.res.also&&s.res.also.length?`<p class="ralso">Your question was also searched as: ${s.res.also.map(esc).join(' · ')}</p>`:'')+`<p class="note">${rows.length>=60?'Top '+rows.length:rows.length} result${rows.length===1?'':'s'}, best first. Click one to read it in full.</p>`+rows.map(([,d])=>{const k=rk(d);return `<div class="rr"><span class="rkind ${k}">${RKT[k]}</span><div><button type="button" class="rlink" data-open="${esc(rKey(d))}">${esc(k==='law'?`${d.ref}${d.title?' — '+d.title:''}`:d.title)}</button><small>${esc(k==='law'?LAW.acts[d.ai][0]:k==='case'?LAW.c[d.i][1]:k==='kn'?'Your firm\'s knowledge':'Added by you')}</small><p class="snip">${snip(d.body,ws)}</p></div></div>`}).join('')}
  if(s.tab==='note')return s.note?noteHtml(h,s.note):`<div class="empty"><h3>No research note yet</h3><p>Type your question above and click <b>Write research note</b>. Claude reads the closest provisions and cases${RUPS.length?' and your uploads':''}${m?', together with this matter,':''} and writes a short note that cites each source.</p></div>`;
  if(s.tab==='hist'){if(!RNOTES.length)return '<p class="note">Your research notes are kept here, on this computer only.</p>';
   return '<p class="note">Kept on this computer only. Notes saved to a matter also stay with that matter.</p>'+RNOTES.map(n=>noteRow(n,'hist')).join('')}
@@ -1856,7 +1863,7 @@ async function runNote(h){const s=rst(h),q=s.q.trim(),m=rMat(h);
  s.busy=true;s.ctl=new AbortController();s.tab='note';renderRes(h);
  try{rSet(h,'Loading your library…');await loadRIX(t=>rSet(h,t));
   rSet(h,'Working out what to look for…');const ctx=m&&m.analysis?m.analysis.summary:'';const ex=await expandQ(q,ctx,s.ctl.signal);
-  rSet(h,'Reading the closest sources…');const src=pickSources([q,...ex,...(ctx?[q+' '+ctx.slice(0,300)]:[])],s.f,new Set(),{law:9,case:4,up:4,chars:46000});
+  rSet(h,'Reading the closest sources…');const src=pickSources([q,...ex,...(ctx?[q+' '+ctx.slice(0,300)]:[])],s.f,new Set(),{law:9,case:4,up:4,kn:3,chars:46000});
   const n={id:rid(),q,at:Date.now(),f:s.f,matter:m?{id:m.id,name:m.name}:null,brief:m?matterBrief(q):'',src,turns:[{role:'user',q,from:0,to:src.length}]};
   s.note=n;s.live='';renderRes(h);rSet(h,`Claude is reading ${src.length} source${src.length===1?'':'s'} and writing the note. This can take a minute or two…`);
   const {text}=await S(noteMsgs(n),{signal:s.ctl.signal,modelTier:'complex',onText:({text})=>{s.live=text;const b=rHost(h);const a=b&&b.querySelector('.rnote .rtext:last-child');if(a)a.innerHTML=rRender(text,n)}});
@@ -1866,7 +1873,7 @@ async function runNote(h){const s=rst(h),q=s.q.trim(),m=rMat(h);
 async function runFollow(h){const s=rst(h),n=s.note,el=rHost(h);const ta=el.querySelector('[data-r="fq"]');const fq=(ta&&ta.value||'').trim();if(!n||!fq)return;if(!S){rSet(h,errText({code:'no_ai'}));return}
  s.busy=true;s.ctl=new AbortController();let failed=false;
  try{await loadRIX(t=>rSet(h,t));const have=new Set(n.src.map(x=>x.key));const from=n.src.length;
-  const add=pickSources([fq,fq+' '+n.q],n.f||'',have,{law:5,case:2,up:2,chars:20000});n.src.push(...add);n.turns.push({role:'user',q:fq,from,to:n.src.length});
+  const add=pickSources([fq,fq+' '+n.q],n.f||'',have,{law:5,case:2,up:2,kn:1,chars:20000});n.src.push(...add);n.turns.push({role:'user',q:fq,from,to:n.src.length});
   s.live='';renderRes(h);rSet(h,'Claude is answering your follow-up…');
   const {text}=await S(noteMsgs(n),{signal:s.ctl.signal,modelTier:'complex',onText:({text})=>{s.live=text;const b=rHost(h);const a=b&&b.querySelector('.rnote .rtext:last-child');if(a)a.innerHTML=rRender(text,n)}});
   n.turns.push({role:'assistant',text});s.live=null;await noteStore(n);rSet(h,add.length?`Answered, using ${add.length} more source${add.length===1?'':'s'}.`:'Answered.')}
@@ -1897,12 +1904,13 @@ async function openSrc(key,hl){const [k,a,...rest]=key.split(':');RHL=hl||RHL;la
   try{body=(await actText(ai))[ref]||'(No text found for this provision.)'}catch(e){body='The text could not be loaded. Check your connection and try again.'}
   const wl=watchLaw(meta);if(wl.length)extra=`<div class="wlaw"><b>LEXORA Watch:</b> ${wl.slice(0,3).map(u=>`${esc(WKIND[u.kind]||'Update')}: ${esc(u.title)} (${esc(fmtD(u.pub_date))})`).join('; ')}. <button type="button" data-watchopen>See What's new</button></div>`;
   extra=`<div class="rwarn" style="margin:0 0 8px">Text from your library. Check for later amendments before quoting.</div>`+extra+`<div class="row" style="margin:8px 0 12px"><button type="button" class="btn ghost sm" data-citlaw="${ai}|${esc(ref)}">Is this law still good?</button></div>`}
+ else if(k==='k'){const kn=KN.find(x=>x.id===a);if(!kn)return;meta='Firm knowledge · '+(KKIND[kn.kind]||'');title=kn.title;body=kn.body;extra=`<p class="note">Your firm's own material${kn.author_name?', added by '+esc(kn.author_name):''}, ${esc(fmtD(String(kn.updated_at||'').slice(0,10)))}. Not legal authority.</p>`}
  else if(k==='u'){const u=RUPS.find(x=>x.id===a);if(!u)return;meta='Your upload';title=u.title;body=u.text;extra=`<p class="note">${esc(u.name)}. Added by you: check it is the current, official text.</p>`}
  $('#dmeta').textContent=meta;$('#dtitle').textContent=title;let h=esc(body);
  if(RHL.length){try{let first=true;h=h.replace(new RegExp('\\b('+RHL.map(w=>reRx(esc(w))+'\\w*').join('|')+')','gi'),m=>{const x=`<mark${first?' id="hit"':''}>${m}</mark>`;first=false;return x})}catch(e){}}
  $('#dbody').innerHTML=extra+`<div class="paper">${h}</div>`;dr.classList.add('on');$('#dclose').focus();const hit=$('#hit');if(hit)hit.scrollIntoView({block:'center'})}
 function openNoteSrc(n,i){const s=n.src[i-1];if(!s)return;
- if(s.k==='law')openSrc(`l:${s.ai}:${s.ref}`,qWords(n.q));else if(s.k==='case'){RHL=qWords(n.q);lastFocus=document.activeElement;dr.style.zIndex=modalOn()?'40':'';openCase(s.i)}else openSrc(`u:${s.uid}`,qWords(n.q))}
+ if(s.k==='law')openSrc(`l:${s.ai}:${s.ref}`,qWords(n.q));else if(s.k==='case'){RHL=qWords(n.q);lastFocus=document.activeElement;dr.style.zIndex=modalOn()?'40':'';openCase(s.i)}else if(s.k==='kn')openSrc(`k:${s.kid}`,qWords(n.q));else openSrc(`u:${s.uid}`,qWords(n.q))}
 
 function rWire(el){const h=el.dataset.rh;
  el.addEventListener('input',e=>{const t=e.target;if(t.dataset.r==='q'){rst(h).q=t.value;clearTimeout(rTimer);if(RIX&&t.value.trim().length>2)rTimer=setTimeout(()=>{if(rst(h).tab==='res'){doSearch(h,true).then(()=>{const ta=rHost(h).querySelector('[data-r="q"]');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}})}},450)}});
@@ -2159,6 +2167,7 @@ const ST_RULES=`You are LEXORA's strategy assistant, working with a lawyer in Gh
 Rules:
 - Facts: use only the case file extracts and the matter information you are given, or the facts the lawyer typed. Cite case-file documents as [D01] (with a page if you have it, e.g. [D03 p. 2]). Never invent a fact, a date, a witness or a document. Where a fact is missing, say so and list it as evidence still needed.
 - Law: base every legal statement on the numbered library sources (S1, S2 …) and cite them in square brackets, e.g. [S2] or [S2, S5]. Cite only numbers you were given. When you quote, copy the words exactly, in quotation marks, followed by the source number.
+- Library sources marked as the firm's own knowledge are the firm's practice notes, precedents and past work: use them for practice and approach, not as legal authority.
 - Never rely on a case, Act, section or rule that is not among the sources. General knowledge goes under the heading "Points to verify", without case names or section numbers.
 - Chances: give your view in words only (for example strong, reasonable, uncertain or weak, issue by issue), with the reasons. Never give a percentage, odds, a score or any number for the chances of success.
 - Time limits: never state or guess a limitation period or court time limit unless a source says it, and then cite the source. Otherwise say the lawyer should check it with LEXORA's Deadlines tab or Limitation calculator.
@@ -2262,7 +2271,7 @@ async function runStrat(h){const s=sst(h),m=sMat(h),kind=s.tool;
   const ctx=m?sFacts(m):sTyped(s);const sum=m?((m.analysis&&m.analysis.summary)||m.desc||m.name):s.facts;
   sSet(h,'Working out which law applies…');const ex=await expandQ(`${STOOLS[kind][0]} for our client (${m?m.side:s.side||'our client'})${s.focus?': '+s.focus:''}`,sum,s.ctl.signal);
   sSet(h,'Reading the closest sources…');const base=(s.focus+' '+sum).slice(0,400);
-  const src=pickSources([base,...ex,ST_Q[kind]+' '+sum.slice(0,200)],'',new Set(),{law:9,case:4,up:4,chars:42000});
+  const src=pickSources([base,...ex,ST_Q[kind]+' '+sum.slice(0,200)],'',new Set(),{law:9,case:4,up:4,kn:3,chars:42000});
   const docs=m?sDocs(m,`${s.focus} ${ST_Q[kind]} ${sum.slice(0,300)}`,16000):'';
   const p={id:rid(),kind,focus:s.focus.trim(),at:Date.now(),matter:m?{id:m.id,name:m.name}:null,facts:m?'':s.facts,side:m?m.side:s.side,court:m?m.court:s.court,area:m?areaOf(m):s.area,ctx,src,steps:[],turns:[{role:'user',q:STOOLS[kind][0],from:0,to:src.length,docs}]};
   s.piece[kind]=p;s.live='';renderStrat(h);sSet(h,`Claude is reading ${m?'the matter':'your facts'} and ${src.length} library source${src.length===1?'':'s'}. This can take a minute or two…`);
@@ -2273,7 +2282,7 @@ async function runStrat(h){const s=sst(h),m=sMat(h),kind=s.tool;
 async function runSFollow(h){const s=sst(h),p=s.piece[s.tool],el=sHost(h);const ta=el.querySelector('[data-s="fq"]');const fq=(ta&&ta.value||'').trim();if(!p||!fq)return;if(!S){sSet(h,errText({code:'no_ai'}));return}
  s.busy=true;s.ctl=new AbortController();let failed=false;
  try{await loadRIX(t=>sSet(h,t));const have=new Set(p.src.map(z=>z.key));const from=p.src.length;
-  const add=pickSources([fq,fq+' '+(p.focus||STOOLS[p.kind][0])],'',have,{law:5,case:2,up:2,chars:18000});p.src.push(...add);
+  const add=pickSources([fq,fq+' '+(p.focus||STOOLS[p.kind][0])],'',have,{law:5,case:2,up:2,kn:1,chars:18000});p.src.push(...add);
   const m=p.matter&&M&&p.matter.id===M.id?M:null;const docs=m?sDocs(m,fq,6000):'';
   p.turns.push({role:'user',q:fq,from,to:p.src.length,docs});s.live='';renderStrat(h);sSet(h,'Claude is answering your follow-up…');
   const {text}=await S(sMsgs(p),{signal:s.ctl.signal,modelTier:'complex',onText:({text})=>sLive(h,text)});
@@ -2313,6 +2322,138 @@ function sWire(el){const h=el.dataset.sh;
    if(HOSTED){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);flashBtn(b,'Word file saved')}
    else if(DLC){try{await DLC.save({filename:name,data:blob});flashBtn(b,'Word file saved')}catch(x){flashBtn(b,'Not saved')}}else flashBtn(b,'Downloads are off here: use Copy')}
   if(r==='copy'){try{await navigator.clipboard.writeText(sWord(p).replace(/^[#^]+\s/gm,''));flashBtn(b,'Copied')}catch(x){flashBtn(b,'Copy not allowed here')}}})}
+
+/* ---------- Knowledge: the firm's precedents, know-how, past work and practice notes ----------
+   Signed in to a firm: kept in the firm's space in LEXORA's database, seen only by that firm; new items go live when a firm admin approves them.
+   Otherwise: kept on this computer only. Client details are checked for before anything is shared. */
+let KN=[],knP=null;const KS={mode:'local',uid:null,tab:'browse',view:null,q:'',kind:'',edit:null,form:null,scan:null,reviewed:false,msg:'',ask:{q:'',note:null,live:null,busy:false}};
+const KKIND={precedent:'Precedent or template',knowhow:'Know-how note',pastwork:'Past work',practice:'Court and registry practice'};
+const KDB=new Promise(res=>{try{const r=indexedDB.open('lexora-k',1);r.onupgradeneeded=()=>r.result.createObjectStore('k',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+async function kidb(mode,fn){const db=await KDB;if(!db)return null;return new Promise((res,rej)=>{const t=db.transaction('k',mode);const q=fn(t.objectStore('k'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}
+const knFirm=()=>ACCT()&&accessOk()&&!ACC.offline&&!!ACC.firm_id;
+const knAdmin=()=>KS.mode==='local'||(ACC&&ACC.role==='admin');
+const knMine=k=>KS.mode==='local'||k.author_id===KS.uid;
+const knLive=()=>KN.filter(k=>k.status==='approved');
+function knSig(){try{return knFirm()?'f:'+ACC.firm_id+':'+ACC.email:'local'}catch(e){return'local'}}
+function knLoad(force){if(KS.sig!==knSig()){force=true;KS.sig=knSig()}if(knP&&!force)return knP;
+ knP=(async()=>{if(knFirm()){const c=await sbc();const {data:{session}}=await c.auth.getSession();KS.uid=session&&session.user.id;
+   const {data,error}=await c.from('knowledge').select('id,kind,title,area,dtype,tags,body,status,author_id,author_name,created_at,updated_at').eq('firm_id',ACC.firm_id).order('updated_at',{ascending:false});
+   if(error)throw error;KN=data||[];KS.mode='firm'}
+  else{KN=((await kidb('readonly',s=>s.getAll()))||[]).sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)));KS.mode='local'}
+  RIX=null;return KN})();
+ knP.catch(()=>{knP=null});return knP}
+async function knPut(it){const now=new Date().toISOString();
+ if(KS.mode==='firm'){const c=await sbc();const row={kind:it.kind,title:it.title,area:it.area||null,dtype:it.dtype||null,tags:it.tags||[],body:it.body};
+  if(it.id){if(!knAdmin())row.status='pending';const {error}=await c.from('knowledge').update(row).eq('id',it.id);if(error)throw error}
+  else{row.firm_id=ACC.firm_id;row.author_id=KS.uid;row.author_name=ACC.name||ACC.uname||null;row.status=knAdmin()?'approved':'pending';const {error}=await c.from('knowledge').insert(row);if(error)throw error}
+  await knLoad(true)}
+ else{const o=it.id?KN.find(k=>k.id===it.id):null;const rec={...(o||{}),...it,id:it.id||rid(),status:'approved',created_at:o?o.created_at:now,updated_at:now};await kidb('readwrite',s=>s.put(rec));await knLoad(true)}}
+async function knDel(id){if(KS.mode==='firm'){const c=await sbc();const {error}=await c.from('knowledge').delete().eq('id',id);if(error)throw error;await knLoad(true)}else{await kidb('readwrite',s=>s.delete(id));await knLoad(true)}}
+async function knApprove(id){const c=await sbc();const {error}=await c.from('knowledge').update({status:'approved'}).eq('id',id);if(error)throw error;await knLoad(true)}
+
+/* client details: find them, let the lawyer choose, replace with placeholders */
+const KPAT=[['PERSON',/\b(?:Mr|Mrs|Ms|Miss|Dr|Nana|Togbe|Naa|Alhaji|Hajia|Rev|Prof|Madam|Maame|Opanyin|Obaapanyin)\.?\s+[A-Z][A-Za-z'’-]+(?:\s+[A-Z][A-Za-z'’-]+){0,3}/g],
+ ['COMPANY',/\b[A-Z][A-Za-z&'’.-]+(?:\s+(?:[A-Z&][A-Za-z&'’.-]*|of|and))?(?:\s+[A-Z&][A-Za-z&'’.-]*){0,4}\s+(?:Ltd|Limited|PLC|Plc|LLC|LLP|Enterprises?|Ventures|Holdings|Company Limited)\b\.?/g],
+ ['AMOUNT',/(?:GH₵|GH¢|GHS|GHC|₵|¢|USD|US\$|\$|£|€)\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:million|billion|m|bn)\b)?|\b\d[\d,]*(?:\.\d+)?\s?(?:Ghana cedis|cedis|dollars)\b/gi],
+ ['EMAIL',/[\w.+-]+@[\w-]+\.[\w.-]+/g],['PHONE',/(?:\+233\s?|\b0)[235]\d[\s-]?\d{3}[\s-]?\d{4}\b/g],['ID NUMBER',/\bGHA-\d{9}-\d\b/gi],
+ ['ADDRESS',/\b[A-Z]{2}-\d{3,4}-\d{4}\b|\bP\.?\s?O\.?\s?Box\s+[A-Z]{0,3}\s?\d+(?:,?\s+[A-Z][a-z]+)?|\b(?:House|H\/No\.?|Plot)\s*(?:No\.?)?\s*[A-Z]?\d+[A-Z]?\b/g],
+ ['SUIT NUMBER',/\b(?:Suit|Case)\s+No\.?\s*[A-Z/]*\d+[\w/.-]*/gi]];
+function knParties(){const out=new Set();for(const m of matters){if(m.sample)continue;String(m.name||'').replace(/^(?:Estate of (?:the late )?|In re |Re )/i,'').split(/\s+(?:v\.?|vs\.?|and)\s+/i).forEach(p=>{p=p.replace(/^the\s+/i,'').replace(/\s*\(.*$/,'').trim();if(p.length>=4&&!/^(Republic|Attorney[- ]General|State)$/i.test(p))out.add(p)})}return[...out]}
+function knScan(text){const seen=new Map();const add=(t,type)=>{t=t.trim().replace(/[.,;:]+$/,'');if(t.length<3||seen.has(t))return;seen.set(t,type)};
+ for(const p of knParties())if(text.toLowerCase().includes(p.toLowerCase())){const m=text.match(new RegExp(reRx(p),'i'));if(m)add(m[0],'PARTY')}
+ for(const [type,re] of KPAT){re.lastIndex=0;let m;while((m=re.exec(text)))add(m[0],type)}
+ const n={};return [...seen.entries()].map(([t,type])=>{const many=type!=='AMOUNT';n[type]=(n[type]||0)+1;const count=(text.match(new RegExp(reRx(t),'g'))||[]).length;return{t,type,rep:`[${type}${many?' '+n[type]:''}]`,count,on:true}})}
+function knBlank(text,items){for(const x of items.filter(i=>i.on).sort((a,b)=>b.t.length-a.t.length))text=text.split(x.t).join(x.rep);return text}
+
+/* views */
+function knHost(){return $('#knb')}
+function knSet(msg){KS.msg=msg||'';const p=knHost().querySelector('.rmsg');if(p)p.textContent=KS.msg}
+function knWho(){return KS.mode==='firm'?`Shared with everyone at ${esc(ACC.firm)}.`:ACCT()?'Kept on this computer only. Sign in to your firm\'s LEXORA account to share with your firm.':'Kept on this computer only.'}
+function renderKn(){const el=knHost();if(!el)return;const pend=KN.filter(k=>k.status==='pending'),wait=knAdmin()?pend:pend.filter(knMine);
+ const tabs=[['browse',`Browse (${knLive().length})`],['ask','Ask Knowledge'],['add',KS.edit?'Edit item':'Add']];if(KS.mode==='firm')tabs.push(['wait',(knAdmin()?'Waiting for approval':'Yours waiting for approval')+` (${wait.length})`]);
+ let x=`<p class="note" style="margin:0 0 10px">${knWho()}</p><div class="rtabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" aria-selected="${KS.tab===k}" class="${KS.tab===k?'on':''}" data-kt="${k}">${esc(l)}</button>`).join('')}</div><p class="note rmsg" role="status">${esc(KS.msg)}</p>`;
+ if(KS.tab==='browse')x+=KS.view?knItemHtml(KN.find(k=>k.id===KS.view)):knListHtml(knLive(),true);
+ else if(KS.tab==='wait')x+=KS.view?knItemHtml(KN.find(k=>k.id===KS.view)):(wait.length?knListHtml(wait,false):`<p class="note">${knAdmin()?'Nothing is waiting. New items from your colleagues appear here for you to approve.':'Nothing waiting. Items you add appear here until a firm admin approves them.'}</p>`);
+ else if(KS.tab==='add')x+=knFormHtml();else x+=knAskHtml();
+ el.innerHTML=x}
+function knMatch(k,q,kind){if(kind&&k.kind!==kind)return false;if(!q)return true;const t=norm(k.title+' '+(k.tags||[]).join(' ')+' '+k.body);return qWords(q).every(w=>t.includes(w))}
+function knListHtml(list,filters){const rows=filters?list.filter(k=>knMatch(k,KS.q,KS.kind)):list;
+ return (filters?`<div class="rbtns" style="margin-bottom:8px"><input data-k="q" value="${esc(KS.q)}" placeholder="Search your firm's knowledge" aria-label="Search" class="kin" style="flex:2 1 220px"><select data-k="kind" aria-label="Kind" style="flex:1 1 180px"><option value="">Everything</option>${Object.entries(KKIND).map(([k,l])=>`<option value="${k}"${KS.kind===k?' selected':''}>${l}</option>`).join('')}</select></div>`:'')+
+ (rows.length?rows.map(k=>`<div class="rr"><span class="rkind kn">${esc(KKIND[k.kind]||'Item')}</span><div><button type="button" class="rlink" data-kopen="${esc(k.id)}">${esc(k.title)}</button><small>${[k.area&&AREAS[k.area]?AREAS[k.area].n:'',k.kind==='precedent'&&k.dtype?dtype(k.dtype).n:'',KS.mode==='firm'&&k.author_name?'by '+k.author_name:'',fmtD(String(k.updated_at||'').slice(0,10)),k.status==='pending'?'waiting for approval':''].filter(Boolean).map(esc).join(' · ')}</small><p class="snip">${esc(k.body.slice(0,220).replace(/\s+/g,' '))}…</p></div></div>`).join(''):`<p class="note">${list.length?'Nothing matches. Try other words.':'Nothing here yet. Click <b>Add</b> to add your first precedent, note or piece of past work.'}</p>`)}
+function knItemHtml(k){if(!k){KS.view=null;return '<p class="note">That item is no longer there.</p>'}const canEdit=knMine(k)||knAdmin();
+ return `<button type="button" class="btn ghost sm" data-k="back">← Back</button><article class="rnote" style="margin-top:10px"><div class="note">${esc(KKIND[k.kind]||'')}${k.area&&AREAS[k.area]?' · '+esc(AREAS[k.area].n):''}${k.kind==='precedent'&&k.dtype?' · for '+esc(dtype(k.dtype).n):''}${KS.mode==='firm'&&k.author_name?' · by '+esc(k.author_name):''} · ${esc(fmtD(String(k.updated_at||'').slice(0,10)))}</div><h3>${esc(k.title)}</h3>${(k.tags||[]).length?`<p class="note">${k.tags.map(esc).join(' · ')}</p>`:''}${k.status==='pending'?'<div class="rwarn" style="margin:6px 0">Waiting for a firm admin to approve it. Until then only you and the admins can see it.</div>':''}<div class="paper ktext">${esc(k.body)}</div></article>
+ <div class="row rsave">${k.status==='pending'&&knAdmin()&&KS.mode==='firm'?`<button type="button" class="btn red sm" data-kapp="${esc(k.id)}">Approve</button><button type="button" class="btn ghost sm" data-krej="${esc(k.id)}">Reject</button>`:''}${k.kind==='precedent'&&k.status==='approved'?`<button type="button" class="btn ghost sm" data-kdraft="${esc(k.id)}">Use for a new draft</button>`:''}<button type="button" class="btn ghost sm" data-kcopy="${esc(k.id)}">Copy</button>${canEdit?`<button type="button" class="btn ghost sm" data-kedit="${esc(k.id)}">Edit</button><button type="button" class="btn ghost sm" data-kdel="${esc(k.id)}">Delete</button>`:''}</div>`}
+function knFormHtml(){const f=KS.form||(KS.form={kind:'precedent',title:'',area:'',dtype:'',tags:'',body:''});const own=matters.filter(m=>!m.sample);
+ const sc=KS.scan;const firm=KS.mode==='firm';
+ return `<div class="card kform">${KS.edit?'':`<details class="kfrom"${f.from?' open':''}><summary>Take it from one of your matters (past work)</summary><div class="rbtns" style="margin-top:8px"><select data-k="fm" aria-label="Matter" style="flex:1 1 200px">${own.length?own.map(m=>`<option value="${esc(m.id)}"${f.fm===m.id?' selected':''}>${esc(m.name)}</option>`).join(''):'<option value="">No matters yet</option>'}</select><select data-k="fi" aria-label="Item" style="flex:2 1 260px">${knMatterItems(own.find(m=>m.id===f.fm)||own[0]).map((o,i)=>`<option value="${i}">${esc(o.label)}</option>`).join('')||'<option value="">Nothing saved in this matter</option>'}</select><button type="button" class="btn ghost sm" data-k="take">Use this</button></div><p class="note">Research notes and strategies saved to the matter, and its drafts. Check the next step carefully: past work holds client details.</p></details>`}
+ <div class="sgrid"><label class="f">Kind<select data-kf="kind">${Object.entries(KKIND).map(([k,l])=>`<option value="${k}"${f.kind===k?' selected':''}>${l}</option>`).join('')}</select></label><label class="f">Area of practice<select data-kf="area"><option value="">Any</option>${Object.entries(AREAS).map(([k,A])=>`<option value="${k}"${f.area===k?' selected':''}>${esc(A.n)}</option>`).join('')}</select></label>${f.kind==='precedent'?`<label class="f">Use it for<select data-kf="dtype"><option value="">Any document</option>${DTYPES.map(t=>`<option value="${t.k}"${f.dtype===t.k?' selected':''}>${esc(t.n)}</option>`).join('')}</select></label>`:`<label class="f">Tags (optional)<input data-kf="tags" value="${esc(f.tags)}" placeholder="e.g. Land Division, filing, fees"></label>`}</div>
+ <label class="f">Title<input data-kf="title" value="${esc(f.title)}" placeholder="${f.kind==='precedent'?'e.g. Our standard tenancy agreement':f.kind==='practice'?'e.g. Filing a writ at the Land Division, Accra':'e.g. How we register a company'}"></label>
+ <label class="f">Text<textarea data-kf="body" rows="12" placeholder="Paste or type the text here, or add a file below.">${esc(f.body)}</textarea></label>
+ <label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer;align-self:flex-start">Add text from a file (Word, PDF with text, or text)<input type="file" data-k="file" accept=".docx,.pdf,.txt,.md" hidden></label></div>
+ <div class="card kscan"><h3 style="margin-top:0">Client details</h3>${sc?(sc.length?`<p class="note" style="margin-top:0">LEXORA found these. Ticked items will be replaced with the placeholder shown. Untick anything that is not a client detail (for example a public authority or a case name). It cannot catch everything: read the text yourself too.</p>${sc.map((x,i)=>`<label class="chk kscanr"><input type="checkbox" data-ks="${i}"${x.on?' checked':''}> <span><b>${esc(x.t)}</b> → ${esc(x.rep)}${x.count>1?` <span class="note">(${x.count} times)</span>`:''}</span></label>`).join('')}<div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn ghost sm" data-k="blank">Replace the ticked items</button></div>`:'<p class="note" style="margin-top:0">LEXORA found no names, sums, addresses or numbers that look like client details. Read the text yourself before you save it.</p>'):`<p class="note" style="margin-top:0">${firm?'Before this is shared with the firm, ':''}LEXORA checks the text for client names, companies, sums, addresses, phone numbers, emails and ID or suit numbers, and offers to replace them.</p>`}
+ <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn ghost" data-k="scan">${sc?'Check again':'Check for client details'}</button><button type="button" class="btn red" data-k="save"${firm&&!KS.reviewed?' disabled':''}>${KS.edit?'Save changes':firm?(knAdmin()?'Save to firm knowledge':'Send for approval'):'Save'}</button>${KS.edit||f.body?`<button type="button" class="btn ghost" data-k="cancel">Cancel</button>`:''}</div>${firm&&!KS.reviewed?'<p class="note">Check for client details first.</p>':''}${firm&&!knAdmin()?'<p class="note">A firm admin approves new items before the rest of the firm sees them.</p>':''}</div>`}
+function knMatterItems(m){if(!m)return[];const out=[];(m.research||[]).forEach(n=>out.push({label:'Research note: '+n.q,title:n.q,body:()=>noteWord(n).replace(/^[#^]+\s/gm,'')}));
+ (m.strategy||[]).forEach(p=>out.push({label:STOOLS[p.kind][0]+(p.focus?': '+p.focus:''),title:STOOLS[p.kind][0]+(p.focus?': '+p.focus:''),body:()=>sWord(p).replace(/^[#^]+\s/gm,'')}));
+ (m.drafts||[]).forEach(d=>out.push({label:'Draft: '+(d.title||dtype(d.type).n),title:d.title||dtype(d.type).n,dtype:d.type,body:()=>String(d.text||'').replace(/\s*\[D\d+[^\]]{0,20}\]/g,'').replace(/^[#^>]\s?/gm,'')}));return out}
+function knAskHtml(){const a=KS.ask,n=a.note;
+ let x=`<div class="rbar"><textarea rows="2" data-k="aq" placeholder="e.g. How do we usually structure a share purchase? What does the Land Division registry charge to file a writ?" aria-label="Your question">${esc(a.q)}</textarea><div class="rbtns">${a.busy?'<button type="button" class="btn" data-k="astop">Stop</button>':`<button type="button" class="btn red" data-k="ask"${S?'':' disabled'}>Ask</button>`}</div></div>`;
+ if(!S)x+=`<p class="note">${HOSTED?errText({code:'no_ai'}):'Asking needs this page opened on claude.ai while you are signed in.'}</p>`;
+ if(n){x+=`<article class="rnote"><h3>${esc(n.q)}</h3>`;n.turns.forEach(t=>{if(t.role==='assistant')x+=`<div class="rtext">${rRender(t.text,n)}</div>`});if(a.live!=null)x+=`<div class="rtext">${a.live?rRender(a.live,n):'<span class="note">Thinking…</span>'}</div>`;
+  x+=`</article><details class="rsrc"><summary>Items Claude was given (${n.src.length})</summary><ol>${n.src.map((s,i)=>`<li><button type="button" class="rlink" data-sref="${i+1}">S${i+1}</button> ${esc(s.label)}</li>`).join('')}</ol></details><div class="rwarn" style="margin-top:12px">Answers come only from your firm's own material, which is not legal authority. Check the law in Research before you rely on it.</div>`}
+ else x+=`<p class="note">Claude answers from your firm's knowledge only (${knLive().length} item${knLive().length===1?'':'s'}), citing each item it uses. If the firm has nothing on the point, it says so.</p>`;
+ return x}
+const KN_RULES=`You answer a lawyer's question using only their firm's own knowledge items, numbered S1, S2 … (precedents, know-how notes, past work and notes on court and registry practice).
+Rules: cite the item for every point in square brackets, e.g. [S2]. Cite only numbers you were given. Quote exactly when you quote. If the items do not answer the question, say so plainly and suggest checking Research. These items are the firm's own material, not legal authority: do not state the law beyond what an item says, and do not add case names or section numbers of your own. Items may be old: mention the date when it matters.
+Format: plain text, short paragraphs and "- " bullets, under about 400 words.`;
+async function knAsk(){const a=KS.ask,q=a.q.trim();if(q.length<5){knSet('Type your question first.');return}if(!S){knSet(errText({code:'no_ai'}));return}
+ a.busy=true;a.ctl=new AbortController();renderKn();
+ try{knSet('Loading your firm\'s knowledge…');await knLoad();await loadRIX();if(!knLive().length){knSet('Your firm has no knowledge items yet.');return}
+  const src=pickSources([q],'kn',new Set(),{law:0,case:0,up:0,kn:8,chars:40000});if(!src.length){knSet('Nothing in your firm\'s knowledge matches that question.');return}
+  const n={id:rid(),q,at:Date.now(),src,turns:[{role:'user',q}]};a.note=n;a.live='';renderKn();knSet(`Claude is reading ${src.length} item${src.length===1?'':'s'}…`);
+  const {text}=await S([{role:'user',content:KN_RULES},{role:'assistant',content:'Understood.'},{role:'user',content:`Question: ${q}\n\n=== Firm knowledge items ===\n${srcBlock(src,0)}`}],{signal:a.ctl.signal,modelTier:'default',onText:({text})=>{a.live=text;const b=knHost().querySelector('.rnote .rtext:last-child');if(b)b.innerHTML=rRender(text,n)}});
+  n.turns.push({role:'assistant',text});knSet('Done. Click S1, S2… to read the item.')}
+ catch(e){if(a.note&&a.note.turns.length===1)a.note=null;knSet(errText(e))}
+ finally{a.busy=false;a.live=null;a.ctl=null;renderKn()}}
+async function knFile(f){const ext=(f.name.split('.').pop()||'').toLowerCase();knSet('Reading '+f.name+'…');
+ try{let text='';if(ext==='pdf'){if(!window.pdfjsLib)throw new Error('The PDF reader did not load. Check your connection and reload.');const r=await readPdf(await f.arrayBuffer());if(r.scanned)throw new Error('This PDF looks scanned, so its words cannot be read. Use a Word version or a PDF with text.');text=r.text.replace(/\[Page \d+\]\n?/g,'')}
+  else if(ext==='docx'){if(!window.mammoth)throw new Error('The Word reader did not load. Check your connection and reload.');text=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+  else if(ext==='txt'||ext==='md')text=await f.text();else throw new Error('Choose a PDF, Word (.docx) or text file.');
+  const fm=KS.form;fm.body=text.trim().slice(0,400000);if(!fm.title)fm.title=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();KS.scan=null;KS.reviewed=false;renderKn();knSet('Text added. Now check it for client details.')}
+ catch(e){knSet(e.message||'The file could not be read.')}}
+function knRead(){const el=knHost();el.querySelectorAll('[data-kf]').forEach(i=>KS.form[i.dataset.kf]=i.value)}
+async function knSaveForm(b){knRead();const f=KS.form;if(f.title.trim().length<3){knSet('Give it a title.');return}if(f.body.trim().length<20){knSet('Add the text.');return}
+ if(KS.mode==='firm'&&!KS.reviewed){knSet('Check for client details first.');return}
+ b.disabled=true;knSet('Saving…');
+ try{await knPut({id:KS.edit||undefined,kind:f.kind,title:f.title.trim().slice(0,200),area:f.area||'',dtype:f.kind==='precedent'?f.dtype||'':'',tags:f.kind==='precedent'?[]:String(f.tags||'').split(',').map(t=>t.trim()).filter(Boolean).slice(0,10),body:f.body.trim()});
+  const pend=KS.mode==='firm'&&!knAdmin();KS.form=null;KS.scan=null;KS.reviewed=false;KS.edit=null;KS.view=null;KS.tab=pend?'wait':'browse';renderKn();knSet(pend?'Sent. A firm admin will approve it before the rest of the firm sees it.':'Saved.')}
+ catch(e){b.disabled=false;knSet(KS.mode==='firm'?'Could not save to your firm\'s knowledge. Check your connection and try again.':'Could not save. Try again.')}}
+function openKn(){$('#knm').classList.add('on');KS.msg='';renderKn();knLoad().then(renderKn).catch(()=>{knSet('Your firm\'s knowledge could not be loaded. Check your connection.')})}
+function knWire(){const el=knHost();
+ el.addEventListener('input',e=>{const t=e.target;if(t.dataset.k==='q'){KS.q=t.value;clearTimeout(KS.t);KS.t=setTimeout(()=>{renderKn();const i=knHost().querySelector('[data-k="q"]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},350)}
+  if(t.dataset.k==='aq')KS.ask.q=t.value;if(t.dataset.kf){KS.form[t.dataset.kf]=t.value;if(t.dataset.kf==='body'&&KS.scan){KS.reviewed=KS.mode!=='firm'||KS.reviewed}}});
+ el.addEventListener('change',e=>{const t=e.target;if(t.dataset.k==='kind'){KS.kind=t.value;renderKn()}if(t.dataset.kf==='kind'){knRead();renderKn()}
+  if(t.dataset.k==='fm'){knRead();KS.form.fm=t.value;KS.form.from=1;renderKn()}if(t.dataset.ks!=null&&KS.scan)KS.scan[+t.dataset.ks].on=t.checked;if(t.dataset.k==='file'&&t.files[0])knFile(t.files[0])});
+ el.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+  if(b.dataset.kt){KS.tab=b.dataset.kt;KS.view=null;KS.msg='';renderKn();return}
+  if(b.dataset.kopen){KS.view=b.dataset.kopen;renderKn();return}if(k==='back'){KS.view=null;renderKn();return}
+  if(b.dataset.sref&&KS.ask.note){openNoteSrc(KS.ask.note,+b.dataset.sref);return}
+  if(k==='ask'&&!KS.ask.busy)knAsk();if(k==='astop'&&KS.ask.ctl)KS.ask.ctl.abort();
+  if(k==='scan'){knRead();KS.scan=knScan(KS.form.body||'');KS.reviewed=true;renderKn();knSet(KS.scan.length?`Found ${KS.scan.length} possible client detail${KS.scan.length===1?'':'s'}. Untick any that are not, then replace the rest.`:'No likely client details found.')}
+  if(k==='blank'&&KS.scan){knRead();const n=KS.scan.filter(x=>x.on).length;KS.form.body=knBlank(KS.form.body,KS.scan);KS.scan=KS.scan.filter(x=>!x.on);renderKn();knSet(`Replaced ${n} item${n===1?'':'s'}. Read the text once more before saving.`)}
+  if(k==='take'){knRead();const own=matters.filter(m=>!m.sample);const m=own.find(x=>x.id===(KS.form.fm||(own[0]&&own[0].id)));const it=knMatterItems(m)[+knHost().querySelector('[data-k="fi"]').value];if(!it)return;
+   Object.assign(KS.form,{kind:'pastwork',title:it.title.slice(0,200),body:it.body(),area:areaOf(m)||'',dtype:it.dtype||'',from:1});if(it.dtype&&DTYPES.some(t=>t.k===it.dtype)){KS.form.kind='precedent'}KS.scan=knScan(KS.form.body);KS.reviewed=true;renderKn();knSet('Taken from the matter. LEXORA has listed the client details it found: check them before saving.')}
+  if(k==='save')knSaveForm(b);if(k==='cancel'){KS.form=null;KS.scan=null;KS.reviewed=false;KS.edit=null;KS.tab='browse';renderKn()}
+  const it=id=>KN.find(x=>x.id===id);
+  if(b.dataset.kedit){const x=it(b.dataset.kedit);if(!x)return;KS.edit=x.id;KS.form={kind:x.kind,title:x.title,area:x.area||'',dtype:x.dtype||'',tags:(x.tags||[]).join(', '),body:x.body};KS.scan=null;KS.reviewed=false;KS.tab='add';KS.view=null;renderKn()}
+  if(b.dataset.kdel){if(!confirm('Delete this item from '+(KS.mode==='firm'?'your firm\'s knowledge? Nobody at the firm will see it any more.':'your knowledge?')))return;try{await knDel(b.dataset.kdel);KS.view=null;renderKn();knSet('Deleted.')}catch(x){knSet('Could not delete. Try again.')}}
+  if(b.dataset.kapp){try{await knApprove(b.dataset.kapp);KS.view=null;renderKn();knSet('Approved. The whole firm can now see it.')}catch(x){knSet('Could not approve. Try again.')}}
+  if(b.dataset.krej){if(!confirm('Reject and delete this item? Tell the colleague who added it why.'))return;try{await knDel(b.dataset.krej);KS.view=null;renderKn();knSet('Rejected and deleted.')}catch(x){knSet('Could not reject. Try again.')}}
+  if(b.dataset.kcopy){const x=it(b.dataset.kcopy);try{await navigator.clipboard.writeText(x.title+'\n\n'+x.body);flashBtn(b,'Copied')}catch(z){flashBtn(b,'Copy not allowed here')}}
+  if(b.dataset.kdraft){const x=it(b.dataset.kdraft);if(!M||M.sample){knSet('Open one of your own matters first, then use the precedent from here.');return}
+   DR.setup={type:x.dtype||(DR.setup&&DR.setup.type)||DDEF[areaOf(M)]||'writ',title:'',instr:'',prec:'k:'+x.id,use:M.docs.length>0};DR.stage='setup';DR.cur=null;$('#knm').classList.remove('on');location.hash='#drafts';renderDrafts();route()}})}
+// firm precedents for Drafting: this browser's own plus the firm's approved Knowledge precedents
+function allPrecs(){return [...precs(),...knLive().filter(k=>k.kind==='precedent').map(k=>({id:'k:'+k.id,name:k.title,type:k.dtype||'any',text:k.body,firm:true}))]}
+function precOrder(type,instr){const ws=qWords(instr||'');return allPrecs().map(p=>{let s=p.type===type?3:p.type==='any'||!p.type?1:0;const t=norm(p.name);for(const w of ws)if(t.includes(w))s+=0.5;return[s,p]}).sort((a,b)=>b[0]-a[0])}
 
 /* ---------- deadlines, calculator and chat: events ---------- */
 $('#dlw').addEventListener('click',e=>{const id=e.target.id;
@@ -2489,7 +2630,7 @@ function renderDrafts(){const el=$('#drw');if(!el||!M)return;const ds=drafts(),p
   <label class="f">What are you drafting?<select id="dtype">${typeOptions(s.type||DDEF[areaOf(M)]||'writ')}</select></label>
   <label class="f">Title for this draft (optional)<input id="dtitle" value="${esc(s.title||'')}" placeholder="e.g. Writ: ABC v XYZ"></label>
   <label class="f">Your instructions<textarea id="dinstr" rows="4" placeholder="What should it say? e.g. Claim GH₵476,000 for goods delivered, interest at the commercial rate from 5 September 2024, and costs. Rely on the supply agreement and the demand letter.">${esc(s.instr||'')}</textarea></label>
-  <label class="f">Precedent to follow<select id="dprec"><option value="">None: use LEXORA's standard form</option>${ps.map(p=>`<option value="${esc(p.id)}"${p.id===s.prec?' selected':''}>${esc(p.name)}${p.type&&p.type!=='any'?' ('+esc(dtype(p.type).n)+')':''}</option>`).join('')}</select></label>
+  <label class="f">Precedent to follow<select id="dprec"><option value="">None: use LEXORA's standard form</option>${precOrder(s.type||DDEF[areaOf(M)]||'writ',s.instr).map(([sc,p],i)=>`<option value="${esc(p.id)}"${p.id===s.prec?' selected':''}>${esc(p.name)}${p.firm?' · firm knowledge':''}${p.type&&p.type!=='any'?' ('+esc(dtype(p.type).n)+')':''}${i===0&&sc>=3?' · suggested':''}</option>`).join('')}</select></label>
   <label class="chk"><input type="checkbox" id="duse"${M.docs.length?' checked':''}> Fill in details from this matter's case file</label>
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn red" id="dprep">Next: check the details</button><button type="button" class="btn ghost" id="dnow">Draft straight away</button><button type="button" class="btn ghost" id="dcancel">Cancel</button></div>
   <p class="note" id="dst"></p></form>`}
@@ -2527,7 +2668,7 @@ function renderDrafts(){const el=$('#drw');if(!el||!M)return;const ds=drafts(),p
  on('dstop','click',()=>{if(DR.ctl)DR.ctl.abort()});
  on('drf','submit',e=>{e.preventDefault();const q=$('#drq').value.trim();if(q)dRevise(q)})}
 async function dPrepare(){if(!S){alert0();return}const s=DR.setup,t=dtype(s.type),st=$('#dst'),b=$('#dprep');b.disabled=true;st.textContent=s.use?'Reading the file for the details this document needs…':'Working out what this document needs…';
- const prec=precs().find(p=>p.id===s.prec);
+ const prec=allPrecs().find(p=>p.id===s.prec);
  const prompt=`You are preparing to draft a ${t.n} for a Ghanaian lawyer. Before drafting, list the details the document needs and fill in each one from the material below. A ${t.n} typically needs: ${t.f}.
 Return JSON only: {"fields":[{"label":"short label, e.g. Plaintiff's full name","value":"the value found, or empty string","source":"the case-file tag like D03 where you found it, or empty string"}],"questions":["questions only the lawyer can answer, e.g. which reliefs to claim or the interest rate"]}
 Rules: at most 18 fields and 6 questions. Use only what the material says; never guess a value. Ask a question only where the lawyer must decide or supply something the file does not contain.
@@ -2537,13 +2678,13 @@ ${await dContext(t,s.instr,s.use,prec&&prec.text)}`;
   DR.prep={fields:(Array.isArray(r.fields)?r.fields:[]).slice(0,18).map(f=>({label:String(f.label||'').slice(0,120),value:String(f.value||''),source:String(f.source||'')})).filter(f=>f.label),questions:(Array.isArray(r.questions)?r.questions:[]).slice(0,6).map(String)};
   DR.stage='fill';renderDrafts()}
  catch(e){b.disabled=false;st.textContent=errText(e)}}
-async function dWrite(){if(!S){alert0();return}const s=DR.setup,t=dtype(s.type),prec=precs().find(p=>p.id===s.prec);
+async function dWrite(){if(!S){alert0();return}const s=DR.setup,t=dtype(s.type),prec=allPrecs().find(p=>p.id===s.prec);
  const d={id:'r'+Date.now(),type:t.k,title:s.title,instr:s.instr,prec:prec?prec.id:'',precName:prec?prec.name:'',text:'',notes:'',hist:[],at:new Date().toLocaleString()};
  drafts().unshift(d);DR.cur=d;DR.stage='edit';DR.tab='preview';DR.busy=true;DR.msg='Gathering the file and the law…';renderDrafts();
  const p=DR.prep;const det=p?`CONFIRMED DETAILS (from the lawyer; blank means not known, so use a [placeholder]):\n${p.fields.map(f=>`- ${f.label}: ${f.value||'[blank]'}`).join('\n')}${p.answers&&p.answers.length?'\nANSWERS TO QUESTIONS:\n'+p.answers.map(x=>`- ${x.q}: ${x.a||'[no answer: use a placeholder]'}`).join('\n'):''}`:'';
  const prompt=`${draftRules(t)}\n\n${DFMT}\n\nLAWYER'S INSTRUCTIONS: ${s.instr||'(none beyond the document type)'}\n\n${det}\n\n${await dContext(t,s.instr,s.use,prec&&prec.text)}\n\nNow write the complete ${t.n}, then the notes.`;
  await dRun(d,prompt)}
-async function dRevise(q){const d=DR.cur,t=dtype(d.type),prec=precs().find(p=>p.id===d.prec);d.hist.push({text:d.text,notes:d.notes});if(d.hist.length>10)d.hist.shift();
+async function dRevise(q){const d=DR.cur,t=dtype(d.type),prec=allPrecs().find(p=>p.id===d.prec);d.hist.push({text:d.text,notes:d.notes});if(d.hist.length>10)d.hist.shift();
  DR.busy=true;DR.msg='Revising…';renderDrafts();
  const prompt=`${draftRules(t)}\n\n${DFMT}\n\nThe lawyer wants this change to the draft below: ${q}\nMake that change and anything that follows from it, keep everything else as it is, and return the complete revised document, then the notes.\n\nCURRENT DRAFT:\n${d.text}\n\n${await dContext(t,d.instr+' '+q,true,prec&&prec.text)}`;
  await dRun(d,prompt)}
@@ -2608,7 +2749,8 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-citcase]')
 $('#resb').addEventListener('click',openRes);$('#resx').addEventListener('click',()=>$('#resm').classList.remove('on'));
 $('#resm').addEventListener('click',e=>{if(e.target.id==='resm')$('#resm').classList.remove('on')});
 let escDr=false;addEventListener('keydown',e=>{if(e.key==='Escape')escDr=dr.classList.contains('on')},true);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#stm').classList.remove('on')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#stm').classList.remove('on');$('#knm').classList.remove('on')}});
+knWire();$('#knbtn').addEventListener('click',openKn);$('#knx').addEventListener('click',()=>$('#knm').classList.remove('on'));$('#knm').addEventListener('click',e=>{if(e.target.id==='knm')$('#knm').classList.remove('on')});
 document.querySelectorAll('.shost').forEach(sWire);sLoaded.then(sAll);
 $('#stb').addEventListener('click',openStrat);$('#stx').addEventListener('click',()=>$('#stm').classList.remove('on'));
 $('#stm').addEventListener('click',e=>{if(e.target.id==='stm')$('#stm').classList.remove('on')});
