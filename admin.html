@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>LEXORA admin</title>
+<style>
+:root{--ink:#111316;--mute:#62666d;--line:#e3e0d8;--bg:#f7f4ee;--card:#fff;--red:#d8231a;--ok:#17733b;--okbg:#e6f4ea;--redbg:#fdecea}
+*{box-sizing:border-box}body{margin:0;font:15.5px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-size:18px;letter-spacing:.02em}header small{color:#bbb;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:24px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+.note{color:var(--mute);font-size:14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:600}
+input,select,textarea{font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:38px}
+.btn{font:inherit;font-weight:600;border-radius:8px;padding:8px 14px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;min-height:38px;text-decoration:none;display:inline-flex;align-items:center}
+.btn.red{background:var(--red);border-color:var(--red)}.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}.btn.sm{padding:4px 10px;min-height:32px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.grow{flex:1 1 180px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.st{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12.5px;font-weight:600}.st.ok{background:var(--okbg);color:var(--ok)}.st.no{background:var(--redbg);color:#a3140c}.st.soon{background:#fff4d6;color:#7a5600}
+.err{background:var(--redbg);color:#a3140c;padding:10px 12px;border-radius:8px;margin:8px 0}.ok{background:var(--okbg);color:var(--ok);padding:10px 12px;border-radius:8px;margin:8px 0}
+.firm td.n{font-weight:600}.det{background:#fbfaf7}.det td{padding:14px 12px}.people{display:flex;flex-direction:column;gap:6px;margin:6px 0 12px}.person{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff}.person small{display:block;color:var(--mute)}
+[hidden]{display:none!important}
+@media(max-width:760px){table.f thead{display:none}table.f tr.firm td{display:block;border:0;padding:3px 8px}table.f tr.firm{display:block;border-bottom:1px solid var(--line);padding:8px 0}}
+</style>
+</head>
+<body>
+<header><div><b>LEXORA</b><small>Admin</small></div><div id="who" class="note" style="color:#ccc"></div></header>
+<main>
+ <section id="signin" class="card" hidden style="max-width:420px">
+  <h1>Sign in</h1><p class="note">This page is for the people who run LEXORA. Use the account you created in LEXORA.</p>
+  <form id="sif" style="display:flex;flex-direction:column;gap:12px"><label>Email<input id="siem" type="email" autocomplete="email" required></label><label>Password<input id="sipw" type="password" autocomplete="current-password" required></label><div id="sierr" class="err" hidden></div><button class="btn red">Sign in</button></form>
+ </section>
+ <section id="notowner" class="card" hidden><h1>Not an owner account</h1><p>You are signed in, but this account has not been made an owner. Run <b>make-me-owner.sql</b> in Supabase with this email, then reload this page.</p><button class="btn ghost" id="out1">Sign out</button></section>
+ <section id="app" hidden>
+  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><div><h1>Firms and subscriptions</h1><p class="note" style="margin:0" id="sum"></p></div><div class="row"><a class="btn ghost" href="app.html">Open LEXORA</a><button class="btn ghost" id="out2">Sign out</button></div></div>
+  <div id="msg"></div>
+  <div class="card"><h2>Add a firm</h2>
+   <form id="addf" class="row"><label class="grow">Firm name<input id="afn" required></label>
+    <label>Plan<select id="afp"></select></label><label style="width:100px">Places<input id="afs" type="number" min="1" value="5" required></label><label>Paid until<input id="afe" type="date" required></label>
+    <label class="grow">Firm administrator's email<input id="afa" type="email" placeholder="optional"></label><button class="btn red">Add firm</button></form>
+   <p class="note" style="margin:8px 0 0">The administrator then creates their LEXORA account with that email, and can invite the firm's other lawyers up to the number of places.</p></div>
+  <div class="card"><table class="f"><thead><tr><th>Firm</th><th>Plan</th><th>Places used</th><th>Paid until</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table><p class="note" id="empty" hidden>No firms yet. Add the first one above.</p></div>
+ </section>
+</main>
+<script src="vendor/supabase.js"></script>
+<script>
+const SUPA={"url": "https://mtvewacuhyhxnewzmayd.supabase.co", "key": "sb_publishable_JGfqjF8uW-7rBNNV6LShRQ_cuOju4hy"};
+const PLANS={pilot:'Pilot',monthly_firm:'Monthly, per firm',yearly_firm:'Yearly, per firm',yearly_lawyer:'Yearly, per lawyer'};
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())).toISOString().slice(0,10)};
+const days=s=>Math.round((Date.parse(s)-Date.parse(today()))/864e5);
+const fmt=s=>s?new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'';
+let sb,F=[],MEM=[],INV=[],open=new Set();
+const show=id=>['signin','notowner','app'].forEach(x=>$('#'+x).hidden=x!==id);
+const say=(t,bad)=>{$('#msg').innerHTML=`<div class="${bad?'err':'ok'}">${esc(t)}</div>`;if(!bad)setTimeout(()=>{$('#msg').innerHTML=''},4000)};
+async function start(){
+ if(!SUPA||!window.supabase){document.querySelector('main').innerHTML='<div class="card err">The admin page is not set up. Check the Supabase settings in the build.</div>';return}
+ sb=supabase.createClient(SUPA.url,SUPA.key,{auth:{persistSession:true,autoRefreshToken:true}});
+ const {data:{session}}=await sb.auth.getSession();if(!session){show('signin');return}
+ $('#who').textContent=session.user.email;
+ const {data:own}=await sb.from('owners').select('user_id').eq('user_id',session.user.id);
+ if(!own||!own.length){show('notowner');return}
+ show('app');$('#afp').innerHTML=Object.entries(PLANS).map(([k,v])=>`<option value="${k}"${k==='yearly_firm'?' selected':''}>${v}</option>`).join('');
+ const y=new Date();y.setFullYear(y.getFullYear()+1);$('#afe').value=y.toISOString().slice(0,10);load()}
+async function load(){const [f,m,i]=await Promise.all([sb.from('firms').select('*').order('name'),sb.from('members').select('*').order('joined_at'),sb.from('invites').select('*').order('invited_at')]);
+ if(f.error||m.error||i.error){say('Could not load the firms. Check your connection and reload.',1);return}F=f.data;MEM=m.data;INV=i.data;draw()}
+function status(x){const d=days(x.expires);return d<0?'<span class="st no">Ended</span>':d<=30?`<span class="st soon">Ends in ${d} day${d===1?'':'s'}</span>`:'<span class="st ok">Active</span>'}
+function draw(){const act=F.filter(x=>days(x.expires)>=0).length;$('#sum').textContent=`${F.length} firm${F.length===1?'':'s'}, ${act} active, ${MEM.length} lawyer${MEM.length===1?'':'s'} signed up, ${INV.length} invitation${INV.length===1?'':'s'} waiting.`;
+ $('#empty').hidden=!!F.length;
+ $('#rows').innerHTML=F.map(x=>{const m=MEM.filter(y=>y.firm_id===x.id),iv=INV.filter(y=>y.firm_id===x.id),o=open.has(x.id);
+  return `<tr class="firm"><td class="n">${esc(x.name)}${x.notes?`<div class="note" style="font-weight:400">${esc(x.notes)}</div>`:''}</td><td>${esc(PLANS[x.plan]||x.plan)}</td><td>${m.length+iv.length} of ${x.seats}</td><td>${fmt(x.expires)}</td><td>${status(x)}</td><td><button class="btn ghost sm" data-open="${x.id}">${o?'Close':'Manage'}</button></td></tr>`+
+  (o?`<tr class="det"><td colspan="6"><form class="row" data-edit="${x.id}"><label class="grow">Firm name<input name="name" value="${esc(x.name)}" required></label><label>Plan<select name="plan">${Object.entries(PLANS).map(([k,v])=>`<option value="${k}"${k===x.plan?' selected':''}>${v}</option>`).join('')}</select></label><label style="width:100px">Places<input name="seats" type="number" min="1" value="${x.seats}" required></label><label>Paid until<input name="expires" type="date" value="${x.expires}" required></label><label class="grow">Notes (only you see these)<input name="notes" value="${esc(x.notes||'')}"></label><button class="btn">Save</button></form>
+   <h2 style="margin-top:16px">Lawyers</h2><div class="people">${m.map(y=>`<div class="person"><div>${esc(y.name||y.email)}<small>${esc(y.email)} · ${y.role==='admin'?'Firm administrator':'Lawyer'}</small></div><div class="row"><button class="btn ghost sm" data-role="${y.user_id}" data-to="${y.role==='admin'?'lawyer':'admin'}">${y.role==='admin'?'Make lawyer':'Make administrator'}</button><button class="btn ghost sm" data-rmm="${y.user_id}">Remove</button></div></div>`).join('')}${iv.map(y=>`<div class="person"><div>${esc(y.name||y.email)}<small>${esc(y.email)} · invited as ${y.role==='admin'?'administrator':'lawyer'}, not signed up yet</small></div><button class="btn ghost sm" data-rmi="${esc(y.email)}">Cancel</button></div>`).join('')||(m.length?'':'<p class="note">Nobody yet.</p>')}</div>
+   <form class="row" data-inv="${x.id}"><label class="grow">Name<input name="name"></label><label class="grow">Email<input name="email" type="email" required></label><label>Role<select name="role"><option value="lawyer">Lawyer</option><option value="admin">Firm administrator</option></select></label><button class="btn">Invite</button></form>
+   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost sm" data-delf="${x.id}" style="color:#a3140c">Delete this firm</button></div></td></tr>`:'')}).join('')}
+document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault();const b=f.querySelector('button');if(b)b.disabled=true;try{
+ if(f.id==='sif'){const {error}=await sb.auth.signInWithPassword({email:$('#siem').value.trim(),password:$('#sipw').value});if(error){$('#sierr').textContent=/invalid/i.test(error.message)?'The email or password is not right.':error.message;$('#sierr').hidden=false;return}location.reload();return}
+ if(f.id==='addf'){const {data,error}=await sb.from('firms').insert({name:$('#afn').value.trim(),plan:$('#afp').value,seats:+$('#afs').value,expires:$('#afe').value}).select().single();if(error)return say('Could not add the firm: '+error.message,1);
+  const ad=$('#afa').value.trim().toLowerCase();if(ad){const r=await sb.from('invites').insert({email:ad,firm_id:data.id,role:'admin'});if(r.error)say('Firm added, but the administrator could not be invited: '+(/duplicate|unique/i.test(r.error.message)?'that email is already invited.':'they may already belong to a firm.'),1);else say('Firm added and administrator invited.')}else say('Firm added.');
+  f.reset();$('#afs').value=5;const y=new Date();y.setFullYear(y.getFullYear()+1);$('#afe').value=y.toISOString().slice(0,10);open.add(data.id);return load()}
+ if(f.dataset.edit){const d=Object.fromEntries(new FormData(f));const {error}=await sb.from('firms').update({name:d.name.trim(),plan:d.plan,seats:+d.seats,expires:d.expires,notes:d.notes.trim()||null}).eq('id',f.dataset.edit);if(error)return say('Could not save: '+error.message,1);say('Saved.');return load()}
+ if(f.dataset.inv){const d=Object.fromEntries(new FormData(f));const {error}=await sb.from('invites').insert({email:d.email.trim().toLowerCase(),name:d.name.trim()||null,role:d.role,firm_id:f.dataset.inv});if(error)return say(/duplicate|unique/i.test(error.message)?'That email has already been invited.':'Could not invite: they may already belong to a firm.',1);say('Invited. They now create their account in LEXORA with that email.');return load()}
+}finally{if(b)b.disabled=false}});
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='out1'||t.id==='out2'){await sb.auth.signOut();location.reload();return}
+ if(t.dataset.open){const id=t.dataset.open;open.has(id)?open.delete(id):open.add(id);draw();return}
+ if(t.dataset.rmm){if(!confirm('Remove this lawyer from the firm?'))return;const {error}=await sb.from('members').delete().eq('user_id',t.dataset.rmm);if(error)say('Could not remove: '+error.message,1);return load()}
+ if(t.dataset.rmi){const {error}=await sb.from('invites').delete().eq('email',t.dataset.rmi);if(error)say('Could not cancel: '+error.message,1);return load()}
+ if(t.dataset.role){const {error}=await sb.from('members').update({role:t.dataset.to}).eq('user_id',t.dataset.role);if(error)say('Could not change the role: '+error.message,1);return load()}
+ if(t.dataset.delf){const x=F.find(y=>y.id===t.dataset.delf);if(!confirm(`Delete ${x.name}? Its lawyers lose access and their invitations are cancelled. This cannot be undone.`))return;const {error}=await sb.from('firms').delete().eq('id',x.id);if(error)say('Could not delete: '+error.message,1);else say('Firm deleted.');return load()}});
+start();
+</script>
+</body>
+</html>
