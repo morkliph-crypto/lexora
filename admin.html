@@ -64,7 +64,8 @@ async function start(){
  sb=supabase.createClient(SUPA.url,SUPA.key,{auth:{persistSession:true,autoRefreshToken:true}});
  const {data:{session}}=await sb.auth.getSession();if(!session){show('signin');return}
  $('#who').textContent=session.user.email;
- const {data:own}=await sb.from('owners').select('user_id').eq('user_id',session.user.id);
+ const {data:own,error:oe}=await sb.from('owners').select('user_id').eq('user_id',session.user.id);
+ if(oe){show('notowner');$('#notowner p').textContent='Could not check your account: '+(oe.message||oe)+'. Send this message to your LEXORA support.';return}
  if(!own||!own.length){show('notowner');return}
  show('app');$('#afp').innerHTML=Object.entries(PLANS).map(([k,v])=>`<option value="${k}"${k==='yearly_firm'?' selected':''}>${v}</option>`).join('');
  const y=new Date();y.setFullYear(y.getFullYear()+1);$('#afe').value=y.toISOString().slice(0,10);load()}
