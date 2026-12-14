@@ -220,6 +220,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .rfollow{display:flex;gap:8px;margin-top:16px;align-items:flex-end}.rsave{gap:8px;flex-wrap:wrap;margin-top:12px}.rsave select{min-height:36px;max-width:100%}
 .rtitle{width:100%;font:inherit;font-weight:600;border:1px solid transparent;border-radius:6px;padding:2px 4px;margin-left:-4px;background:none;color:inherit}.rtitle:hover,.rtitle:focus{border-color:var(--line)}
 @media(max-width:600px){.rr{flex-wrap:wrap}.rkind{width:100%;padding:0}.rfollow{flex-direction:column;align-items:stretch}}
+.sgrid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px}.sform{margin:10px 0 4px}.sform .f{margin-bottom:8px}.sform textarea,.sform select,.sform input{width:100%;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;box-sizing:border-box}.sold{margin-top:22px;border-top:1px solid var(--line);padding-top:10px}.sold>summary{cursor:pointer;font-weight:600;margin-bottom:10px}.ssteps{margin-top:16px}.sadd{gap:8px;margin-top:6px;flex-wrap:wrap}.sadd input{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;min-height:40px}
+@media(max-width:700px){.sgrid{grid-template-columns:1fr}}
 .rwarn{background:#fff4d6;color:#5c4100;border-radius:8px;padding:10px 12px;font-size:14px;margin-top:10px}.rhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rhead>div{flex:1;min-width:0}.rhead .x{flex:none}.ralso{font-size:13.5px;color:var(--mute);margin:0 0 4px}
 .csub{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.csub button{border:0;background:var(--panel);border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;color:inherit}.csub button.on{background:#1a4fa0;color:#fff}
 .ctext{width:100%;font:inherit;font-size:14.5px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;resize:vertical}
@@ -246,7 +248,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#e8251a"/><path d="M9 7v16h12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="10" r="2.6" fill="#fff"/></svg><div>LEXORA<small id="sub">Litigation</small></div></div>
   <div class="mpick"><label for="msel">Matter</label><select id="msel"></select><button id="newm" type="button">New matter</button></div>
   <nav id="nav"></nav>
-  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="resb">Research</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
+  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="resb">Research</button><button type="button" id="stb">Strategy</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
   <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters are private to your login: nobody else who uses LEXORA can see them. Text is sent to Claude, on your own Claude account, only when you analyse or ask.</span> Always check findings against the source.</div>
 </aside>
 <main>
@@ -307,6 +309,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <h2>Ghana law research</h2>
     <p class="lede">Search the Acts, rules and cases in your library, or ask a question and LEXORA writes a short research note that cites each source. Here, the note also takes this matter into account.</p>
     <div class="rhost" data-rh="matter"></div>
+  </section>
+
+  <section class="view" id="v-strategy">
+    <h2>Strategy</h2>
+    <p class="lede">Assess the case, hear the other side's best arguments, weigh your options and prepare for the hearing. Built from this matter, with the law cited from your library. You make the decisions.</p>
+    <div class="shost" data-sh="matter"></div>
   </section>
 
   <section class="view" id="v-challenge">
@@ -402,6 +410,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="modal" id="resm" role="dialog" aria-modal="true" aria-labelledby="resh"><form id="resf" style="width:min(920px,100%)" onsubmit="return false">
   <div class="rhead"><div><h2 id="resh" style="margin:0">Research</h2><p class="note" style="margin:4px 0 0">General research, not tied to a matter. To take a case file into account, use Ghana law research inside the matter.</p></div><button type="button" class="x" id="resx" aria-label="Close">×</button></div>
   <div class="rhost" data-rh="gen"></div>
+</form></div>
+<div class="modal" id="stm" role="dialog" aria-modal="true" aria-labelledby="sth"><form id="stf" style="width:min(920px,100%)" onsubmit="return false">
+  <div class="rhead"><div><h2 id="sth" style="margin:0">Strategy</h2><p class="note" style="margin:4px 0 0">For a set of facts you type in. To work from a case file, use the Strategy tab inside the matter.</p></div><button type="button" class="x" id="stx" aria-label="Close">×</button></div>
+  <div class="shost" data-sh="gen"></div>
 </form></div>
 <div class="modal" id="watch" role="dialog" aria-modal="true" aria-labelledby="watchh"><form id="watchf" style="width:min(780px,100%)" onsubmit="return false">
   <div class="row" style="justify-content:space-between;align-items:center"><h2 id="watchh" style="margin:0">What's new in Ghana law</h2><button type="button" class="x" id="watchx" aria-label="Close">×</button></div>
@@ -511,9 +523,9 @@ const SAMPLES=[{"id": "sample", "type": "lit", "cross": {"D31": {"witness": "Kof
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VIEWS_LIT=[['overview','Overview'],['documents','Case file'],['deadlines','Deadlines'],['chronology','Chronology'],['evidence','Evidence matrix'],['contradictions','Inconsistencies'],['cross','Cross-examination'],['ask','Ask your case'],['research','Ghana law research'],['challenge','Challenge my case'],['drafts','Drafting']];
-const VIEWS_TITLE=[['overview','Overview'],['documents','Documents'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['deadlines','Deadlines'],['report','Title report'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
-const VIEWS_ADV=[['overview','Overview'],['documents','Documents'],['risks','Issues and risks'],['check','Compliance checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deadlines','Deadlines'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
+const VIEWS_LIT=[['overview','Overview'],['documents','Case file'],['deadlines','Deadlines'],['chronology','Chronology'],['evidence','Evidence matrix'],['contradictions','Inconsistencies'],['cross','Cross-examination'],['ask','Ask your case'],['research','Ghana law research'],['strategy','Strategy'],['drafts','Drafting']];
+const VIEWS_TITLE=[['overview','Overview'],['documents','Documents'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['deadlines','Deadlines'],['report','Title report'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
+const VIEWS_ADV=[['overview','Overview'],['documents','Documents'],['risks','Issues and risks'],['check','Compliance checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deadlines','Deadlines'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const views=()=>!M?VIEWS_LIT:M.type==='title'?VIEWS_TITLE:M.type==='adv'?VIEWS_ADV:VIEWS_LIT;
 const AREAS={
  civil:{ty:'lit',n:'Civil litigation',s:'Litigation',sides:['Plaintiff','Defendant','Applicant','Respondent','Petitioner','Appellant'],court:'e.g. High Court (Land Division), Accra',name:'e.g. Mensah v Osei',desc:'e.g. Claim for balance of price under a supply contract'},
@@ -889,7 +901,7 @@ function render(){if(!M)return;
  $('#mcrumb').innerHTML=[M.kindLabel||AR(M).n,M.location,M.court,'Acting for the '+M.side.toLowerCase(),M.desc].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
  $('#sub').textContent=AR(M).s;cloudStatus();updNav();
  $('#msel').innerHTML=matters.map(m=>`<option value="${esc(m.id)}"${m===M?' selected':''}>${esc(m.name)}</option>`).join('');
- if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();rMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
+ if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();rMatter();sMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
 function needAnalysis(what){return `<div class="empty"><h3>No ${what} yet</h3><p>${M.docs.length?'Run "Analyse case file" to build it from your documents.':'Start by adding the documents for this matter.'}</p><a class="btn red" href="#documents" style="display:inline-flex;align-items:center;text-decoration:none">${M.docs.length?'Go to case file':'Add documents'}</a></div>`}
 function renderOverview(){const a=M.analysis,v=$('#v-overview');
  const counts={};M.docs.forEach(d=>{const k=d.kind||'Not yet analysed';counts[k]=(counts[k]||0)+1});const mx=Math.max(1,...Object.values(counts));
@@ -1214,7 +1226,7 @@ Summary: ${a.summary}${a.issues&&a.issues.length?'\nIssues: '+a.issues.map(x=>x.
 function closeDoc(){dr.classList.remove('on');dr.style.zIndex='';lastFocus&&lastFocus.focus()}
 
 /* ---------- routing & matters ---------- */
-function route(){const k=(location.hash||'#overview').slice(1);const v=views().some(x=>x[0]===k)?k:'overview';
+function route(){let k=(location.hash||'#overview').slice(1);if(k==='challenge'&&views().some(x=>x[0]==='strategy')){k='strategy';const s=sst('matter');s.tool='opp';s.tab='tool';renderStrat('matter')}const v=views().some(x=>x[0]===k)?k:'overview';
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===v));
  const on=document.querySelector('nav a.on');if(on)on.parentNode.scrollLeft=on.offsetLeft-12}
@@ -1784,6 +1796,7 @@ function noteWord(n){const cites=t=>t.replace(/\s*\[((?:S\d+(?:[,;]\s*|\s+)?)+)\
  L.push('','Check every authority against the official text, and for later amendments, before you rely on it.');return L.join('\n')}
 
 /* ---------- Research: views ---------- */
+const modalOn=()=>$('#resm').classList.contains('on')||$('#stm').classList.contains('on');
 const rHosts=()=>document.querySelectorAll('.rhost');
 const rHost=h=>document.querySelector(`.rhost[data-rh="${h}"]`);
 const rMat=h=>h==='matter'?M:null;
@@ -1877,7 +1890,7 @@ async function addUploads(h,files){const el=rHost(h);const st=()=>el.querySelect
    const u={id:rid(),name:f.name,title:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim(),text:text.slice(0,3000000),at:Date.now()};await ridb('u','readwrite',s=>s.put(u));RUPS.unshift(u);ok++}
   catch(e){errs.push(`${f.name} ${e.message&&/^[a-z]/.test(e.message)?e.message:': '+(e.message||'could not be read.')}`)}}
  RIX=null;for(const k in RS)RS[k].res=null;rAll();const p=st();if(p)p.textContent=(ok?`Added ${ok} file${ok===1?'':'s'}. `:'')+errs.join(' ')}
-async function openSrc(key,hl){const [k,a,...rest]=key.split(':');RHL=hl||RHL;lastFocus=document.activeElement;dr.style.zIndex=$('#resm').classList.contains('on')?'40':'';
+async function openSrc(key,hl){const [k,a,...rest]=key.split(':');RHL=hl||RHL;lastFocus=document.activeElement;dr.style.zIndex=modalOn()?'40':'';
  if(k==='c'){openCase(+a);return}
  let meta='',title='',body='',extra='';
  if(k==='l'){const ai=+a,ref=rest.join(':'),s=LAW.s.find(x=>x[0]===ai&&x[1]===ref);meta=LAW.acts[ai][0];title=`${ref}${s&&s[2]?' — '+s[2]:''}`;
@@ -1889,7 +1902,7 @@ async function openSrc(key,hl){const [k,a,...rest]=key.split(':');RHL=hl||RHL;la
  if(RHL.length){try{let first=true;h=h.replace(new RegExp('\\b('+RHL.map(w=>reRx(esc(w))+'\\w*').join('|')+')','gi'),m=>{const x=`<mark${first?' id="hit"':''}>${m}</mark>`;first=false;return x})}catch(e){}}
  $('#dbody').innerHTML=extra+`<div class="paper">${h}</div>`;dr.classList.add('on');$('#dclose').focus();const hit=$('#hit');if(hit)hit.scrollIntoView({block:'center'})}
 function openNoteSrc(n,i){const s=n.src[i-1];if(!s)return;
- if(s.k==='law')openSrc(`l:${s.ai}:${s.ref}`,qWords(n.q));else if(s.k==='case'){RHL=qWords(n.q);lastFocus=document.activeElement;dr.style.zIndex=$('#resm').classList.contains('on')?'40':'';openCase(s.i)}else openSrc(`u:${s.uid}`,qWords(n.q))}
+ if(s.k==='law')openSrc(`l:${s.ai}:${s.ref}`,qWords(n.q));else if(s.k==='case'){RHL=qWords(n.q);lastFocus=document.activeElement;dr.style.zIndex=modalOn()?'40':'';openCase(s.i)}else openSrc(`u:${s.uid}`,qWords(n.q))}
 
 function rWire(el){const h=el.dataset.rh;
  el.addEventListener('input',e=>{const t=e.target;if(t.dataset.r==='q'){rst(h).q=t.value;clearTimeout(rTimer);if(RIX&&t.value.trim().length>2)rTimer=setTimeout(()=>{if(rst(h).tab==='res'){doSearch(h,true).then(()=>{const ta=rHost(h).querySelector('[data-r="q"]');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}})}},450)}});
@@ -2126,6 +2139,180 @@ function citWire(el){const h=el.dataset.rh;
    try{if(ext==='pdf'){if(!window.pdfjsLib)throw new Error('The PDF reader did not load. Check your connection and reload.');const r=await readPdf(await f.arrayBuffer());if(r.scanned)throw new Error('This PDF looks scanned, so its words cannot be read. Use the Word version.');text=r.text.replace(/\[Page \d+\]\n?/g,'')}
     else if(ext==='docx'){if(!window.mammoth)throw new Error('The Word reader did not load. Check your connection and reload.');text=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
     else text=await f.text();s.cdoc={text,name:f.name};renderRes(h);citDocRun(h)}catch(x){rSet(h,x.message||'Could not read that file.')}}})}
+
+/* ---------- Strategy: case assessment, the other side, options and next steps, hearing preparation ----------
+   Law comes only from the library sources (S1…); facts only from the case file (D01…) or what the lawyer typed.
+   Chances are given in words, never in numbers. Time limits are never guessed. */
+let STRATS=[];
+const SDB=new Promise(res=>{try{const r=indexedDB.open('lexora-s',1);r.onupgradeneeded=()=>r.result.createObjectStore('s',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+async function sidb(mode,fn){const db=await SDB;if(!db)return null;return new Promise((res,rej)=>{const t=db.transaction('s',mode);const q=fn(t.objectStore('s'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}
+const sLoaded=(async()=>{try{STRATS=(await sidb('readonly',s=>s.getAll()))||[]}catch(e){}STRATS.sort((a,b)=>b.at-a.at)})();
+const STOOLS={assess:['Case assessment','Issues, strengths, weaknesses, the evidence still missing and an overall view in words.'],
+ opp:['Other side','The other side\'s best case and arguments, each with your answer.'],
+ options:['Options and next steps','Your routes compared, a recommended route and the steps to take, which you can add to your deadlines.'],
+ hearing:['Hearing preparation','Theory of the case, examination-in-chief, cross-examination themes and an outline of submissions.']};
+const sTools=m=>m&&m.type!=='lit'?['assess','opp','options']:['assess','opp','options','hearing'];
+const SS={};const sst=h=>SS[h]||(SS[h]={tool:'assess',tab:'tool',piece:{},focus:'',busy:false,msg:'',live:null,facts:'',side:'',court:'',area:'civil'});
+const sHost=h=>document.querySelector(`.shost[data-sh="${h}"]`);
+const sMat=h=>h==='matter'?M:null;
+const ST_RULES=`You are LEXORA's strategy assistant, working with a lawyer in Ghana on one of the lawyer's matters. You help the lawyer think; the lawyer and the client decide.
+Rules:
+- Facts: use only the case file extracts and the matter information you are given, or the facts the lawyer typed. Cite case-file documents as [D01] (with a page if you have it, e.g. [D03 p. 2]). Never invent a fact, a date, a witness or a document. Where a fact is missing, say so and list it as evidence still needed.
+- Law: base every legal statement on the numbered library sources (S1, S2 …) and cite them in square brackets, e.g. [S2] or [S2, S5]. Cite only numbers you were given. When you quote, copy the words exactly, in quotation marks, followed by the source number.
+- Never rely on a case, Act, section or rule that is not among the sources. General knowledge goes under the heading "Points to verify", without case names or section numbers.
+- Chances: give your view in words only (for example strong, reasonable, uncertain or weak, issue by issue), with the reasons. Never give a percentage, odds, a score or any number for the chances of success.
+- Time limits: never state or guess a limitation period or court time limit unless a source says it, and then cite the source. Otherwise say the lawyer should check it with LEXORA's Deadlines tab or Limitation calculator.
+- Be candid: weaknesses matter as much as strengths. Do not invent a favourable result.
+- Where the High Court (Civil Procedure) Rules, C.I. 47 and the 2026 Rules differ and it matters, say which you are using.
+Format: plain text, headings on their own line starting "## ", short paragraphs and "- " bullets. About 600 to 1,000 words unless the matter needs more.
+Follow-up questions: answer directly under the same rules; headings are optional.`;
+const ST_TASK={
+ assess:`Task: a case assessment. Use these headings in this order: ## Overall view (in words, issue by issue, with the reasons), ## The issues (for each: what must be proved and by whom), ## Our strengths, ## Our weaknesses, ## Evidence still needed, ## Points to verify.`,
+ opp:`Task: argue the other side's case as strongly as the material honestly allows, so the lawyer is ready for it. Use these headings in this order: ## Their best case (their theory in a short paragraph), ## Their likely arguments (for each argument: the argument, what supports it, then a line starting "Our answer:"), ## Where they will attack our evidence, ## Points to verify.`,
+ options:`Task: the options open to our client and what to do next. Consider, where they fit the matter: pressing on, applications open on the facts, settlement and negotiation, alternative dispute resolution, appeal or review, and doing nothing. Use these headings in this order: ## The options (for each: what it involves, for, against, cost and time in words, documents needed), ## Recommended route (with the reasons; say the choice is for the lawyer and the client), ## Next steps (numbered, most urgent first), ## Points to verify.
+Then end with a block in exactly this form, listing the next steps again:
+\`\`\`steps
+[{"step":"what to do, in one line","basis":"the rule or reason, with its [S#] if any","when":"timing in words, only as a source or the file states it; otherwise 'Date for you to set'"}]
+\`\`\`
+Never put a calendar date in "when" unless it comes from the case file.`,
+ hearing:`Task: preparation for the hearing or trial. Use these headings in this order: ## Our theory of the case (two or three sentences), ## Examination-in-chief (for each of our witnesses named in the material: the topics to cover and open questions, in order), ## Cross-examination themes (for each of their witnesses: the themes and the documents to put; full question sets are in LEXORA's Cross-examination tab), ## Outline of submissions (the points in order, each with its source), ## Documents to have ready, ## Points to verify.`};
+const ST_Q={assess:'strengths weaknesses burden of proof elements evidence',opp:'defence counterclaim arguments against the claim',options:'procedure application settlement alternative dispute resolution appeal costs',hearing:'evidence examination of witnesses submissions burden of proof'};
+function sFacts(m){const a=m.analysis,L=[matterBrief('')];
+ if(a&&a.issues&&a.issues.length&&a.issues[0].burden!==undefined)L.push('Issues in detail: '+JSON.stringify(a.issues.map(i=>({issue:i.issue,burden:i.burden,support:(i.support||[]).map(s=>(s.note||'')+(s.doc?' ['+s.doc+']':'')),weakness:i.weakness,position:i.position}))));
+ if(a&&a.contradictions&&a.contradictions.length)L.push('Inconsistencies found: '+JSON.stringify(a.contradictions.slice(0,25).map(c=>({title:c.title,side:c.side,why:c.why}))));
+ if(a&&a.missing&&a.missing.length)L.push('Not in the file yet: '+a.missing.join('; '));
+ if(a&&a.next&&a.next.length)L.push('Next steps from the analysis: '+a.next.map(n=>n.action+(n.docs&&n.docs.length?' ['+n.docs.join(', ')+']':'')).join('; '));
+ try{const ev=events();if(ev.length)L.push('Chronology: '+JSON.stringify(ev.slice(0,70).map(e=>[e.date,e.event,e.doc])))}catch(e){}
+ L.push('Documents in the file: '+(m.docs||[]).map(d=>`${d.id} ${d.title||d.name}${d.kind?' ('+d.kind+')':''}`).join('; '));
+ const g=(AREAS[areaOf(m)]||{}).g;if(g)L.push('Guidance for this kind of matter: '+g);
+ return L.join('\n')}
+function sDocs(m,q,max){if(!m||m!==M)return'';try{return retrieve(q,max).map(c=>`[${c.doc}${c.page?' p. '+c.page:''}]\n${c.s}`).join('\n\n---\n\n')}catch(e){return''}}
+function sTyped(s){const A=AREAS[s.area]||{};return `Area of practice: ${A.n||s.area}\nWe act for: ${s.side||'not stated'}\nCourt or forum: ${s.court||'not stated'}\nFacts as the lawyer gives them:\n${s.facts}${A.g?'\nGuidance for this kind of matter: '+A.g:''}`}
+function sMsgs(p){const msgs=[{role:'user',content:ST_RULES},{role:'assistant',content:'Understood. I will use only the facts and sources given, cite each point, give the chances in words only and never guess a time limit.'}];
+ p.turns.forEach((t,ix)=>{if(t.role==='assistant'){msgs.push({role:'assistant',content:t.text});return}
+  const src=t.to>t.from?srcBlock(p.src.slice(0,t.to),t.from):'(no new sources)';
+  if(ix===0)msgs.push({role:'user',content:`${ST_TASK[p.kind]}${p.focus?`\nThe lawyer asks you to focus on: ${p.focus}`:''}\n\n=== ${p.matter?'Matter information (confidential)':'Facts given by the lawyer (confidential)'} ===\n${p.ctx}${t.docs?`\n\n=== Extracts from the case file ===\n${t.docs}`:''}\n\n=== Library sources ===\n${src||'(nothing in the library matched)'}`});
+  else msgs.push({role:'user',content:`Follow-up question: ${t.q}${t.docs?`\n\n=== More from the case file ===\n${t.docs}`:''}\n\n=== Further sources ===\n${src}`})});
+ return msgs}
+// chances must be in words: flag any number given for them
+function sNumCheck(p){const txt=p.turns.filter(t=>t.role==='assistant').map(t=>t.text).join('\n');return txt.split(/(?<=[.!?\n])/).some(x=>/\d\s*(%|per\s?cent)|\b\d+\s*(in|out of)\s*\d+\b|\bodds\b/i.test(x)&&/chance|prospect|likel|probab|odds|succe/i.test(x))}
+const STEP_RX=/```\s*steps\s*\n([\s\S]*?)```/i;
+function sSteps(text){const m=String(text||'').match(STEP_RX);if(!m)return[];try{const a=JSON.parse(m[1]);return Array.isArray(a)?a.filter(x=>x&&x.step).slice(0,15).map(x=>({step:String(x.step),basis:String(x.basis||''),when:String(x.when||'')})):[]}catch(e){return[]}}
+const sClean=t=>String(t||'').replace(STEP_RX,'').replace(/```\s*steps[\s\S]*$/i,'').trim();
+function sRender(text,p){return rRender(sClean(text),p)}
+function sLabel(p){return STOOLS[p.kind][0]+(p.focus?': '+p.focus:'')}
+function sWord(p){const D=t=>t.replace(/\[(D\d+)([^\]]{0,20})\]/g,(m,id,rest)=>{const d=p.matter&&p.matter.id===(M&&M.id)?docById(id):null;return '('+id+(rest?' '+rest.replace(/^[,;\s]+/,''):'')+(d?', '+(d.title||d.name):'')+')'});
+ const cites=t=>D(t).replace(/\s*\[((?:S\d+(?:[,;]\s*|\s+)?)+)\]/g,(m,ids)=>' ('+ids.match(/\d+/g).map(i=>p.src[i-1]?p.src[i-1].cite:'source '+i+' not found').join('; ')+')');
+ const L=['# '+STOOLS[p.kind][0],'^ '+(p.matter?p.matter.name:(p.facts||'').slice(0,90)+((p.facts||'').length>90?'…':'')),'',`Prepared with LEXORA on ${new Date(p.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}. Privileged and confidential: prepared for the lawyer's own use.`,''];
+ if(p.focus)L.push('Focus: '+p.focus,'');
+ p.turns.forEach((t,i)=>{if(t.role==='user'){if(i>0)L.push('','## Follow-up: '+t.q)}else L.push(cites(sClean(t.text)))});
+ if(p.steps&&p.steps.length){L.push('','## Steps');p.steps.forEach((x,i)=>L.push(`${i+1}. ${cites(x.step)}${x.when?' Timing: '+cites(x.when)+'.':''}${x.basis?' Basis: '+cites(x.basis)+'.':''}${x.added?' Added to deadlines for '+fmtD(x.added)+'.':''}`))}
+ L.push('','## Sources','The law relies only on these texts from the LEXORA library and the lawyer\'s own uploads.');p.src.forEach((s,i)=>L.push(`S${i+1}. ${s.label}`));
+ L.push('','This is preparation for the lawyer, not advice to the client. Check every authority and every date before relying on it.');return L.join('\n')}
+
+/* views */
+function renderStrat(h){const el=sHost(h);if(!el||(h==='matter'&&!M))return;const s=sst(h),m=sMat(h);
+ const ch=$('#chal');if(ch&&el.contains(ch))$('#v-challenge').appendChild(ch);
+ const tools=sTools(m);if(!tools.includes(s.tool))s.tool='assess';
+ if(m&&!s.piece[s.tool]&&!m.sample)s.piece[s.tool]=(m.strategy||[]).find(p=>p.kind===s.tool)||null;
+ const saved=m&&!m.sample?(m.strategy||[]).length:0;
+ const tabs=tools.map(k=>['t:'+k,STOOLS[k][0]]);if(m)tabs.push(['saved',`Saved to this matter (${saved})`]);else tabs.push(['hist',`History (${STRATS.length})`]);
+ const cur=s.tab==='tool'?'t:'+s.tool:s.tab;
+ let x=`<div class="rtabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" aria-selected="${cur===k}" class="${cur===k?'on':''}" data-st="${k}">${esc(l)}</button>`).join('')}</div><p class="note rmsg" role="status">${esc(s.msg)}</p>`;
+ if(s.tab==='saved'){x+=m.sample?'<p class="note">This is a sample matter, so strategies cannot be saved to it. Create a new matter for your own work.</p>':saved?(m.strategy||[]).map(p=>sRow(p,'saved')).join(''):'<p class="note">Nothing saved yet. Prepare a strategy, then click <b>Save to this matter</b>.</p>';el.innerHTML=x;return}
+ if(s.tab==='hist'){x+=STRATS.length?'<p class="note">Kept on this computer only. Strategies saved to a matter also stay with that matter.</p>'+STRATS.map(p=>sRow(p,'hist')).join(''):'<p class="note">Strategies you prepare here are kept on this computer.</p>';el.innerHTML=x;return}
+ const p=s.piece[s.tool];
+ if(!m)x+=`<div class="card sform"><div class="sgrid"><label class="f">Area of practice<select data-s="area">${Object.entries(AREAS).filter(([,A])=>A.ty!=='title').map(([k,A])=>`<option value="${k}"${s.area===k?' selected':''}>${esc(A.n)}</option>`).join('')}</select></label><label class="f">We act for<input data-s="side" value="${esc(s.side)}" placeholder="e.g. Plaintiff, the employee, the buyer"></label><label class="f">Court or forum<input data-s="court" value="${esc(s.court)}" placeholder="e.g. High Court, Kumasi (optional)"></label></div>
+  <label class="f">The facts<textarea rows="6" data-s="facts" placeholder="Set out the facts in your own words: who the parties are, what happened and when, what each side wants, and what has happened so far. Leave out anything the strategy does not need.">${esc(s.facts)}</textarea></label><p class="note" style="margin:0">Kept in this browser. The facts go to Claude, on your firm's own account, only when you click Prepare.</p></div>`;
+ else if(!m.analysis&&!(m.docs||[]).some(d=>d.text)&&!m.desc)x+=`<div class="rwarn" style="margin:0 0 12px">This matter has no documents or description yet, so Claude would have little to work on. Add the case file first, or use Strategy in the sidebar and type the facts.</div>`;
+ x+=`<p class="note" style="margin:10px 0 6px">${esc(STOOLS[s.tool][1])}${m&&m.analysis?' Built from this matter\'s analysis and case file, with the law from your library.':m?' Built from this matter\'s documents, with the law from your library.':' Built from your facts, with the law from your library.'}</p>
+ <div class="rbar"><textarea rows="2" data-s="focus" placeholder="Anything to focus on? (optional) e.g. They have raised limitation; the client wants to settle quickly" aria-label="What to focus on">${esc(s.focus)}</textarea><div class="rbtns">${s.busy?`<button type="button" class="btn" data-s="stop">Stop</button>`:`<button type="button" class="btn red" data-s="go"${S?'':' disabled'}>${p?'Prepare again':'Prepare '+STOOLS[s.tool][0].toLowerCase()}</button>`}</div></div>`;
+ if(!S)x+=`<p class="note">${HOSTED?errText({code:'no_ai'}):'Strategy needs this page opened on claude.ai while you are signed in.'}</p>`;
+ if(p)x+=sHtml(h,p);
+ else if(s.live==null)x+=`<div class="empty" style="margin-top:14px"><h3>No ${esc(STOOLS[s.tool][0].toLowerCase())} yet</h3><p>Click the red button above. Claude reads ${m?'the matter':'your facts'} and the closest provisions and cases in your library, then writes it up with every point cited. It gives the chances in words only, never as a number.</p></div>`;
+ if(m&&s.tool==='opp'&&M.type==='lit')x+=`<details class="sold"${(M.challenge&&(M.challenge.opp||M.challenge.str))?' open':''}><summary>Point by point: challenge my case, or build my strongest case</summary><div data-chal></div></details>`;
+ el.innerHTML=x;
+ const ph=el.querySelector('[data-chal]');if(ph&&ch){ph.appendChild(ch)}}
+function sRow(p,where){const n=p.turns.filter(t=>t.role==='user').length;return `<div class="rr"><span class="rkind">${new Date(p.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span><div><button type="button" class="rlink" data-sopen="${esc(p.id)}" data-sw="${where}">${esc(sLabel(p))}</button><small>${p.matter?'Matter: '+esc(p.matter.name)+' · ':esc((p.facts||'').slice(0,70))+'… · '}${p.src.length} source${p.src.length===1?'':'s'}${n>1?` · ${n-1} follow-up${n>2?'s':''}`:''}</small></div><button type="button" class="btn ghost sm" data-sdel="${esc(p.id)}" data-sw="${where}" aria-label="Delete">Delete</button></div>`}
+function sHtml(h,p){const s=sst(h),m=sMat(h);const live=s.live!=null&&s.piece[s.tool]===p;const qc=quoteCheck(p);
+ let b=`<article class="rnote"><div class="note">${esc(STOOLS[p.kind][0])} · ${new Date(p.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}${p.matter?' · '+esc(p.matter.name):''}</div>${p.focus?`<h3>${esc(p.focus)}</h3>`:''}`;
+ p.turns.forEach((t,i)=>{if(t.role==='user'){if(i>0)b+=`<div class="rfq">${esc(t.q)}</div>`}else b+=`<div class="rtext">${sRender(t.text,p)}</div>`});
+ if(live)b+=`<div class="rtext">${s.live?sRender(s.live,p):'<span class="note">Thinking…</span>'}</div>`;b+='</article>';
+ if(!live&&p.steps&&p.steps.length){const can=m&&!m.sample&&p.matter&&p.matter.id===m.id;
+  b+=`<div class="card ssteps"><h3 style="margin-top:0">Steps</h3><p class="note" style="margin-top:0">${can?'Add a step to this matter\'s deadlines by choosing its date yourself. LEXORA does not set dates for you.':m&&m.sample?'Sample matter: steps cannot be added to its deadlines.':'Save this to a matter, then open it from the matter\'s Strategy tab to add steps to its deadlines.'}</p>`+
+  p.steps.map((x,i)=>`<div class="crow"><span class="cbadge ${x.added?'cok':'cnone'}">${x.added?'Added':'Step '+(i+1)}</span><div><b>${sRender(x.step,p).replace(/^<p>|<\/p>$/g,'')}</b>${x.when?`<div class="note">Timing: ${esc(x.when)}</div>`:''}${x.basis?`<div class="note">Basis: ${sRender(x.basis,p).replace(/^<p>|<\/p>$/g,'')}</div>`:''}${x.added?`<div class="note">In your deadlines for ${esc(fmtD(x.added))}.</div>`:can?`<div class="row sadd"><input type="date" data-sdate="${i}" aria-label="Date for step ${i+1}"><button type="button" class="btn ghost sm" data-sstep="${i}">Add to deadlines</button></div>`:''}</div></div>`).join('')+'</div>'}
+ if(!live){if(sNumCheck(p))b+=`<div class="rwarn">Claude seems to have put a number on the chances. LEXORA asks for a view in words only: disregard any figure.</div>`;
+  if(qc.all)b+=qc.bad.length?`<div class="rwarn">${qc.bad.length} of ${qc.all} quotation${qc.all===1?'':'s'} could not be found word for word in the source cited: ${qc.bad.map(z=>`“${esc(z.q.slice(0,90))}${z.q.length>90?'…':''}” [${esc(z.s)}]`).join('; ')}. Check ${qc.bad.length===1?'it':'them'} before use.</div>`:`<p class="note">All ${qc.all} quotation${qc.all===1?'':'s'} checked: each was found word for word in the source cited.</p>`}
+ b+=`<details class="rsrc"><summary>Library sources Claude was given (${p.src.length})</summary><ol>${p.src.map((z,i)=>`<li><button type="button" class="rlink" data-sref="${i+1}">S${i+1}</button> ${esc(z.label)}</li>`).join('')}</ol></details>
+ <div class="rwarn" style="margin-top:12px">Preparation for you, not advice to the client. Check every fact against the file and every authority against the official text. Work out time limits with Deadlines or the Limitation calculator.</div>`;
+ if(!live){const own=matters.filter(z=>!z.sample);
+  b+=`<div class="rfollow"><textarea rows="2" data-s="fq" placeholder="Ask a follow-up, e.g. What if they raise limitation?" aria-label="Follow-up question"></textarea><button type="button" class="btn red" data-s="follow"${S&&!s.busy?'':' disabled'}>Ask</button></div>
+  <div class="row rsave">${m?(m.sample?'':`<button type="button" class="btn ghost sm" data-s="save">${(m.strategy||[]).some(z=>z.id===p.id)?'Saved to this matter':'Save to this matter'}</button>`):own.length?`<select data-s="mto" aria-label="Matter to save to">${own.map(z=>`<option value="${esc(z.id)}">${esc(z.name)}</option>`).join('')}</select><button type="button" class="btn ghost sm" data-s="saveto">Save to matter</button>`:''}<button type="button" class="btn ghost sm" data-s="word">Download as Word</button><button type="button" class="btn ghost sm" data-s="copy">Copy</button></div>`}
+ return b}
+function sSet(h,msg){const s=sst(h);s.msg=msg||'';const el=sHost(h);const q=el&&el.querySelector('.rmsg');if(q)q.textContent=s.msg}
+function sAll(){document.querySelectorAll('.shost').forEach(e=>renderStrat(e.dataset.sh))}
+function sLive(h,text){const s=sst(h);s.live=text;const b=sHost(h);const a=b&&b.querySelector('.rnote .rtext:last-child');if(a)a.innerHTML=sRender(text,s.piece[s.tool])}
+
+/* actions */
+async function runStrat(h){const s=sst(h),m=sMat(h),kind=s.tool;
+ if(!S){sSet(h,HOSTED?errText({code:'no_ai'}):'Strategy needs this page opened on claude.ai while you are signed in.');return}
+ if(!m&&s.facts.trim().length<60){sSet(h,'Set out the facts first, in a few sentences.');return}
+ s.busy=true;s.ctl=new AbortController();const prev=s.piece[kind];renderStrat(h);
+ try{sSet(h,'Loading your library…');await loadRIX(t=>sSet(h,t));
+  const ctx=m?sFacts(m):sTyped(s);const sum=m?((m.analysis&&m.analysis.summary)||m.desc||m.name):s.facts;
+  sSet(h,'Working out which law applies…');const ex=await expandQ(`${STOOLS[kind][0]} for our client (${m?m.side:s.side||'our client'})${s.focus?': '+s.focus:''}`,sum,s.ctl.signal);
+  sSet(h,'Reading the closest sources…');const base=(s.focus+' '+sum).slice(0,400);
+  const src=pickSources([base,...ex,ST_Q[kind]+' '+sum.slice(0,200)],'',new Set(),{law:9,case:4,up:4,chars:42000});
+  const docs=m?sDocs(m,`${s.focus} ${ST_Q[kind]} ${sum.slice(0,300)}`,16000):'';
+  const p={id:rid(),kind,focus:s.focus.trim(),at:Date.now(),matter:m?{id:m.id,name:m.name}:null,facts:m?'':s.facts,side:m?m.side:s.side,court:m?m.court:s.court,area:m?areaOf(m):s.area,ctx,src,steps:[],turns:[{role:'user',q:STOOLS[kind][0],from:0,to:src.length,docs}]};
+  s.piece[kind]=p;s.live='';renderStrat(h);sSet(h,`Claude is reading ${m?'the matter':'your facts'} and ${src.length} library source${src.length===1?'':'s'}. This can take a minute or two…`);
+  const {text}=await S(sMsgs(p),{signal:s.ctl.signal,modelTier:'complex',onText:({text})=>sLive(h,text)});
+  p.turns.push({role:'assistant',text});p.steps=kind==='options'?sSteps(text):[];s.live=null;await sStore(p);sSet(h,'Done. Click S1, S2… to read the law relied on, and D01… to open a document.')}
+ catch(e){s.live=null;if(s.piece[kind]&&s.piece[kind].turns.length===1)s.piece[kind]=prev||null;sSet(h,errText(e))}
+ finally{s.busy=false;s.ctl=null;renderStrat(h)}}
+async function runSFollow(h){const s=sst(h),p=s.piece[s.tool],el=sHost(h);const ta=el.querySelector('[data-s="fq"]');const fq=(ta&&ta.value||'').trim();if(!p||!fq)return;if(!S){sSet(h,errText({code:'no_ai'}));return}
+ s.busy=true;s.ctl=new AbortController();let failed=false;
+ try{await loadRIX(t=>sSet(h,t));const have=new Set(p.src.map(z=>z.key));const from=p.src.length;
+  const add=pickSources([fq,fq+' '+(p.focus||STOOLS[p.kind][0])],'',have,{law:5,case:2,up:2,chars:18000});p.src.push(...add);
+  const m=p.matter&&M&&p.matter.id===M.id?M:null;const docs=m?sDocs(m,fq,6000):'';
+  p.turns.push({role:'user',q:fq,from,to:p.src.length,docs});s.live='';renderStrat(h);sSet(h,'Claude is answering your follow-up…');
+  const {text}=await S(sMsgs(p),{signal:s.ctl.signal,modelTier:'complex',onText:({text})=>sLive(h,text)});
+  p.turns.push({role:'assistant',text});s.live=null;await sStore(p);sSet(h,add.length?`Answered, using ${add.length} more source${add.length===1?'':'s'}.`:'Answered.')}
+ catch(e){failed=true;s.live=null;if(p.turns[p.turns.length-1].role==='user'){const t=p.turns.pop();p.src.length=t.from}sSet(h,errText(e))}
+ finally{s.busy=false;s.ctl=null;renderStrat(h);const t2=sHost(h).querySelector('[data-s="fq"]');if(t2&&failed)t2.value=fq}}
+// keep every copy (history and any matter it was saved to) in step
+async function sStore(p){const i=STRATS.findIndex(z=>z.id===p.id);if(i>=0)STRATS[i]=p;else STRATS.unshift(p);if(STRATS.length>100){const gone=STRATS.splice(100);for(const g of gone)sidb('readwrite',st=>st.delete(g.id)).catch(()=>{})}
+ try{await sidb('readwrite',st=>st.put(JSON.parse(JSON.stringify(p))))}catch(e){}
+ for(const m of matters){if(m.sample||!m.strategy)continue;const j=m.strategy.findIndex(z=>z.id===p.id);if(j<0)continue;m.strategy[j]=p;if(m===M)save();else{m.updated=Date.now();idb('readwrite',st=>st.put(m)).catch(()=>{});cloudSave(m)}}}
+function sSaveTo(p,m){if(!m||m.sample)return false;m.strategy=m.strategy||[];if(!m.strategy.some(z=>z.id===p.id))m.strategy.unshift(p);if(m===M)save();else{m.updated=Date.now();idb('readwrite',st=>st.put(m)).catch(()=>{});cloudSave(m)}return true}
+function sFind(id,where,h){if(where==='saved'){const m=sMat(h);return m&&(m.strategy||[]).find(z=>z.id===id)}return STRATS.find(z=>z.id===id)}
+async function sDel(id,where,h){if(where==='saved'){const m=sMat(h);if(!m)return;m.strategy=(m.strategy||[]).filter(z=>z.id!==id);save();const s=sst(h);for(const k in s.piece)if(s.piece[k]&&s.piece[k].id===id)s.piece[k]=null}
+ else{STRATS=STRATS.filter(z=>z.id!==id);try{await sidb('readwrite',st=>st.delete(id))}catch(e){}for(const k in SS)for(const t in SS[k].piece)if(SS[k].piece[t]&&SS[k].piece[t].id===id&&k!=='matter')SS[k].piece[t]=null}
+ sAll()}
+function sAddStep(h,i,date){const s=sst(h),p=s.piece[s.tool],m=sMat(h);if(!p||!m||m.sample||!date)return false;const x=p.steps[i];if(!x)return false;
+ const plain=t=>String(t||'').replace(/\s*\[((?:S\d+(?:[,;]\s*|\s+)?)+)\]/g,(q,ids)=>' ('+ids.match(/\d+/g).map(n=>p.src[n-1]?p.src[n-1].cite:'').filter(Boolean).join('; ')+')');
+ dlOf(m).items.push({id:'o'+Date.now()+i,title:plain(x.step).slice(0,200),date,basis:(x.basis?plain(x.basis)+'. ':'')+'From LEXORA Strategy: check the date yourself.',kind:'own'});x.added=date;
+ if(!(m.strategy||[]).some(z=>z.id===p.id))sSaveTo(p,m);save();sStore(p);renderDL();updNav();return true}
+function sMatter(){const s=sst('matter');if(M&&s.mid!==M.id){if(s.ctl)s.ctl.abort();Object.assign(s,{mid:M.id,piece:{},focus:'',tab:'tool',msg:'',live:null})}renderStrat('matter')}
+function openStrat(){$('#stm').classList.add('on');renderStrat('gen');const t=sHost('gen').querySelector('[data-s="facts"]');if(t)t.focus();if(S||RIX)loadRIX().catch(()=>{})}
+function sWire(el){const h=el.dataset.sh;
+ el.addEventListener('input',e=>{const t=e.target,k=t.dataset.s;if(['facts','side','court','focus'].includes(k))sst(h)[k]=t.value});
+ el.addEventListener('change',e=>{const t=e.target;if(t.dataset.s==='area')sst(h).area=t.value});
+ el.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&!e.shiftKey&&t.dataset.s==='fq'){e.preventDefault();if(!sst(h).busy)runSFollow(h)}});
+ el.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.closest('#chal'))return;const s=sst(h),r=b.dataset.s;
+  if(b.dataset.st){const k=b.dataset.st;if(k.startsWith('t:')){s.tab='tool';s.tool=k.slice(2)}else s.tab=k;renderStrat(h);return}
+  if(r==='go'&&!s.busy)runStrat(h);if(r==='stop'&&s.ctl)s.ctl.abort();if(r==='follow'&&!s.busy)runSFollow(h);
+  if(b.dataset.sopen){const p=sFind(b.dataset.sopen,b.dataset.sw,h);if(p){s.tool=p.kind;s.tab='tool';s.piece[p.kind]=p;s.focus=p.focus||'';if(!p.matter){s.facts=p.facts||'';s.side=p.side||'';s.court=p.court||'';s.area=p.area||s.area}renderStrat(h)}return}
+  if(b.dataset.sdel){if(confirm(b.dataset.sw==='saved'?'Remove this from the matter? It stays in your history on this computer.':'Delete this from your history? Copies saved to a matter stay there.'))sDel(b.dataset.sdel,b.dataset.sw,h);return}
+  const p=s.piece[s.tool];if(!p)return;
+  if(b.dataset.sref)openNoteSrc({...p,q:p.focus||sClean(p.turns[1]&&p.turns[1].text||'').slice(0,200)},+b.dataset.sref);
+  if(b.dataset.sstep!=null){const d=sHost(h).querySelector(`[data-sdate="${b.dataset.sstep}"]`);if(!d||!d.value){sSet(h,'Choose the date for that step first.');if(d)d.focus();return}if(sAddStep(h,+b.dataset.sstep,d.value)){renderStrat(h);sSet(h,'Added to this matter\'s deadlines.')}}
+  if(r==='save'&&sSaveTo(p,sMat(h))){renderStrat(h);sSet(h,'Saved to this matter.')}
+  if(r==='saveto'){const sel=sHost(h).querySelector('[data-s="mto"]');const m=matters.find(z=>z.id===sel.value);if(sSaveTo(p,m)){flashBtn(b,'Saved');sSet(h,`Saved to ${m.name}. It is under Strategy in that matter.`)}}
+  if(r==='word'){const name=(STOOLS[p.kind][0]+' - '+(p.matter?p.matter.name:'strategy')).replace(/[^\w ,()&-]/g,'').trim().slice(0,80)+'.docx';const blob=wordFile(sWord(p),{plain:true});
+   if(HOSTED){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);flashBtn(b,'Word file saved')}
+   else if(DLC){try{await DLC.save({filename:name,data:blob});flashBtn(b,'Word file saved')}catch(x){flashBtn(b,'Not saved')}}else flashBtn(b,'Downloads are off here: use Copy')}
+  if(r==='copy'){try{await navigator.clipboard.writeText(sWord(p).replace(/^[#^]+\s/gm,''));flashBtn(b,'Copied')}catch(x){flashBtn(b,'Copy not allowed here')}}})}
 
 /* ---------- deadlines, calculator and chat: events ---------- */
 $('#dlw').addEventListener('click',e=>{const id=e.target.id;
@@ -2421,7 +2608,10 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-citcase]')
 $('#resb').addEventListener('click',openRes);$('#resx').addEventListener('click',()=>$('#resm').classList.remove('on'));
 $('#resm').addEventListener('click',e=>{if(e.target.id==='resm')$('#resm').classList.remove('on')});
 let escDr=false;addEventListener('keydown',e=>{if(e.key==='Escape')escDr=dr.classList.contains('on')},true);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr)$('#resm').classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#stm').classList.remove('on')}});
+document.querySelectorAll('.shost').forEach(sWire);sLoaded.then(sAll);
+$('#stb').addEventListener('click',openStrat);$('#stx').addEventListener('click',()=>$('#stm').classList.remove('on'));
+$('#stm').addEventListener('click',e=>{if(e.target.id==='stm')$('#stm').classList.remove('on')});
 (async()=>{let saved=await idb('readonly',s=>s.getAll()).catch(()=>null)||[];cloudStatus();
  const cloud=await cloudInit();
  if(cloud){const by=new Map(saved.map(m=>[m.id,m])),seen=new Set();
