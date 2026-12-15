@@ -213,6 +213,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .wnew{font-size:12px;font-weight:700;color:#c8102e}.wsum{margin:8px 0;font-size:14.5px;line-height:1.55}.wsum p{margin:0 0 6px}.wsum ul{margin:0 0 6px;padding-left:20px}
 .whit{background:#fff4d6;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px}.whit button,.wlaw button{background:none;border:0;padding:0;font:inherit;color:#1a4fa0;text-decoration:underline;cursor:pointer}
 .wbadge.wamb{background:#f2b705;color:#3a2a00;margin-left:4px}.wck,.whit button.wck{background:none;border:1px solid #c9a227;border-radius:6px;padding:1px 7px;font:inherit;font-size:12.5px;color:#5a4300;cursor:pointer;margin-left:4px;white-space:nowrap}.wck:hover,.whit button.wck:hover{background:#fff4d6}
+.cfcard{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap}.cfcard>div{min-width:0;flex:1 1 280px;overflow-wrap:anywhere}
+.cfgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.cfgrid label,.cfdec label,.cfme{display:flex;flex-direction:column;gap:4px;font-size:14px;min-width:0}.cfgrid textarea{width:100%;font:inherit;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+@media(max-width:700px){.cfgrid{grid-template-columns:1fr}}
+.cfres{margin-top:12px}.cfi{border-left:3px solid #c9ced6;background:#fafafa;border-radius:6px;padding:8px 10px;margin:0 0 8px;overflow-wrap:anywhere}.cfi.cf-high{border-left-color:#e8251a}.cfi.cf-medium{border-left-color:#f2b705}.cfh{color:#a3160b;font-weight:600}.cfok{color:#0a5a2a}
+.cfdec{display:grid;grid-template-columns:1fr 1.4fr auto;gap:10px;align-items:end;margin-top:12px}@media(max-width:700px){.cfdec{grid-template-columns:1fr}}.cfdec select,.cfdec input,.cfme input{width:100%;font:inherit;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.cfreg{margin-top:16px}.cfreg summary{cursor:pointer}.cfme{margin-top:6px;max-width:360px}
 #bkw .card{margin-bottom:14px}.bkopt{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.bkpw{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bkpw label{display:flex;flex-direction:column;gap:4px;font-size:14px;min-width:0}.bkpw input{width:100%;max-width:100%}
 @media(max-width:600px){.bkpw{grid-template-columns:1fr}}
 .bkpick{border-top:1px solid #e2e5ea;margin-top:12px;padding-top:10px}.bkrow{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #eee;padding:8px 0;flex-wrap:wrap}.bkrow>div{min-width:0;overflow-wrap:anywhere}.bkcl{color:#7a5200}
@@ -269,7 +275,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#e8251a"/><path d="M9 7v16h12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="10" r="2.6" fill="#fff"/></svg><div>LEXORA<small id="sub">Litigation</small></div></div>
   <div class="mpick"><label for="msel">Matter</label><select id="msel"></select><button id="newm" type="button">New matter</button></div>
   <nav id="nav"></nav>
-  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
+  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="cfb" data-cfopen="new">Conflict check</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
   <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm's own API key, only when you analyse or ask.</span> Always check findings against the source.</div>
 </aside>
 <main>
@@ -446,6 +452,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="rhead"><div><h2 id="bkh" style="margin:0">Back up or move matters</h2><p class="note" style="margin:4px 0 0">Your matters live only in this browser. Save them to a locked file to keep a copy, or to open them on another computer or hand a matter to a colleague.</p></div><button type="button" class="x" id="bkx" aria-label="Close">×</button></div>
   <div id="bkw"></div>
 </form></div>
+<div class="modal" id="cfm" role="dialog" aria-modal="true" aria-labelledby="cfh"><form id="cff" style="width:min(760px,100%)" onsubmit="return false">
+  <div class="rhead"><div><h2 id="cfh" style="margin:0">Conflict check</h2></div><button type="button" class="x" id="cfx" aria-label="Close">×</button></div>
+  <div id="cfw"></div>
+</form></div>
 <div class="modal" id="stm" role="dialog" aria-modal="true" aria-labelledby="sth"><form id="stf" style="width:min(920px,100%)" onsubmit="return false">
   <div class="rhead"><div><h2 id="sth" style="margin:0">Strategy</h2><p class="note" style="margin:4px 0 0">For a set of facts you type in. To work from a case file, use the Strategy tab inside the matter.</p></div><button type="button" class="x" id="stx" aria-label="Close">×</button></div>
   <div class="shost" data-sh="gen"></div>
@@ -552,6 +562,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label class="f">Matter name<input id="f-name" required placeholder="e.g. Mensah v Osei"></label>
   <label class="f"><span id="f-court-l">Court</span><input id="f-court" placeholder="e.g. High Court (Land Division), Accra"></label>
   <label class="f">We act for<select id="f-side"></select></label>
+  <label class="f">Our client(s)<textarea id="f-pc" rows="2" placeholder="One per line, e.g. Kwame Mensah"></textarea></label>
+  <label class="f">Other side(s)<textarea id="f-po" rows="2" placeholder="Opponent, vendor or counterparty, one per line"></textarea></label>
+  <label class="f">Related people and companies (optional)<textarea id="f-pr" rows="2" placeholder="Directors, guarantors, family, witnesses, e.g. Ama Osei (director)"></textarea></label>
+  <p class="note" style="margin:-6px 0 0">LEXORA checks these names for possible conflicts before it creates the matter.</p>
+  <div id="f-conf"></div>
   <label class="f">Short description (optional)<textarea id="f-desc" rows="3" placeholder="e.g. Claim for balance of price under a supply contract"></textarea></label>
   <label class="chk"><input type="checkbox" id="f-local"> Keep this matter on this computer only. Don't save it to my Claude account.</label>
   <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="mcancel">Cancel</button><button class="btn red">Create matter</button></div>
@@ -1040,7 +1055,7 @@ function render(){if(!M)return;
  $('#mcrumb').innerHTML=[M.kindLabel||AR(M).n,M.location,M.court,'Acting for the '+M.side.toLowerCase(),M.desc].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
  $('#sub').textContent=AR(M).s;cloudStatus();updNav();
  fillMsel();
- if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();rMatter();sMatter();cMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
+ if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();addCfCard();rMatter();sMatter();cMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
 function fillMsel(){const al=watchAlerts();$('#msel').innerHTML=matters.map(m=>{const n=al.get(m.id);return`<option value="${esc(m.id)}"${m===M?' selected':''}>${esc(m.name)}${n?` · ${n} update${n===1?'':'s'} to check`:''}</option>`}).join('')}
 function needAnalysis(what){return `<div class="empty"><h3>No ${what} yet</h3><p>${M.docs.length?'Run "Analyse case file" to build it from your documents.':'Start by adding the documents for this matter.'}</p><a class="btn red" href="#documents" style="display:inline-flex;align-items:center;text-decoration:none">${M.docs.length?'Go to case file':'Add documents'}</a></div>`}
 function renderOverview(){const a=M.analysis,v=$('#v-overview');
@@ -1384,7 +1399,111 @@ function bkApply(){const P=BK.pending;if(!P)return;let first=null,n=0;const now=
  pick(first);BK.msgO=`${n} matter${n===1?'':'s'} added to this computer.`;bkRender();watchState()}
 function openBk(){BK.msgS='';BK.msgO='';BK.pending=null;$('#bkm').classList.add('on');bkRender()}
 $('#bkw').addEventListener('click',e=>{const t=e.target;if(t.id==='bksave')bkSaveRun(t);else if(t.id==='bkopen')bkOpenRun(t);else if(t.id==='bkapply')bkApply();else if(t.id==='bkcancel'){BK.pending=null;bkRender()}});
-$('#bkb').addEventListener('click',openBk);$('#bkx').addEventListener('click',()=>$('#bkm').classList.remove('on'));
+$('#bkb').addEventListener('click',openBk);$('#cfx').addEventListener('click',()=>$('#cfm').classList.remove('on'));$('#bkx').addEventListener('click',()=>$('#bkm').classList.remove('on'));
+
+/* ---------- Conflict check ---------- */
+// Names only. Each matter keeps its parties; a firm may also keep a shared names list in its own drive
+// (matter name, lawyer and party names: no facts, no documents). LEXORA flags possible conflicts; the lawyer decides.
+const CFILE='LEXORA-conflicts.json',CFPICK={types:[{description:'LEXORA conflict names list',accept:{'application/json':['.json']}}]};
+let CF={mode:'none',file:null,ro:false,entries:[],need:false,err:'',fname:'',at:''},cfP=null,CFS={mode:'matter',P:null,res:null,msg:'',busy:false};
+const cfLines=t=>String(t||'').split(/\n|;/).map(s=>s.replace(/\s+/g,' ').trim()).filter(s=>s.length>1).slice(0,40);
+const cfName=s=>String(s).replace(/\s*[(\[].*$/,'').split(/\s+[—–-]\s+/)[0].trim();
+function cfNorm(s){return String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').replace(/\b(?:mr|mrs|ms|miss|dr|prof|professor|hon|rev|alhaji|hajia|esq|the|ltd|limited|plc|inc|llc|co|company|corp|corporation|incorporated)\b/g,' ').replace(/\s+/g,' ').trim()}
+function lev1(a,b){if(a===b)return true;const la=a.length,lb=b.length;if(Math.abs(la-lb)>1)return false;let i=0,j=0,e=0;while(i<la&&j<lb){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(la>lb)i++;else if(lb>la)j++;else{i++;j++}}return e+(la-i)+(lb-j)<=1}
+function cfMatch(a,b){const A=cfNorm(a),B=cfNorm(b);if(!A||!B)return null;if(A===B)return{how:'same name',s:3};
+ const ta=A.split(' '),tb=B.split(' '),[sh,lo]=ta.length<=tb.length?[ta,tb]:[tb,ta];
+ if(sh.length>=2&&sh.every(t=>lo.includes(t)))return{how:'very similar name',s:2};
+ if(sh.length>=2&&sh.every(t=>lo.some(u=>t===u||(t.length>=4&&u.length>=4&&lev1(t,u)))))return{how:'similar spelling',s:2};
+ if(sh.length===1&&lo.length===1&&sh[0].length>=5&&lev1(sh[0],lo[0]))return{how:'similar spelling',s:1};
+ if(sh.length===1&&sh[0].length>=4&&lo.includes(sh[0]))return{how:`shares the name “${sh[0]}”`,s:1};return null}
+const cfEmpty=P=>!P||!(P.client.length+P.other.length+P.related.length);
+function cfRoles(P,title){const r=[];if(P){P.client.forEach(n=>r.push({n,role:'client'}));P.other.forEach(n=>r.push({n,role:'other'}));P.related.forEach(n=>r.push({n:cfName(n),role:'related',full:n}))}
+ if(!r.length&&title)String(title).split(/\s+(?:v\.?|vs\.?|versus|and)\s+/i).map(s=>s.trim()).filter(s=>s.length>2).forEach(n=>r.push({n,role:'name'}));return r}
+function cfMe(){if(ACC&&(ACC.name||ACC.email))return String(ACC.name||ACC.email);try{return localStorage.getItem('lexora-me')||''}catch(e){return''}}
+async function cfPerm(ask){const h=CF.file;if(!h)return false;const o={mode:'readwrite'};try{if(await h.queryPermission(o)==='granted')return true;if(ask)return (await h.requestPermission(o))==='granted'}catch(e){}return false}
+function cfParse(t){let o;try{o=JSON.parse(t||'')}catch(e){o=null}if(!o||o.lexora!=='conflicts'||!Array.isArray(o.entries))throw new Error('That is not a LEXORA names list. Choose the file called '+CFILE+'.');o.entries=o.entries.filter(x=>x&&x.id).map(x=>({id:String(x.id),matter:String(x.matter||''),lawyer:String(x.lawyer||''),client:(x.client||[]).map(String),other:(x.other||[]).map(String),related:(x.related||[]).map(String),updated_at:String(x.updated_at||'')}));return o}
+async function cfFromCache(){const c=await kidb('readonly',s=>s.get('cfcache'),'f').catch(()=>null);CF.entries=c&&c.entries||[];CF.at=c&&c.at||''}
+function cfLoad(force){if(cfP&&!force)return cfP;cfP=(async()=>{const h=await kidb('readonly',s=>s.get('cfhandle'),'f').catch(()=>null),ro=await kidb('readonly',s=>s.get('cfro'),'f').catch(()=>null);CF.err='';
+  if(h){Object.assign(CF,{mode:'file',ro:false,file:h,fname:h.name||CFILE});if(await cfPerm(false)){CF.need=false;try{const o=cfParse(await (await h.getFile()).text());CF.entries=o.entries;CF.at=o.saved_at||'';await kidb('readwrite',s=>s.put({entries:CF.entries,at:CF.at},'cfcache'),'f')}catch(e){CF.err='The names list could not be opened. It may have been moved or renamed. Connect it again.';await cfFromCache()}}else{CF.need=true;await cfFromCache()}}
+  else if(ro&&Array.isArray(ro.entries))Object.assign(CF,{mode:'file',ro:true,file:null,need:false,fname:ro.name||CFILE,entries:ro.entries,at:ro.at||''});
+  else Object.assign(CF,{mode:'none',ro:false,file:null,need:false,entries:[],at:''});return CF})();cfP.catch(()=>{cfP=null});return cfP}
+async function cfWrite(o){o.saved_at=new Date().toISOString();const w=await CF.file.createWritable();await w.write(JSON.stringify(o,null,1));await w.close()}
+// every change re-reads the file first, so colleagues' latest entries are kept
+async function cfMutate(fn){if(CF.ro||!CF.file)throw new Error('ro');if(!await cfPerm(true)){CF.need=true;throw new Error('perm')}const o=cfParse(await (await CF.file.getFile()).text());fn(o);await cfWrite(o);await cfLoad(true)}
+const cfEntry=m=>({id:m.id,matter:m.name,lawyer:cfMe(),client:m.parties.client,other:m.parties.other,related:m.parties.related,updated_at:new Date().toISOString()});
+async function cfPublish(list){list=list.filter(m=>m&&!m.sample&&!cfEmpty(m.parties));if(!list.length||CF.mode!=='file'||CF.ro||!CF.file)return 0;
+ try{await cfMutate(o=>{for(const m of list){const e=cfEntry(m),i=o.entries.findIndex(x=>x.id===m.id);if(i>=0)o.entries[i]=e;else o.entries.push(e)}});return list.length}catch(e){CF.err=e.message==='perm'?'LEXORA needs your permission to update the firm names list. Click Reconnect.':'The firm names list could not be updated just now.';return 0}}
+async function cfRun(P,exId){await cfLoad(true);const locals=matters.filter(m=>!m.sample&&m.id!==exId),ids=new Set(locals.map(m=>m.id));
+ const targets=[...locals.map(m=>({id:m.id,matter:m.name,where:'local',when:m.updated,lawyer:'',roles:cfRoles(m.parties,m.name),m})),
+  ...CF.entries.filter(e=>!ids.has(e.id)&&e.id!==exId).map(e=>({id:e.id,matter:e.matter,where:'firm',when:Date.parse(e.updated_at)||0,lawyer:e.lawyer,roles:cfRoles(e,e.matter)}))];
+ const Q=cfRoles(P),out=new Map();const add=r=>{const k=r.q+'|'+r.t.id+'|'+r.found+'|'+r.frole,o=out.get(k);if(!o||o.s<r.s)out.set(k,r)};
+ for(const q of Q)for(const t of targets){for(const f of t.roles){const mt=cfMatch(q.n,f.n);if(mt)add({q:q.n,qrole:q.role,t,found:f.full||f.n,frole:f.role,how:mt.how,s:mt.s})}
+  if(t.m&&cfNorm(q.n).split(' ').length>=2&&![...out.values()].some(r=>r.q===q.n&&r.t.id===t.id)){const qn=' '+cfNorm(q.n)+' ';const d=(t.m.docs||[]).find(d=>(' '+cfNorm(String(d.text||'').slice(0,300000))+' ').includes(qn));if(d)add({q:q.n,qrole:q.role,t,found:q.n,frole:'doc',doc:d.title||d.name,how:'same name',s:2})}}
+ const items=[...out.values()].map(r=>{const opp=(r.qrole==='client'&&r.frole==='other')||(r.qrole==='other'&&r.frole==='client'),same=r.qrole===r.frole&&(r.qrole==='client'||r.qrole==='other');
+  let lv=opp?2:same?0:1;if(r.s===1&&lv>0)lv--;r.level=['low','medium','high'][lv];
+  r.why=opp?(r.qrole==='other'?'You may be acting against a client or former client of the firm.':'The firm has acted against this person or company before.'):same?(r.qrole==='client'?'The same client in another matter. Usually no conflict, but check the interests are not opposed.':'Also on the other side in another matter.'):r.frole==='doc'?'Named in the papers of another matter. LEXORA cannot tell their role there.':r.frole==='name'?'Named in the title of another matter that has no parties recorded. LEXORA cannot tell their role.':'A related person or company. Check whether their interests conflict.';return r});
+ items.sort((a,b)=>['high','medium','low'].indexOf(a.level)-['high','medium','low'].indexOf(b.level)||b.s-a.s);
+ const scope={local:locals.length,firm:CF.mode==='file'?CF.entries.filter(e=>!ids.has(e.id)).length:null,ro:CF.ro,stale:CF.need,at:CF.at,err:CF.err};return{items,scope,at:Date.now()}}
+const CFROLE={client:'the client',other:'the other side',related:'a related person',name:'named in the title',doc:'named in the papers'};
+function cfScope(sc){return sc.firm==null?`Checked ${sc.local} matter${sc.local===1?'':'s'} on this computer only. Colleagues' matters were not checked: connect the firm names list for that.`:`Checked ${sc.local} matter${sc.local===1?'':'s'} on this computer and ${sc.firm} in the firm names list${sc.at?' (updated '+bkWhen(Date.parse(sc.at))+')':''}.${sc.stale?' LEXORA used the last copy it saw: reconnect the list for the latest.':''}${sc.ro?' The list was opened as a copy, so it may be out of date.':''}`}
+function cfResHtml(R){if(!R)return'';const L={high:'Possible conflict',medium:'Check this',low:'For information'};
+ if(!R.items.length)return`<div class="cfres"><p class="cfok"><b>No possible conflicts found.</b></p><p class="note">${esc(cfScope(R.scope))} A clear result covers only the names entered and the matters LEXORA can see.</p></div>`;
+ const n=k=>R.items.filter(i=>i.level===k).length;
+ return`<div class="cfres"><p><b>${R.items.length} possible match${R.items.length===1?'':'es'}</b>${n('high')?` · <span class="cfh">${n('high')} possible conflict${n('high')===1?'':'s'}</span>`:''}. LEXORA does not decide whether there is a conflict: you do.</p>
+ ${R.items.slice(0,60).map(i=>`<div class="cfi cf-${i.level}"><span class="ctag cl-${i.level==='low'?'low':i.level}">${L[i.level]}</span> <b>${esc(i.q)}</b> <span class="note">(${esc(i.qrole==='client'?'your client':i.qrole==='other'?'other side':'related')})</span> matches <b>${esc(i.found)}</b>, ${esc(CFROLE[i.frole])} in <b>${esc(i.t.matter)}</b>${i.doc?` (${esc(i.doc)})`:''} <span class="note">· ${esc(i.how)} · ${i.t.where==='firm'?'firm names list'+(i.t.lawyer?', '+esc(i.t.lawyer):''):'this computer'}${i.t.when?' · last changed '+esc(bkWhen(i.t.when)):''}</span><div class="note">${esc(i.why)}</div></div>`).join('')}
+ <p class="note">${esc(cfScope(R.scope))}</p></div>`}
+const CFDEC={clear:'No conflict',proceed:'Possible conflict considered: we can act',stop:'Conflict: we should not act'};
+function cfSummary(c){if(!c)return'';const n=c.n||0;return`${bkWhen(c.at)}${c.by?' by '+c.by:''}: ${n?n+' possible match'+(n===1?'':'es')+(c.high?` (${c.high} possible conflict${c.high===1?'':'s'})`:''):'no possible conflicts found'}. ${CFDEC[c.decision]||''}${c.note?' — '+c.note:''}`}
+function cfRecord(R,decision,note){const hi=R.items.filter(i=>i.level==='high').length;return{at:Date.now(),by:cfMe(),n:R.items.length,high:hi,decision,note:String(note||'').slice(0,500),scope:cfScope(R.scope),matches:R.items.slice(0,30).map(i=>`${i.q} ~ ${i.found} (${CFROLE[i.frole]}, ${i.t.matter})`)}}
+// card on the matter overview
+function addCfCard(){const v=$('#v-overview');if(!v||!M)return;const old=v.querySelector('.cfcard');if(old)old.remove();if(M.sample)return;const c=M.conf,P=M.parties;
+ const h=`<div class="card cfcard"><div><span class="kick">Conflict check</span><div>${cfEmpty(P)?'<b>Not done yet.</b> Add the parties so LEXORA can check them against your other matters.':c?esc(cfSummary(c)):'<b>Parties recorded, but no check recorded yet.</b>'}</div>${!cfEmpty(P)?`<div class="note">Client: ${esc(P.client.join('; ')||'—')} · Other side: ${esc(P.other.join('; ')||'—')}${P.related.length?' · Related: '+esc(P.related.join('; ')):''}</div>`:''}</div><button type="button" class="btn ghost sm" data-cfopen="matter">${cfEmpty(P)?'Add parties and check':'Parties and conflict check'}</button></div>`;
+ const at=v.querySelector('.wcard')||v.querySelector('.jcard')||v.querySelector('.stats')||v.querySelector('.lede');if(at)at.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('afterbegin',h)}
+// the conflict check window: for this matter, or for someone who has not yet instructed the firm
+function openCf(mode){CFS={mode:mode==='matter'&&M&&!M.sample?'matter':'new',P:null,res:null,msg:'',busy:false};const m=CFS.mode==='matter'?M:null;CFS.P=m&&m.parties?JSON.parse(JSON.stringify(m.parties)):{client:[],other:[],related:[]};$('#cfm').classList.add('on');cfLoad(true).then(cfRender);cfRender()}
+function cfRender(){const el=$('#cfw');if(!el)return;const s=CFS,m=s.mode==='matter'?M:null,P=s.P;
+ $('#cfh').textContent=m?'Parties and conflict check':'Conflict check';
+ let x=`<p class="note" style="margin-top:0">${m?`For <b>${esc(m.name)}</b>. `:'Check a new client or matter before you take instructions. '}One name per line. Include former names, trading names and the people behind a company.</p>
+ <div class="cfgrid"><label>Our client(s)<textarea id="cf-c" rows="3" placeholder="e.g. Kwame Mensah">${esc(P.client.join('\n'))}</textarea></label><label>Other side(s)<textarea id="cf-o" rows="3" placeholder="e.g. Osei Properties Ltd">${esc(P.other.join('\n'))}</textarea></label><label>Related people and companies<textarea id="cf-r" rows="3" placeholder="e.g. Ama Osei (director)">${esc(P.related.join('\n'))}</textarea></label></div>
+ <div class="row" style="gap:8px;align-items:center;margin-top:10px"><button type="button" class="btn red" id="cfgo"${s.busy?' disabled':''}>${m?'Save and check':'Check'}</button><span class="note" role="status" id="cfst">${esc(s.msg)}</span></div>${cfResHtml(s.res)}`;
+ if(s.res&&m)x+=`<div class="cfdec"><label>Your decision<select id="cf-d"><option value="">Choose…</option>${Object.entries(CFDEC).map(([k,l])=>`<option value="${k}"${!s.res.items.length&&k==='clear'?' selected':''}>${l}</option>`).join('')}</select></label><label>Reason or note (optional)<input id="cf-n" placeholder="e.g. Former client consented in writing on 3 March"></label><button type="button" class="btn" id="cfrec">Record this check on the matter</button></div>`;
+ if(s.res&&!m)x+=`<div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn" id="cfnew">Start a new matter with these names</button></div>`;
+ if(m&&m.conf)x+=`<p class="note">Last recorded check: ${esc(cfSummary(m.conf))}</p>`;
+ x+=`<details class="card cfreg"${CF.mode==='none'?'':' open'}><summary><b>Firm names list</b> <span class="note">${CF.mode==='none'?'not connected':CF.ro?'opened as a copy':CF.need?'needs reconnecting':'connected: '+esc(CF.fname)}</span></summary>
+  <p class="note">So each lawyer's check also covers colleagues' matters, the firm keeps one shared file, ${CFILE}, in its own drive (for example a shared Google Drive, OneDrive or Dropbox folder). It holds only matter names, lawyers' names and party names: no facts and no documents. LEXORA adds your matters' parties to it when you save them.</p>
+  ${CF.err?`<div class="rwarn">${esc(CF.err)}</div>`:''}
+  <label class="cfme">Your name, as colleagues will see it<input id="cf-me" value="${esc(cfMe())}"${ACC&&(ACC.name||ACC.email)?' disabled':''}></label>
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${FSA?(CF.mode==='file'&&!CF.ro?`${CF.need?'<button type="button" class="btn sm red" id="cfrecon">Reconnect</button>':''}<button type="button" class="btn ghost sm" id="cfpuball">Add all my matters' parties to the list</button><button type="button" class="btn ghost sm" id="cfdis">Disconnect</button>`:`<button type="button" class="btn sm" id="cfconn">Connect to the firm's list</button><button type="button" class="btn ghost sm" id="cfcreate">Create the firm's list</button>${CF.mode==='file'?'<button type="button" class="btn ghost sm" id="cfdis">Disconnect</button>':''}`):`<label class="btn ghost sm" style="cursor:pointer">Open a copy of the firm's list<input type="file" id="cfrofile" accept=".json" hidden></label>${CF.mode==='file'?'<button type="button" class="btn ghost sm" id="cfdis">Disconnect</button>':''}<span class="note">To add to the list, open LEXORA in Chrome or Edge on a computer.</span>`}</div></details>`;
+ el.innerHTML=x}
+function cfRead(){CFS.P={client:cfLines($('#cf-c').value),other:cfLines($('#cf-o').value),related:cfLines($('#cf-r').value)};const me=$('#cf-me');if(me&&!me.disabled)try{localStorage.setItem('lexora-me',me.value.trim())}catch(e){}}
+async function cfGo(){cfRead();const s=CFS,m=s.mode==='matter'?M:null;if(cfEmpty(s.P)){s.msg='Enter at least one name.';cfRender();return}
+ s.busy=true;s.msg='Checking…';cfRender();if(m){m.parties=s.P;save();await cfPublish([m])}s.res=await cfRun(s.P,m&&m.id);s.busy=false;s.msg='';cfRender();if(m)addCfCard()}
+document.addEventListener('click',async e=>{const o=e.target.closest('[data-cfopen]');if(o){openCf(o.dataset.cfopen);return}if(!e.target.closest('#cfw'))return;const id=e.target.id,st=()=>$('#cfst');
+ if(id==='cfgo')cfGo();
+ else if(id==='cfrec'){const d=$('#cf-d').value;if(!d){$('#cf-d').focus();st().textContent='Choose your decision first.';return}M.conf=cfRecord(CFS.res,d,$('#cf-n').value);save();addCfCard();cfRender();$('#cfst').textContent='Recorded on the matter.'}
+ else if(id==='cfnew'){cfRead();$('#cfm').classList.remove('on');openNew();$('#f-pc').value=CFS.P.client.join('\n');$('#f-po').value=CFS.P.other.join('\n');$('#f-pr').value=CFS.P.related.join('\n');$('#f-name').value=CFS.P.client[0]&&CFS.P.other[0]?CFS.P.client[0]+' v '+CFS.P.other[0]:''}
+ else if(id==='cfconn'){cfRead();let h;try{[h]=await window.showOpenFilePicker({...CFPICK,multiple:false})}catch(x){if(x&&x.name!=='AbortError')st().textContent='This browser would not open a file picker here.';return}
+  let o;try{o=cfParse(await (await h.getFile()).text())}catch(x){st().textContent=x.message;return}let ok=false;try{ok=(await h.requestPermission({mode:'readwrite'}))==='granted'}catch(x){}if(!ok){st().textContent='LEXORA needs your permission to save to that file. Connect again and choose Allow.';return}
+  await kidb('readwrite',s=>{s.put(h,'cfhandle');return s.delete('cfro')},'f');await cfLoad(true);cfRender();$('#cfst').textContent=`Connected to ${h.name}: ${o.entries.length} matter${o.entries.length===1?'':'s'} in it.`}
+ else if(id==='cfcreate'){cfRead();let h;try{h=await window.showSaveFilePicker({...CFPICK,suggestedName:CFILE})}catch(x){if(x&&x.name!=='AbortError')st().textContent='This browser would not open a file picker here.';return}
+  let o=null;try{const f=await h.getFile();if(f.size)o=cfParse(await f.text())}catch(x){o=null}
+  if(!o){CF.file=h;try{await cfWrite({lexora:'conflicts',v:1,firm:(ACC&&ACC.firm)||'',created_at:new Date().toISOString(),entries:[]})}catch(x){st().textContent='LEXORA could not save the file there. Choose a folder you can save to.';return}}
+  await kidb('readwrite',s=>{s.put(h,'cfhandle');return s.delete('cfro')},'f');await cfLoad(true);const n=await cfPublish(matters);cfRender();$('#cfst').textContent=`${o?'Connected to':'Created'} ${h.name}.${n?` Added ${n} of your matters.`:''} Tell colleagues where it is so they can connect too.`}
+ else if(id==='cfrecon'){if(await cfPerm(true)){await cfLoad(true);cfRender();$('#cfst').textContent='Reconnected.'}else st().textContent='LEXORA needs your permission. Click Reconnect and choose Allow.'}
+ else if(id==='cfpuball'){cfRead();const n=await cfPublish(matters);cfRender();$('#cfst').textContent=n?`Added or updated ${n} matter${n===1?'':'s'} in the firm list.`:CF.err||'None of your matters have parties recorded yet.'}
+ else if(id==='cfdis'){if(!confirm('Stop using the firm names list on this computer? The file itself stays in your firm\'s drive, untouched.'))return;await kidb('readwrite',s=>{s.delete('cfhandle');s.delete('cfro');return s.delete('cfcache')},'f');await cfLoad(true);cfRender()}});
+document.addEventListener('change',async e=>{if(e.target.id!=='cfrofile')return;const f=e.target.files[0];if(!f)return;try{const o=cfParse(await f.text());await kidb('readwrite',s=>{s.put({name:f.name,entries:o.entries,at:o.saved_at||''},'cfro');return s.delete('cfhandle')},'f');await cfLoad(true);cfRender();$('#cfst').textContent=`Opened ${f.name}: ${o.entries.length} matters.`}catch(x){$('#cfst').textContent=x.message}});
+// new matter: check the names before the matter is created
+let CFG=null;
+function cfFormP(){return{client:cfLines($('#f-pc').value),other:cfLines($('#f-po').value),related:cfLines($('#f-pr').value)}}
+function cfFormReset(){CFG=null;const c=$('#f-conf');if(c)c.innerHTML='';const b=$('#mform button.red');if(b)b.textContent='Create matter'}
+async function cfGate(){const P=cfFormP(),sig=JSON.stringify(P);
+ if(CFG&&CFG.sig===sig){const g=CFG;return{P,rec:g.R?cfRecord(g.R,g.R.items.length?'proceed':'clear',g.R.items.length?($('#f-cnote')||{}).value||'Considered when the matter was opened':''):null}}
+ const b=$('#mform button.red'),box=$('#f-conf');
+ if(cfEmpty(P)){CFG={sig,R:null};box.innerHTML='<div class="rwarn">No names entered, so no conflict check was done. Add the parties, or click Create matter again to go ahead without a check.</div>';b.textContent='Create without a check';return null}
+ b.disabled=true;box.innerHTML='<p class="note">Checking for conflicts…</p>';const R=await cfRun(P,null);b.disabled=false;CFG={sig,R};
+ if(!R.items.length)return{P,rec:cfRecord(R,'clear','')};
+ box.innerHTML=cfResHtml(R)+'<label class="f">Why you can act, if you go ahead (optional)<input id="f-cnote" placeholder="e.g. No overlap: different Kwame Mensah"></label>';b.textContent='Create the matter anyway';box.scrollIntoView({block:'nearest'});return null}
 
 /* ---------- TitleTrace (land title investigation) ---------- */
 const TKINDS=['Indenture','Lease','Deed of assignment','Site plan','Search report','Land certificate','Consent','Receipt','Statutory declaration','Power of attorney','Court process','Correspondence','Other'];
@@ -1572,7 +1691,7 @@ function route(){let k=(location.hash||'#overview').slice(1);if(k==='challenge'&
  const on=document.querySelector('nav a.on');if(on)on.parentNode.scrollLeft=on.offsetLeft-12}
 function pick(id){M=matters.find(m=>m.id===id)||matters[0];try{localStorage.setItem('lexora-m',M.id)}catch(e){}turns=[];render()}
 function setType(){const A=AREAS[$('#f-type').value]||AREAS.civil,ty=A.ty;$('#f-side').innerHTML=A.sides.map(s=>`<option>${esc(s)}</option>`).join('');$('#f-court-l').textContent=ty==='title'?'Property location':ty==='adv'?'Company, project or subject (optional)':'Court';$('#f-court').placeholder=ty==='title'?'e.g. Plot 12, Oyarifa, Accra (site plan no. if known)':A.court;$('#f-name').placeholder=ty==='title'?'e.g. Purchase of Plot 12, Oyarifa':A.name;$('#f-desc').placeholder=A.desc||'e.g. Purchase of a residential plot for the client'}
-function openNew(){setType();$('#f-local').closest('label').hidden=!CL.ok;$('#modal').classList.add('on');$('#f-name').focus()}
+function openNew(){setType();cfFormReset();$('#f-local').closest('label').hidden=!CL.ok;$('#modal').classList.add('on');$('#f-name').focus()}
 
 /* ---------- events ---------- */
 addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
@@ -1580,9 +1699,10 @@ $('#msel').addEventListener('change',e=>pick(e.target.value));
 $('#newm').addEventListener('click',openNew);
 $('#mcancel').addEventListener('click',()=>$('#modal').classList.remove('on'));
 $('#f-type').addEventListener('change',setType);
-$('#mform').addEventListener('submit',e=>{e.preventDefault();const area=$('#f-type').value,ty=(AREAS[area]||AREAS.civil).ty,loc=$('#f-court').value.trim();const m={id:'m'+Date.now(),localOnly:$('#f-local').checked,type:ty,area,name:$('#f-name').value.trim()||'Untitled matter',court:ty==='lit'?loc:'',location:ty==='lit'?'':loc,side:$('#f-side').value,desc:$('#f-desc').value.trim(),docs:[],next:1,created:Date.now()};
+$('#mform').addEventListener('submit',async e=>{e.preventDefault();const G=await cfGate();if(!G)return;const area=$('#f-type').value,ty=(AREAS[area]||AREAS.civil).ty,loc=$('#f-court').value.trim();const m={id:'m'+Date.now(),localOnly:$('#f-local').checked,type:ty,area,name:$('#f-name').value.trim()||'Untitled matter',court:ty==='lit'?loc:'',location:ty==='lit'?'':loc,side:$('#f-side').value,desc:$('#f-desc').value.trim(),docs:[],next:1,created:Date.now()};
  if(ty==='title')m.checklist=DEFAULT_CHECK.map(t=>({t,s:'todo',note:''}));if(ty==='adv')m.checklist=(AREAS[area].check||[]).map(t=>({t,s:'todo',note:''}));
- matters.splice(SAMPLES.length,0,m);$('#modal').classList.remove('on');$('#mform').reset();pick(m.id);save();location.hash='documents'});
+ if(!cfEmpty(G.P))m.parties=G.P;if(G.rec)m.conf=G.rec;
+ matters.splice(SAMPLES.length,0,m);$('#modal').classList.remove('on');$('#mform').reset();cfFormReset();pick(m.id);save();cfPublish([m]);location.hash='documents'});
 $('#fin').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
 const drop=$('#drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
@@ -3114,7 +3234,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-citcase]')
 $('#resb').addEventListener('click',openRes);$('#cmpb').addEventListener('click',openCmp);$('#cmpx').addEventListener('click',()=>$('#cmpm').classList.remove('on'));$('#resx').addEventListener('click',()=>$('#resm').classList.remove('on'));
 $('#resm').addEventListener('click',e=>{if(e.target.id==='resm')$('#resm').classList.remove('on')});
 let escDr=false;addEventListener('keydown',e=>{if(e.key==='Escape')escDr=dr.classList.contains('on')},true);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#cmpm').classList.remove('on');$('#bkm').classList.remove('on');$('#stm').classList.remove('on');$('#knm').classList.remove('on')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#cmpm').classList.remove('on');$('#bkm').classList.remove('on');$('#cfm').classList.remove('on');$('#stm').classList.remove('on');$('#knm').classList.remove('on')}});
 knWire();$('#knbtn').addEventListener('click',openKn);$('#knx').addEventListener('click',()=>$('#knm').classList.remove('on'));$('#knm').addEventListener('click',e=>{if(e.target.id==='knm')$('#knm').classList.remove('on')});
 document.querySelectorAll('.shost').forEach(sWire);sLoaded.then(sAll);
 $('#stb').addEventListener('click',openStrat);$('#stx').addEventListener('click',()=>$('#stm').classList.remove('on'));
