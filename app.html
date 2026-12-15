@@ -213,6 +213,14 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .wnew{font-size:12px;font-weight:700;color:#c8102e}.wsum{margin:8px 0;font-size:14.5px;line-height:1.55}.wsum p{margin:0 0 6px}.wsum ul{margin:0 0 6px;padding-left:20px}
 .whit{background:#fff4d6;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px}.whit button,.wlaw button{background:none;border:0;padding:0;font:inherit;color:#1a4fa0;text-decoration:underline;cursor:pointer}
 .wbadge.wamb{background:#f2b705;color:#3a2a00;margin-left:4px}.wck,.whit button.wck{background:none;border:1px solid #c9a227;border-radius:6px;padding:1px 7px;font:inherit;font-size:12.5px;color:#5a4300;cursor:pointer;margin-left:4px;white-space:nowrap}.wck:hover,.whit button.wck:hover{background:#fff4d6}
+.dycard{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap}.dycard>div{min-width:0;flex:1 1 280px;overflow-wrap:anywhere}
+.dyctl{gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.dyctl select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.dygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:700px){.dygrid{grid-template-columns:1fr}}.dyf{margin-bottom:16px}
+.dyc{border:1px solid var(--line);border-left:4px solid #9aa3ad;border-radius:10px;padding:12px 14px;margin-bottom:10px;overflow-wrap:anywhere;background:#fff}.dyc.need{border-left-color:#f2b705;background:#fffaf0}.dyc.dl{border-left-color:#e8251a}
+.dyhd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:2px}.dytag{display:inline-block;background:#eef1f5;border-radius:6px;padding:1px 7px;font-size:12.5px;font-weight:500}.dytag.dl{background:#fdecea;color:#a3160b}
+.dyp,.dyo{margin-top:6px;font-size:14.5px}.dywarn{color:#7a5a00;font-size:13.5px;font-weight:600;margin-top:4px}.dyacts{gap:6px;flex-wrap:wrap;margin-top:8px}.dyof{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.dyr{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:10px 4px;border-top:1px solid var(--line);overflow-wrap:anywhere}.dyr.need{background:#fffaf0}.dyd{font-weight:600;font-size:14px}.dyd small{display:block;font-weight:400}
+.dysh{margin:16px 0 6px}.dysh.warn{color:#7a5a00}@media(max-width:520px){.dyr{grid-template-columns:84px 1fr;gap:8px}}
 .cfcard{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap}.cfcard>div{min-width:0;flex:1 1 280px;overflow-wrap:anywhere}
 .cfgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.cfgrid label,.cfdec label,.cfme{display:flex;flex-direction:column;gap:4px;font-size:14px;min-width:0}.cfgrid textarea{width:100%;font:inherit;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 @media(max-width:700px){.cfgrid{grid-template-columns:1fr}}
@@ -275,7 +283,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#e8251a"/><path d="M9 7v16h12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="10" r="2.6" fill="#fff"/></svg><div>LEXORA<small id="sub">Litigation</small></div></div>
   <div class="mpick"><label for="msel">Matter</label><select id="msel"></select><button id="newm" type="button">New matter</button></div>
   <nav id="nav"></nav>
-  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="cfb" data-cfopen="new">Conflict check</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
+  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="dyb">Court diary<b id="dyn" class="wbadge" hidden></b><b id="dyna" class="wbadge wamb" hidden></b></button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="cfb" data-cfopen="new">Conflict check</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
   <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm's own API key, only when you analyse or ask.</span> Always check findings against the source.</div>
 </aside>
 <main>
@@ -390,6 +398,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <p class="lede">See exactly what changed between two versions of an agreement, pleading or letter: every word removed or added. Claude can then explain what the changes mean.</p>
     <div class="chost" data-ch="matter"></div>
   </section>
+  <section class="view" id="v-diary">
+    <h2>Court diary</h2>
+    <p class="lede">Every date this matter is in court: what it is for, what happened and the next date. Deadlines from the Deadlines page are shown here too.</p>
+    <div id="dyv"></div>
+  </section>
 
   <section class="view" id="v-drafts">
     <h2>Drafting</h2>
@@ -451,6 +464,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="modal" id="bkm" role="dialog" aria-modal="true" aria-labelledby="bkh"><form id="bkf" style="width:min(680px,100%)" onsubmit="return false">
   <div class="rhead"><div><h2 id="bkh" style="margin:0">Back up or move matters</h2><p class="note" style="margin:4px 0 0">Your matters live only in this browser. Save them to a locked file to keep a copy, or to open them on another computer or hand a matter to a colleague.</p></div><button type="button" class="x" id="bkx" aria-label="Close">×</button></div>
   <div id="bkw"></div>
+</form></div>
+<div class="modal" id="dym" role="dialog" aria-modal="true" aria-labelledby="dyh"><form id="dyff" style="width:min(860px,100%)" onsubmit="return false">
+  <div class="rhead"><div><h2 id="dyh" style="margin:0">Court diary</h2><p class="note" style="margin:4px 0 0">Court dates across all your matters on this computer.</p></div><button type="button" class="x" id="dyx" aria-label="Close">×</button></div>
+  <div id="dyw"></div>
 </form></div>
 <div class="modal" id="cfm" role="dialog" aria-modal="true" aria-labelledby="cfh"><form id="cff" style="width:min(760px,100%)" onsubmit="return false">
   <div class="rhead"><div><h2 id="cfh" style="margin:0">Conflict check</h2></div><button type="button" class="x" id="cfx" aria-label="Close">×</button></div>
@@ -581,9 +598,9 @@ const SAMPLES=[{"id": "sample", "type": "lit", "cross": {"D31": {"witness": "Kof
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VIEWS_LIT=[['overview','Overview'],['documents','Case file'],['compare','Compare versions'],['deadlines','Deadlines'],['chronology','Chronology'],['evidence','Evidence matrix'],['contradictions','Inconsistencies'],['cross','Cross-examination'],['ask','Ask your case'],['research','Ghana law research'],['strategy','Strategy'],['drafts','Drafting']];
-const VIEWS_TITLE=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['deadlines','Deadlines'],['report','Title report'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
-const VIEWS_ADV=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['risks','Issues and risks'],['check','Compliance checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deadlines','Deadlines'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
+const VIEWS_LIT=[['overview','Overview'],['documents','Case file'],['compare','Compare versions'],['deadlines','Deadlines'],['diary','Court diary'],['chronology','Chronology'],['evidence','Evidence matrix'],['contradictions','Inconsistencies'],['cross','Cross-examination'],['ask','Ask your case'],['research','Ghana law research'],['strategy','Strategy'],['drafts','Drafting']];
+const VIEWS_TITLE=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['deadlines','Deadlines'],['diary','Court diary'],['report','Title report'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
+const VIEWS_ADV=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['risks','Issues and risks'],['check','Compliance checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deadlines','Deadlines'],['diary','Court diary'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const views=()=>!M?VIEWS_LIT:M.type==='title'?VIEWS_TITLE:M.type==='adv'?VIEWS_ADV:VIEWS_LIT;
 const AREAS={
  civil:{ty:'lit',n:'Civil litigation',s:'Litigation',sides:['Plaintiff','Defendant','Applicant','Respondent','Petitioner','Appellant'],court:'e.g. High Court (Land Division), Accra',name:'e.g. Mensah v Osei',desc:'e.g. Claim for balance of price under a supply contract'},
@@ -1049,13 +1066,13 @@ function alert0(){if(HOSTED){openApi();return}$('#prog').classList.add('on');toa
 /* ---------- rendering ---------- */
 function events(){const out=[];for(const d of M.docs)for(const e of (d.events||[]))out.push({...e,doc:d.id});return out.sort((a,b)=>dateKey(a.date).localeCompare(dateKey(b.date)))}
 function openCx(){const a=M.analysis;if(!a)return[];return a.contradictions.map((c,i)=>[c,i]).filter(([,i])=>!(M.reviewed||[]).includes(i))}
-function updNav(){const nb=openCx().length,nd=urgentCount(M);$('#nav').innerHTML=views().map(([k,l])=>`<a href="#${k}" data-k="${k}">${l}${(k==='contradictions'||k==='disc')&&nb?`<b>${nb}</b>`:''}${k==='deadlines'&&nd?`<b title="Overdue or due within 14 days">${nd}</b>`:''}</a>`).join('');const on=document.querySelector('nav a[data-k="'+((location.hash||'#overview').slice(1))+'"]');if(on)on.classList.add('on')}
+function updNav(){const nb=openCx().length,nd=urgentCount(M),ny=dyNeedN(M);$('#nav').innerHTML=views().map(([k,l])=>`<a href="#${k}" data-k="${k}">${l}${(k==='contradictions'||k==='disc')&&nb?`<b>${nb}</b>`:''}${k==='deadlines'&&nd?`<b title="Overdue or due within 14 days">${nd}</b>`:''}${k==='diary'&&ny?`<b title="Past sittings with no outcome recorded">${ny}</b>`:''}</a>`).join('');const on=document.querySelector('nav a[data-k="'+((location.hash||'#overview').slice(1))+'"]');if(on)on.classList.add('on')}
 function render(){if(!M)return;
  $('#mname').textContent=M.name;$('#mtag').textContent=M.sample?'Sample matter':'Matter';
  $('#mcrumb').innerHTML=[M.kindLabel||AR(M).n,M.location,M.court,'Acting for the '+M.side.toLowerCase(),M.desc].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
  $('#sub').textContent=AR(M).s;cloudStatus();updNav();
  fillMsel();
- if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();addCfCard();rMatter();sMatter();cMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
+ if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();addCfCard();addDyCard();dyRender();dyBadge();rMatter();sMatter();cMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
 function fillMsel(){const al=watchAlerts();$('#msel').innerHTML=matters.map(m=>{const n=al.get(m.id);return`<option value="${esc(m.id)}"${m===M?' selected':''}>${esc(m.name)}${n?` · ${n} update${n===1?'':'s'} to check`:''}</option>`}).join('')}
 function needAnalysis(what){return `<div class="empty"><h3>No ${what} yet</h3><p>${M.docs.length?'Run "Analyse case file" to build it from your documents.':'Start by adding the documents for this matter.'}</p><a class="btn red" href="#documents" style="display:inline-flex;align-items:center;text-decoration:none">${M.docs.length?'Go to case file':'Add documents'}</a></div>`}
 function renderOverview(){const a=M.analysis,v=$('#v-overview');
@@ -1399,7 +1416,7 @@ function bkApply(){const P=BK.pending;if(!P)return;let first=null,n=0;const now=
  pick(first);BK.msgO=`${n} matter${n===1?'':'s'} added to this computer.`;bkRender();watchState()}
 function openBk(){BK.msgS='';BK.msgO='';BK.pending=null;$('#bkm').classList.add('on');bkRender()}
 $('#bkw').addEventListener('click',e=>{const t=e.target;if(t.id==='bksave')bkSaveRun(t);else if(t.id==='bkopen')bkOpenRun(t);else if(t.id==='bkapply')bkApply();else if(t.id==='bkcancel'){BK.pending=null;bkRender()}});
-$('#bkb').addEventListener('click',openBk);$('#cfx').addEventListener('click',()=>$('#cfm').classList.remove('on'));$('#bkx').addEventListener('click',()=>$('#bkm').classList.remove('on'));
+$('#bkb').addEventListener('click',openBk);$('#dyb').addEventListener('click',openDy);$('#dyx').addEventListener('click',()=>$('#dym').classList.remove('on'));$('#cfx').addEventListener('click',()=>$('#cfm').classList.remove('on'));$('#bkx').addEventListener('click',()=>$('#bkm').classList.remove('on'));
 
 /* ---------- Conflict check ---------- */
 // Names only. Each matter keeps its parties; a firm may also keep a shared names list in its own drive
@@ -1504,6 +1521,129 @@ async function cfGate(){const P=cfFormP(),sig=JSON.stringify(P);
  b.disabled=true;box.innerHTML='<p class="note">Checking for conflicts…</p>';const R=await cfRun(P,null);b.disabled=false;CFG={sig,R};
  if(!R.items.length)return{P,rec:cfRecord(R,'clear','')};
  box.innerHTML=cfResHtml(R)+'<label class="f">Why you can act, if you go ahead (optional)<input id="f-cnote" placeholder="e.g. No overlap: different Kwame Mensah"></label>';b.textContent='Create the matter anyway';box.scrollIntoView({block:'nearest'});return null}
+
+/* ---------- Court diary ---------- */
+// Each matter keeps m.diary: one entry per court date. Recording what happened carries the next date forward.
+const DYP=['Mention','Hearing','Case management conference','Application for directions','Motion','Pre-trial conference','Trial','Continuation of trial','Addresses / submissions','Judgment','Ruling','Report of settlement','Plea','Bail application','Sentencing'];
+var DYS={add:false,edit:null,out:null,msg:''};
+const dyOf=m=>m.diary||(m.diary=[]);
+const dyCmp=(a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99'));
+const dyNeed=e=>!!e&&e.date<todayS()&&!e.outcome;
+const dyNeedN=m=>!m||m.sample?0:(m.diary||[]).filter(dyNeed).length;
+const dyNext=m=>(m.diary||[]).filter(e=>e.date>=todayS()).sort(dyCmp)[0];
+const dyWhen=(e,long)=>fmtD(e.date,long!==false)+(e.time?', '+e.time:'');
+function dyRel(s){const n=daysTo(s);return n===0?'today':n===1?'tomorrow':n===-1?'yesterday':n>0?`in ${n} days`:`${-n} days ago`}
+function dyShowDl(v){try{if(v===undefined)return localStorage.getItem('lexora-dy-dl')!=='0';localStorage.setItem('lexora-dy-dl',v?'1':'0')}catch(e){return true}}
+function dyAll(showDl,only){const out=[];for(const m of only?[only]:matters){if(m.sample&&!only)continue;for(const e of m.diary||[])out.push({k:'court',m,e,date:e.date,time:e.time||''});
+  if(showDl)for(const x of allDeadlines(m))if(!x.done)out.push({k:'dl',m,x,date:x.date,time:''})}
+ return out.sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')))}
+function dyCourts(){const s=new Set();if(M&&M.court)s.add(M.court);for(const m of matters)for(const e of m.diary||[])if(e.court)s.add(e.court);return[...s].slice(0,80)}
+const dyLists=()=>`<datalist id="dy-pl">${DYP.map(p=>`<option value="${esc(p)}">`).join('')}</datalist><datalist id="dy-cl">${dyCourts().map(p=>`<option value="${esc(p)}">`).join('')}</datalist>`;
+function dyBadge(){const b=$('#dyb');if(!b)return;const t=todayS();let today=0,need=0;for(const m of matters){if(m.sample)continue;for(const e of m.diary||[]){if(e.date===t)today++;if(dyNeed(e))need++}}
+ const a=$('#dyn'),c=$('#dyna');a.hidden=!today;a.textContent=today+' today';c.hidden=!need;c.textContent=need+' to update';
+ b.title=[today?`${today} court date${today===1?'':'s'} today`:'',need?`${need} past sitting${need===1?'':'s'} with no outcome or next date recorded`:''].filter(Boolean).join('. ')}
+// one diary entry, as a card in the matter's diary
+function dyCard(e,ro){const need=dyNeed(e),past=e.date<=todayS(),nx=e.nextId&&(M.diary||[]).find(x=>x.id===e.nextId);
+ let h=`<div class="dyc${need?' need':''}" id="dy-${esc(e.id)}"><div class="dyhd"><b>${esc(dyWhen(e))}</b> <span class="note">${dyRel(e.date)}</span> <span class="dytag">${esc(e.purpose||'Court date')}</span></div>
+ <div class="note">${esc([e.court,e.judge?'Coram: '+e.judge:'',e.suit].filter(Boolean).join(' · ')||'Court not entered')}</div>
+ ${e.prep?`<div class="dyp"><b>To prepare:</b> ${esc(e.prep)}</div>`:''}
+ ${e.outcome?`<div class="dyo"><b>What happened:</b> ${esc(e.outcome)}${e.end?' <span class="dytag">No further date</span>':e.next?`<br><b>Next date:</b> ${esc(fmtD(e.next,true))}${nx&&nx.time?', '+esc(nx.time):''}${e.nextFor?' for '+esc(e.nextFor):''}`:''}</div>`:need?'<div class="dywarn">No outcome or next date recorded for this sitting.</div>':''}`;
+ if(!ro&&DYS.out===e.id){const n=nx||{};h+=`<div class="dyof"><label class="f">What happened<textarea id="dyo-what" rows="3" placeholder="e.g. Court did not sit. Or: Plaintiff's witness cross-examined; adjourned for the defence to open">${esc(e.outcome&&e.outcome!=='Adjourned'?e.outcome:'')}</textarea></label>
+  <div class="dygrid"><label class="f">Adjourned to<input type="date" id="dyo-next" value="${esc(e.next||'')}"></label><label class="f">Time (optional)<input type="time" id="dyo-time" value="${esc(n.time||e.time||'')}"></label><label class="f">For<input id="dyo-for" list="dy-pl" value="${esc(e.nextFor||'')}" placeholder="e.g. Continuation of trial"></label></div>
+  <label class="f">To do before then (optional)<textarea id="dyo-todo" rows="2" placeholder="e.g. File witness statement; serve hearing notice">${esc(e.todo||'')}</textarea></label>
+  <label class="chk"><input type="checkbox" id="dyo-end"${e.end?' checked':''}> No further date: matter concluded, struck out or withdrawn</label>
+  <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn red" id="dyo-save" data-id="${esc(e.id)}">Save</button><button type="button" class="btn ghost" data-dyc="1">Cancel</button><span class="note" role="status" id="dyo-st"></span></div></div>`}
+ else if(!ro)h+=`<div class="row dyacts">${past?`<button type="button" class="btn ${need?'red':'ghost'} sm" data-dyo="${esc(e.id)}">${e.outcome?'Change what happened':'Record what happened'}</button>`:''}<button type="button" class="btn ghost sm" data-dye="${esc(e.id)}">Edit</button><button type="button" class="btn ghost sm" data-dyx="${esc(e.id)}">Delete</button></div>`;
+ return h+'</div>'}
+function dyDlCard(x){return`<div class="dyc dl"><div class="dyhd"><b>${esc(fmtD(x.date,true))}</b> <span class="dytag dl">Deadline</span> ${dueBadge(x.date,false)}</div><div><b>${esc(x.title)}</b></div>${x.basis?`<div class="note">${esc(x.basis)}</div>`:''}<div class="note"><a href="#deadlines">On the Deadlines page</a></div></div>`}
+function dyForm(){const e=DYS.edit?(M.diary||[]).find(x=>x.id===DYS.edit)||{}:{},last=(M.diary||[]).slice().sort(dyCmp).pop()||{};const v=k=>esc(DYS.edit?e[k]||'':k==='court'?last.court||M.court||'':k==='judge'||k==='suit'?last[k]||'':'');
+ return`<form class="card dyf" id="dyf"><h3 style="margin-top:0">${DYS.edit?'Edit court date':'Add a court date'}</h3><div class="dygrid"><label class="f">Date<input type="date" id="dy-date" required value="${v('date')}"></label><label class="f">Time (optional)<input type="time" id="dy-time" value="${v('time')}"></label><label class="f">For<input id="dy-purp" list="dy-pl" value="${v('purpose')}" placeholder="e.g. Mention"></label>
+ <label class="f">Court<input id="dy-court" list="dy-cl" value="${v('court')}" placeholder="e.g. High Court (Land Division), Accra, Court 3"></label><label class="f">Judge (optional)<input id="dy-judge" value="${v('judge')}" placeholder="e.g. Her Ladyship Justice ..."></label><label class="f">Suit number (optional)<input id="dy-suit" value="${v('suit')}" placeholder="e.g. LD/0123/2026"></label></div>
+ <label class="f">To prepare (optional)<textarea id="dy-prep" rows="2" placeholder="e.g. Bring originals of the indenture; confirm witness attendance">${v('prep')}</textarea></label>
+ <div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="btn ghost" data-dyc="1">Cancel</button><button class="btn red">${DYS.edit?'Save changes':'Add to diary'}</button></div></form>`}
+function dyRender(){const el=$('#dyv');if(!el||!M)return;const ro=!!M.sample,t=todayS(),D=(M.diary||[]).slice().sort(dyCmp);
+ const up=dyAll(true,M).filter(i=>i.k==='dl'||i.date>=t),past=D.filter(e=>e.date<t).reverse(),need=past.filter(dyNeed);
+ let x=dyLists();
+ if(ro)x+='<div class="banner" style="margin:0 0 16px">This is a sample matter, so it has no court diary. Create your own matter to keep one.</div>';
+ else x+=`<div class="row dyctl"><button type="button" class="btn red" id="dyadd">Add a court date</button><button type="button" class="btn ghost" id="dymics">Add to my calendar (.ics)</button><button type="button" class="btn ghost" id="dyallb">All matters' diary</button><span class="note" role="status" id="dyst">${esc(DYS.msg)}</span></div>`;
+ if(!ro&&(DYS.add||DYS.edit))x+=dyForm();
+ if(need.length)x+=`<div class="rwarn" style="margin-bottom:14px"><b>${need.length} past sitting${need.length===1?'':'s'} with no outcome recorded.</b> Record what happened and the next date, so the matter does not drop out of the diary.</div>`;
+ x+=`<h3 style="margin:8px 0 10px">Coming up</h3>${up.length?up.map(i=>i.k==='dl'?dyDlCard(i.x):dyCard(i.e,ro)).join(''):'<p class="note">No court dates or deadlines coming up.</p>'}`;
+ if(past.length)x+=`<h3 style="margin:22px 0 10px">Past sittings</h3>${past.map(e=>dyCard(e,ro)).join('')}`;
+ el.innerHTML=x;DYS.msg=''}
+function dyAfter(){save();dyRender();updNav();dyBadge();addDyCard();if($('#dym').classList.contains('on'))dyRenderG()}
+function dySaveOutcome(id){const e=(M.diary||[]).find(x=>x.id===id);if(!e)return;const what=$('#dyo-what').value.trim(),next=$('#dyo-next').value,time=$('#dyo-time').value,fr=$('#dyo-for').value.trim(),todo=$('#dyo-todo').value.trim(),end=$('#dyo-end').checked,st=$('#dyo-st');
+ if(!what&&!next&&!end){st.textContent='Enter what happened, the next date, or tick "No further date".';return}
+ if(next&&next<=e.date){st.textContent='The next date must be after this sitting.';return}
+ if(next&&end){st.textContent='Choose a next date or "No further date", not both.';return}
+ Object.assign(e,{outcome:what||(end?'Concluded':'Adjourned'),end,next:end?'':next,nextFor:end?'':fr,todo,updated:Date.now()});
+ let n=e.nextId&&M.diary.find(x=>x.id===e.nextId);
+ if(end||!next){if(n&&!n.outcome&&n.from===e.id)M.diary.splice(M.diary.indexOf(n),1);e.nextId=''}
+ else{if(!n||n.outcome)n=M.diary.find(x=>x.date===next&&x.id!==e.id&&!x.outcome);
+  if(n){Object.assign(n,{date:next,time:time||n.time,purpose:fr||n.purpose,prep:todo||n.prep})}
+  else{n={id:rid(),date:next,time,court:e.court,judge:e.judge,suit:e.suit,purpose:fr,prep:todo,from:e.id,created:Date.now()};M.diary.push(n)}
+  e.nextId=n.id}
+ DYS.out=null;DYS.msg=next&&!end?`Saved. ${fmtD(next,true)} is now in the diary.`:'Saved.';dyAfter()}
+// overview card: next date in court
+function addDyCard(){const v=$('#v-overview');if(!v||!M)return;const old=v.querySelector('.dycard');if(old)old.remove();if(M.sample)return;const n=dyNext(M),need=dyNeedN(M);
+ if(!n&&!need&&!(M.diary||[]).length&&(M.type==='title'||M.type==='adv'))return;
+ const h=`<div class="card dycard"><div><span class="kick">Court diary</span><div>${n?`Next in court: <b>${esc(dyWhen(n))}</b> (${dyRel(n.date)})${n.purpose?', for '+esc(n.purpose.toLowerCase()):''}${n.court?` <span class="note">· ${esc(n.court)}</span>`:''}`:'<b>No court date coming up.</b>'}</div>${need?`<div class="dywarn">${need} past sitting${need===1?'':'s'} with no outcome or next date recorded.</div>`:''}</div><a class="btn ghost sm" href="#diary" style="text-decoration:none">${(M.diary||[]).length?'Open court diary':'Add a court date'}</a></div>`;
+ const cf=v.querySelector('.cfcard');if(cf){cf.insertAdjacentHTML('beforebegin',h);return}
+ const at=v.querySelector('.wcard')||v.querySelector('.jcard')||v.querySelector('.stats')||v.querySelector('.lede');if(at)at.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('afterbegin',h)}
+// all matters
+function dyRange(k){const t=todayS(),mon=addD(t,-((dow(t)+6)%7));
+ if(k==='today')return[t,t,fmtD(t,true)];if(k==='tom'){const x=addD(t,1);return[x,x,fmtD(x,true)]}
+ if(k==='week')return[mon,addD(mon,6),'Week of '+fmtD(mon,true)];if(k==='next'){const a=addD(mon,7);return[a,addD(a,6),'Week of '+fmtD(a,true)]}
+ return[t,addD(t,13),fmtD(t,true)+' to '+fmtD(addD(t,13),true)]}
+function dyRowG(i){const m=i.m;if(i.k==='dl')return`<div class="dyr"><div class="dyd">${fmtD(i.date)}</div><div><span class="dytag dl">Deadline</span> <b>${esc(i.x.title)}</b> ${dueBadge(i.date,false)}<div class="note"><a href="#" data-dygo="${esc(m.id)}" data-dyv="deadlines">${esc(m.name)}</a></div></div></div>`;
+ const e=i.e;return`<div class="dyr${dyNeed(e)?' need':''}"><div class="dyd">${fmtD(e.date)}${e.time?`<small>${esc(e.time)}</small>`:''}</div><div><span class="dytag">${esc(e.purpose||'Court date')}</span> <a href="#" data-dygo="${esc(m.id)}" data-dyv="diary"><b>${esc(m.name)}</b></a>${e.suit?` <span class="note">${esc(e.suit)}</span>`:''}<div class="note">${esc([e.court,e.judge].filter(Boolean).join(' · ')||'Court not entered')}</div>${e.prep&&!dyNeed(e)?`<div class="note">To prepare: ${esc(e.prep)}</div>`:''}${dyNeed(e)?'<div class="dywarn">No outcome or next date recorded.</div>':''}</div></div>`}
+function dyRenderG(){const el=$('#dyw');if(!el)return;const sd=dyShowDl(),all=dyAll(sd),t=todayS(),w=addD(t,7),own=matters.some(m=>!m.sample);
+ const need=all.filter(i=>i.k==='court'&&dyNeed(i.e)),od=all.filter(i=>i.k==='dl'&&i.date<t),today=all.filter(i=>i.date===t),wk=all.filter(i=>i.date>t&&i.date<=w),later=all.filter(i=>i.date>w);
+ const sec=(h,a,cls)=>a.length?`<h3 class="dysh${cls?' '+cls:''}">${h} <span class="note">(${a.length})</span></h3>${a.slice(0,150).map(dyRowG).join('')}`:'';
+ el.innerHTML=`<div class="row dyctl"><label class="chk"><input type="checkbox" id="dysd"${sd?' checked':''}> Show deadlines too</label><span style="flex:1"></span><select id="dycr" aria-label="Cause list period"><option value="today">Today</option><option value="tom">Tomorrow</option><option value="week" selected>This week</option><option value="next">Next week</option><option value="14">Next 14 days</option></select><button type="button" class="btn ghost sm" id="dycl">Cause list (Word)</button><button type="button" class="btn ghost sm" id="dyics">Add to my calendar (.ics)</button></div>
+ ${!own?'<p class="note">You have no matters of your own on this computer yet. Create a matter, then add its court dates in its Court diary tab.</p>':!all.length?'<p class="note">No court dates yet. Open a matter and add them in its Court diary tab.</p>':''}
+ ${sec('Needs an outcome',need,'warn')}${sec('Overdue deadlines',od,'warn')}${sec('Today',today)}${sec('Next 7 days',wk)}${sec('Later',later)}
+ <p class="note" style="margin-top:14px">Matters on this computer only. Check dates against the court's own cause list.</p>`}
+function openDy(){$('#dym').classList.add('on');dyRenderG()}
+function dyCause(k,btn){const [a,b,lab]=dyRange(k),items=dyAll(dyShowDl()).filter(i=>i.date>=a&&i.date<=b),court=items.filter(i=>i.k==='court'),dls=items.filter(i=>i.k==='dl');
+ if(!items.length){flashBtn(btn,'Nothing in that period');return}
+ const L=['# CAUSE LIST','^ '+lab,'^ Prepared by LEXORA on '+fmtD(todayS(),true)+'. Check against the court\'s own list.',''];let cur='';
+ for(const i of court){const e=i.e;if(i.date!==cur){cur=i.date;L.push('## '+fmtD(i.date,true))}
+  L.push(`**${e.time||'Time not set'}**  ${i.m.name}${e.suit?' ('+e.suit+')':''}`);L.push([e.court||'Court not entered',e.judge?'Coram: '+e.judge:'',e.purpose?'For: '+e.purpose:''].filter(Boolean).join('. ')+'.');if(e.prep)L.push('To prepare: '+e.prep);L.push('')}
+ if(!court.length)L.push('No court dates in this period.','');
+ if(dls.length){L.push('## Deadlines in this period');for(const i of dls)L.push(`**${fmtD(i.date,true)}**  ${i.x.title} (${i.m.name})`)}
+ saveWord(wordFile(L.join('\n'),{plain:true}),('Cause list - '+lab).replace(/[^\w ,-]/g,'').trim().slice(0,80)+'.docx',btn)}
+function dyIcsText(items){const st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),e=s=>String(s||'').replace(/\\/g,'\\\\').replace(/[,;]/g,c=>'\\'+c).replace(/\n/g,'\\n');
+ const fold=l=>{const o=[];while(l.length>74){o.push(l.slice(0,74));l=' '+l.slice(74)}o.push(l);return o.join('\r\n')};
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LEXORA//Court diary//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+ for(const i of items){const d=i.date.replace(/-/g,'');L.push('BEGIN:VEVENT');
+  if(i.k==='court'){const c=i.e;L.push('UID:lexora-dy-'+String(c.id).replace(/[^\w-]/g,'')+'@lexora','DTSTAMP:'+st);
+   if(c.time&&/^\d\d:\d\d/.test(c.time)){const h=+c.time.slice(0,2),mi=c.time.slice(3,5),h2=Math.min(h+1,23);L.push(`DTSTART:${d}T${String(h).padStart(2,'0')}${mi}00`,`DTEND:${d}T${String(h2).padStart(2,'0')}${h2===h?'59':mi}00`)}
+   else L.push('DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+addD(i.date,1).replace(/-/g,''));
+   L.push(fold('SUMMARY:'+e(`${c.purpose||'Court'}: ${i.m.name}`)));if(c.court)L.push(fold('LOCATION:'+e(c.court)));
+   L.push(fold('DESCRIPTION:'+e([c.suit?'Suit no. '+c.suit:'',c.judge?'Coram: '+c.judge:'',c.prep?'To prepare: '+c.prep:'','From the LEXORA court diary. Check against the court\'s cause list.'].filter(Boolean).join('\n'))));
+   for(const a of c.time?['P1D','PT2H']:['P1D'])L.push('BEGIN:VALARM','ACTION:DISPLAY',fold('DESCRIPTION:'+e(i.m.name)),'TRIGGER:-'+a,'END:VALARM')}
+  else{const x=i.x;L.push('UID:'+(i.m.id+x.key+x.date).replace(/[^a-z0-9]/gi,'').slice(0,60)+'@lexora','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+addD(i.date,1).replace(/-/g,''),fold('SUMMARY:'+e(`Deadline: ${x.title} (${i.m.name})`)),fold('DESCRIPTION:'+e(`Last day. ${x.basis||''}\nWorked out by LEXORA. Check the date yourself before relying on it.`)),'TRANSP:TRANSPARENT');
+   for(const a of ['P7D','P2D'])L.push('BEGIN:VALARM','ACTION:DISPLAY',fold('DESCRIPTION:'+e(x.title)),'TRIGGER:-'+a,'END:VALARM')}
+  L.push('END:VEVENT')}
+ L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n'}
+function dyIcs(items,name,btn){items=items.filter(i=>i.date>=todayS());if(!items.length){flashBtn(btn,'No dates coming up');return}
+ saveFile(new Blob([dyIcsText(items)],{type:'text/calendar'}),name.replace(/[^\w ,-]/g,'').trim().slice(0,70)+' court diary.ics',btn,'Calendar file saved').catch(()=>{})}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-dygo]');if(g){e.preventDefault();$('#dym').classList.remove('on');pick(g.dataset.dygo);location.hash=g.dataset.dyv;return}
+ if(e.target.closest('#dyw')){const id=e.target.id;if(id==='dycl')dyCause($('#dycr').value,e.target);else if(id==='dyics')dyIcs(dyAll(dyShowDl()),'LEXORA',e.target);return}
+ if(!e.target.closest('#dyv')||!M)return;const b=e.target.closest('button');if(!b)return;const id=b.id;
+ if(id==='dyadd'){DYS={add:true,edit:null,out:null,msg:''};dyRender();const d=$('#dy-date');if(d)d.focus()}
+ else if(id==='dymics')dyIcs(dyAll(true,M),M.name,b);else if(id==='dyallb')openDy();
+ else if(b.dataset.dyc){DYS={add:false,edit:null,out:null,msg:''};dyRender()}
+ else if(b.dataset.dye){DYS={add:false,edit:b.dataset.dye,out:null,msg:''};dyRender();$('#dyf').scrollIntoView({block:'nearest'})}
+ else if(b.dataset.dyo){DYS={add:false,edit:null,out:b.dataset.dyo,msg:''};dyRender();const w=$('#dyo-what');if(w)w.focus()}
+ else if(id==='dyo-save')dySaveOutcome(b.dataset.id);
+ else if(b.dataset.dyx){const x=M.diary.find(y=>y.id===b.dataset.dyx);if(!x||!confirm(`Delete the court date of ${dyWhen(x)} from the diary?`))return;M.diary.splice(M.diary.indexOf(x),1);M.diary.forEach(y=>{if(y.nextId===x.id)y.nextId=''});DYS.msg='Deleted.';dyAfter()}});
+document.addEventListener('change',e=>{if(e.target.id==='dysd'){dyShowDl(e.target.checked);dyRenderG()}});
+document.addEventListener('submit',e=>{if(e.target.id!=='dyf')return;e.preventDefault();if(!M||M.sample)return;const v=k=>$('#dy-'+k).value.trim(),date=v('date');if(!date)return;
+ const o={date,time:v('time'),purpose:v('purp'),court:v('court'),judge:v('judge'),suit:v('suit'),prep:v('prep'),updated:Date.now()};
+ if(DYS.edit){const x=M.diary.find(y=>y.id===DYS.edit);if(x)Object.assign(x,o);DYS.msg='Saved.'}else{dyOf(M).push(Object.assign({id:rid(),created:Date.now()},o));DYS.msg=`Added ${fmtD(date,true)}.`}
+ DYS.add=false;DYS.edit=null;dyAfter()});
 
 /* ---------- TitleTrace (land title investigation) ---------- */
 const TKINDS=['Indenture','Lease','Deed of assignment','Site plan','Search report','Land certificate','Consent','Receipt','Statutory declaration','Power of attorney','Court process','Correspondence','Other'];
@@ -1689,7 +1829,7 @@ function route(){let k=(location.hash||'#overview').slice(1);if(k==='challenge'&
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===v));
  const on=document.querySelector('nav a.on');if(on)on.parentNode.scrollLeft=on.offsetLeft-12}
-function pick(id){M=matters.find(m=>m.id===id)||matters[0];try{localStorage.setItem('lexora-m',M.id)}catch(e){}turns=[];render()}
+function pick(id){M=matters.find(m=>m.id===id)||matters[0];try{localStorage.setItem('lexora-m',M.id)}catch(e){}turns=[];DYS={add:false,edit:null,out:null,msg:''};render()}
 function setType(){const A=AREAS[$('#f-type').value]||AREAS.civil,ty=A.ty;$('#f-side').innerHTML=A.sides.map(s=>`<option>${esc(s)}</option>`).join('');$('#f-court-l').textContent=ty==='title'?'Property location':ty==='adv'?'Company, project or subject (optional)':'Court';$('#f-court').placeholder=ty==='title'?'e.g. Plot 12, Oyarifa, Accra (site plan no. if known)':A.court;$('#f-name').placeholder=ty==='title'?'e.g. Purchase of Plot 12, Oyarifa':A.name;$('#f-desc').placeholder=A.desc||'e.g. Purchase of a residential plot for the client'}
 function openNew(){setType();cfFormReset();$('#f-local').closest('label').hidden=!CL.ok;$('#modal').classList.add('on');$('#f-name').focus()}
 
@@ -2133,6 +2273,7 @@ function matterBrief(q){if(!M)return'';const a=M.analysis,lines=[`Open matter: $
  if(M.type==='adv'&&M.checklist)lines.push('Checklist still open: '+M.checklist.filter(c=>c.s==='todo'||c.s==='issue').map(c=>c.t).join('; '));
  if(civilTT(M))lines.push('Court rules chosen for this matter: '+RULESETS[(M.dl&&M.dl.rules)||'r26']);
  const dls=allDeadlines(M);lines.push(dls.length?'Deadlines LEXORA has for this matter (today is '+fmtD(todayS(),true)+'):\n'+dls.map(x=>`- ${x.title}: ${fmtD(x.date,true)}${x.done?' (done)':' ('+(daysTo(x.date)<0?-daysTo(x.date)+' days overdue':daysTo(x.date)+' days from today')+')'}. Basis: ${x.basis}`).join('\n'):'No deadlines have been entered for this matter yet.');
+ const dyl=(M.diary||[]).slice().sort(dyCmp).slice(-12);if(dyl.length)lines.push('Court diary for this matter:\n'+dyl.map(e=>`- ${fmtD(e.date,true)}${e.time?' '+e.time:''}: ${e.purpose||'court date'}${e.court?' at '+e.court:''}${e.outcome?'. What happened: '+e.outcome:e.date<todayS()?'. Outcome not recorded':''}${e.next?'. Adjourned to '+fmtD(e.next,true)+(e.nextFor?' for '+e.nextFor:''):''}`).join('\n'));
  const ex=M.docs&&M.docs.some(d=>d.text)?retrieve(q,14000):[];if(ex.length)lines.push('Excerpts from the case file that may be relevant:\n'+ex.map(x=>`[${x.doc}${x.page?' p.'+x.page:''}] ${x.s}`).join('\n---\n'));
  return lines.join('\n')}
 function botAdd(cls,html){const c=$('#botlog');c.insertAdjacentHTML('beforeend',`<div class="msg ${cls}">${html}</div>`);c.scrollTop=c.scrollHeight;return c.lastElementChild}
@@ -3234,7 +3375,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-citcase]')
 $('#resb').addEventListener('click',openRes);$('#cmpb').addEventListener('click',openCmp);$('#cmpx').addEventListener('click',()=>$('#cmpm').classList.remove('on'));$('#resx').addEventListener('click',()=>$('#resm').classList.remove('on'));
 $('#resm').addEventListener('click',e=>{if(e.target.id==='resm')$('#resm').classList.remove('on')});
 let escDr=false;addEventListener('keydown',e=>{if(e.key==='Escape')escDr=dr.classList.contains('on')},true);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#cmpm').classList.remove('on');$('#bkm').classList.remove('on');$('#cfm').classList.remove('on');$('#stm').classList.remove('on');$('#knm').classList.remove('on')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#cmpm').classList.remove('on');$('#bkm').classList.remove('on');$('#cfm').classList.remove('on');$('#dym').classList.remove('on');$('#stm').classList.remove('on');$('#knm').classList.remove('on')}});
 knWire();$('#knbtn').addEventListener('click',openKn);$('#knx').addEventListener('click',()=>$('#knm').classList.remove('on'));$('#knm').addEventListener('click',e=>{if(e.target.id==='knm')$('#knm').classList.remove('on')});
 document.querySelectorAll('.shost').forEach(sWire);sLoaded.then(sAll);
 $('#stb').addEventListener('click',openStrat);$('#stx').addEventListener('click',()=>$('#stm').classList.remove('on'));
