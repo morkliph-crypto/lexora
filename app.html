@@ -213,6 +213,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .wnew{font-size:12px;font-weight:700;color:#c8102e}.wsum{margin:8px 0;font-size:14.5px;line-height:1.55}.wsum p{margin:0 0 6px}.wsum ul{margin:0 0 6px;padding-left:20px}
 .whit{background:#fff4d6;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px}.whit button,.wlaw button{background:none;border:0;padding:0;font:inherit;color:#1a4fa0;text-decoration:underline;cursor:pointer}
 .wbadge.wamb{background:#f2b705;color:#3a2a00;margin-left:4px}.wck,.whit button.wck{background:none;border:1px solid #c9a227;border-radius:6px;padding:1px 7px;font:inherit;font-size:12.5px;color:#5a4300;cursor:pointer;margin-left:4px;white-space:nowrap}.wck:hover,.whit button.wck:hover{background:#fff4d6}
+#bkw .card{margin-bottom:14px}.bkopt{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.bkpw{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bkpw label{display:flex;flex-direction:column;gap:4px;font-size:14px;min-width:0}.bkpw input{width:100%;max-width:100%}
+@media(max-width:600px){.bkpw{grid-template-columns:1fr}}
+.bkpick{border-top:1px solid #e2e5ea;margin-top:12px;padding-top:10px}.bkrow{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #eee;padding:8px 0;flex-wrap:wrap}.bkrow>div{min-width:0;overflow-wrap:anywhere}.bkcl{color:#7a5200}
 .cpair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cside{display:flex;flex-direction:column;gap:6px;min-width:0}.cside select{width:100%;max-width:100%}.cfile{align-self:flex-start;cursor:pointer}.cpick{word-break:break-word}
 @media(max-width:700px){.cpair{grid-template-columns:1fr}}
 .cmk{font-size:15px;line-height:1.6}.cmk p{margin:0 0 10px}.cmk del,.ckey:is(del){background:#fde4e1;color:#a3160b;text-decoration:line-through}.cmk ins,.ckey:is(ins){background:#e3ecfa;color:#1a4fa0;text-decoration:underline;text-decoration-thickness:1.5px}
@@ -266,7 +269,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#e8251a"/><path d="M9 7v16h12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="10" r="2.6" fill="#fff"/></svg><div>LEXORA<small id="sub">Litigation</small></div></div>
   <div class="mpick"><label for="msel">Matter</label><select id="msel"></select><button id="newm" type="button">New matter</button></div>
   <nav id="nav"></nav>
-  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
+  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
   <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm's own API key, only when you analyse or ask.</span> Always check findings against the source.</div>
 </aside>
 <main>
@@ -439,6 +442,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="rhead"><div><h2 id="cmph" style="margin:0">Compare files</h2><p class="note" style="margin:4px 0 0">Compare any two files, without a matter. Inside a matter, use Compare versions there to pick from its documents.</p></div><button type="button" class="x" id="cmpx" aria-label="Close">×</button></div>
   <div class="chost" data-ch="gen"></div>
 </form></div>
+<div class="modal" id="bkm" role="dialog" aria-modal="true" aria-labelledby="bkh"><form id="bkf" style="width:min(680px,100%)" onsubmit="return false">
+  <div class="rhead"><div><h2 id="bkh" style="margin:0">Back up or move matters</h2><p class="note" style="margin:4px 0 0">Your matters live only in this browser. Save them to a locked file to keep a copy, or to open them on another computer or hand a matter to a colleague.</p></div><button type="button" class="x" id="bkx" aria-label="Close">×</button></div>
+  <div id="bkw"></div>
+</form></div>
 <div class="modal" id="stm" role="dialog" aria-modal="true" aria-labelledby="sth"><form id="stf" style="width:min(920px,100%)" onsubmit="return false">
   <div class="rhead"><div><h2 id="sth" style="margin:0">Strategy</h2><p class="note" style="margin:4px 0 0">For a set of facts you type in. To work from a case file, use the Strategy tab inside the matter.</p></div><button type="button" class="x" id="stx" aria-label="Close">×</button></div>
   <div class="shost" data-sh="gen"></div>
@@ -605,7 +612,7 @@ function save(){if(!M||M.sample)return;const m=M;m.updated=Date.now();clearTimeo
 // Head doc: data/users/<uid>/<matterId> {u:updated, n:parts, p:part0, del?}; other parts and document texts in .../<matterId>/x
 const CL={db:null,uid:null,ok:false,state:'local',msg:''};const CHUNK=60000;const cTimers={},cChains={},cSent={};
 function cloudStatus(){const el=$('#cloud');if(!el)return;const s=M&&M.localOnly?'only':CL.state;
- const T={local:['This computer only','Sign in to claude.ai to save matters to your account.'],checking:['Connecting to your account…',''],ok:['Saved to your Claude account','Open LEXORA signed in on any computer to see your matters.'],saving:['Saving to your account…',''],only:['This computer only','You chose to keep this matter off your account.'],err:['Not saved to your account',CL.msg],site:['Saved in this browser','Your matters stay on this computer, in this browser. Back up important work by keeping your original files.'],ro:['Saved in this browser','Your matters stay on this computer, in this browser. Nobody else can see them, including whoever shared LEXORA with you.']}[s]||['',''];
+ const T={local:['This computer only','Sign in to claude.ai to save matters to your account.'],checking:['Connecting to your account…',''],ok:['Saved to your Claude account','Open LEXORA signed in on any computer to see your matters.'],saving:['Saving to your account…',''],only:['This computer only','You chose to keep this matter off your account.'],err:['Not saved to your account',CL.msg],site:['Saved in this browser','Your matters stay on this computer, in this browser. To keep a copy or move to another computer, use Back up or move in the menu.'],ro:['Saved in this browser','Your matters stay on this computer, in this browser. Nobody else can see them, including whoever shared LEXORA with you.']}[s]||['',''];
  el.innerHTML=`<b>${esc(T[0])}</b>${T[1]?`<span>${esc(T[1])}</span>`:''}`;el.dataset.s=s}
 function strip(m){const o={...m};delete o.blobs;o.docs=(m.docs||[]).map(d=>{const c={...d};delete c.text;delete c.prog;c.tl=(d.text||'').length;return c});return JSON.stringify(o)}
 function parts(s){const a=[];for(let i=0;i<s.length||i===0;i+=CHUNK)a.push(s.slice(i,i+CHUNK));return a}
@@ -1290,8 +1297,9 @@ function cWord(r){const L=['# Comparison of two versions',`^ Earlier version: ${
   if(R.minor.length)L.push('Minor changes (wording, spelling or numbering): '+R.minor.join(', ')+'.','');L.push('This review was prepared by Claude from the changed wording only. It is not advice.','')}
  L.push('## The changes');r.blocks.filter(b=>b.c).forEach(b=>{L.push(`**Change ${b.n}**`+(b.t.length?' ('+b.t.map(k=>(CTAGS.find(z=>z[0]===k)||[])[1]).join(', ')+')':''),...opsLines(b.c),'')});
  L.push('LEXORA compares the words only, not formatting. Check every change against the documents themselves before relying on this comparison.');return L.join('\n')}
-async function saveWord(blob,name,btn){if(HOSTED){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);flashBtn(btn,'Word file saved');return}
- if(DLC){try{await DLC.save({filename:name,data:blob});flashBtn(btn,'Word file saved');return}catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited')){flashBtn(btn,'Not saved');return}}}flashBtn(btn,'Downloads are off here')}
+const saveWord=(blob,name,btn)=>saveFile(blob,name,btn,'Word file saved').catch(()=>{});
+async function saveFile(blob,name,btn,ok){if(HOSTED){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);flashBtn(btn,ok);return}
+ if(DLC){try{await DLC.save({filename:name,data:blob});flashBtn(btn,ok);return}catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited')){flashBtn(btn,'Not saved');throw new Error('The download was not allowed.')}}}flashBtn(btn,'Downloads are off here');throw new Error('Downloads are not available here.')}
 async function cFile(h,k,f){const s=cst(h);if(!f)return;s.busy='Reading '+f.name+'…';s.msg='';renderCmp(h);
  try{const r=await readAnyFile(f,(a,z,n)=>{s.busy=progMsg(a,z,n);const st=cHost(h)&&cHost(h).querySelector('[role=status]');if(st)st.textContent=s.busy});
   if(!String(r.text||'').trim())throw new Error('No text could be read from it.');s[k]={name:f.name,text:r.text,ocr:!!r.ocr}}
@@ -1309,6 +1317,74 @@ document.addEventListener('click',e=>{const t=e.target.closest('.chost [data-c]'
  else if(c==='save'){const m=matters.find(x=>x.id===cHost(h).querySelector('[data-c="mto"]').value);if(cSaveRec(m,JSON.parse(JSON.stringify(s.res))))flashBtn(t,'Saved to '+m.name.slice(0,30))}
  else if(c==='open'){const r=(M.cmps||[]).find(x=>x.id===t.dataset.cid);if(r){s.res=r;s.view='chg';s.tag='';renderCmp(h);cHost(h).querySelector('.cmres').scrollIntoView({block:'start'})}}
  else if(c==='del'){if(!confirm('Delete this saved comparison? The documents themselves are not affected.'))return;M.cmps=(M.cmps||[]).filter(x=>x.id!==t.dataset.cid);if(s.res&&s.res.id===t.dataset.cid)s.res=null;save();renderCmp(h)}});
+
+/* ---------- Backup: matters in one password-protected file, to keep or to open on another computer ---------- */
+// AES-GCM with a key from the password (PBKDF2, SHA-256). The file holds the matters, their original files and all work on them.
+// Nothing about the matters is readable without the password; the header holds only the format, salt, nonce and count.
+const BKM='LEXORA-BACKUP-1\n',BKIT=310000;let BK={pending:null,msgS:'',msgO:'',busy:false};
+async function bkKey(pw,salt,iter){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+const b64e=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function bkGz(u,on){if(!window.CompressionStream)return u;const s=new Blob([u]).stream().pipeThrough(on?new CompressionStream('gzip'):new DecompressionStream('gzip'));return new Uint8Array(await new Response(s).arrayBuffer())}
+function bkPack(list){const bins=[];const walk=v=>{if(v instanceof ArrayBuffer){bins.push(new Uint8Array(v));return{$bin:bins.length-1}}
+  if(ArrayBuffer.isView(v)){bins.push(new Uint8Array(v.buffer,v.byteOffset,v.byteLength));return{$bin:bins.length-1,$t:v.constructor.name}}
+  if(Array.isArray(v))return v.map(walk);if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v))o[k]=walk(v[k]);return o}return v};
+ const ms=list.map(walk),js=new TextEncoder().encode(JSON.stringify({app:'LEXORA',v:1,made:Date.now(),matters:ms,bins:bins.map(b=>b.byteLength)}));
+ const out=new Uint8Array(4+js.length+bins.reduce((a,b)=>a+b.byteLength,0));new DataView(out.buffer).setUint32(0,js.length);out.set(js,4);let o=4+js.length;for(const b of bins){out.set(b,o);o+=b.byteLength}return out}
+function bkUnpack(u){const n=new DataView(u.buffer,u.byteOffset,u.byteLength).getUint32(0),j=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n)));if(j.app!=='LEXORA'||!Array.isArray(j.matters))throw new Error('bad');
+ const bins=[];let o=4+n;for(const L of j.bins||[]){bins.push(u.slice(o,o+L));o+=L}
+ const T={Uint8Array,Int8Array,Uint16Array,Int16Array,Uint32Array,Int32Array,Float32Array,Float64Array,Uint8ClampedArray};
+ const walk=v=>{if(Array.isArray(v))return v.map(walk);if(v&&typeof v==='object'){if(typeof v.$bin==='number'&&Object.keys(v).every(k=>k==='$bin'||k==='$t')){const b=bins[v.$bin];if(!b)throw new Error('bad');return v.$t?new (T[v.$t]||Uint8Array)(b.buffer):b.buffer}const o={};for(const k of Object.keys(v))o[k]=walk(v[k]);return o}return v};
+ return{made:j.made,matters:j.matters.map(walk)}}
+async function bkMake(list,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),gz=!!window.CompressionStream;
+ const plain=await bkGz(bkPack(list),gz),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await bkKey(pw,salt,BKIT),plain));
+ return new Blob([BKM,JSON.stringify({v:1,salt:b64e(salt),iv:b64e(iv),iter:BKIT,gz,n:list.length})+'\n',ct],{type:'application/octet-stream'})}
+async function bkRead(buf,pw){const u=new Uint8Array(buf),m=new TextEncoder().encode(BKM);if(u.length<m.length+10||m.some((c,i)=>u[i]!==c))throw new Error('notbk');
+ const nl=u.indexOf(10,m.length);if(nl<0)throw new Error('notbk');let h;try{h=JSON.parse(new TextDecoder().decode(u.subarray(m.length,nl)))}catch(e){throw new Error('notbk')}
+ if(h.v!==1)throw new Error('newer');let plain;try{plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(h.iv)},await bkKey(pw,b64d(h.salt),h.iter||BKIT),u.subarray(nl+1)))}catch(e){throw new Error('pw')}
+ if(h.gz){if(!window.DecompressionStream)throw new Error('browser');plain=await bkGz(plain,false)}return bkUnpack(plain)}
+const bkErr=e=>({notbk:'That is not a LEXORA backup file.',pw:'The password is not right, or the file is damaged.',newer:'This backup was made by a newer LEXORA. Reload the page and try again.',browser:'This browser cannot open compressed backups. Use an up-to-date Chrome, Edge, Safari or Firefox.'})[e&&e.message]||'Could not open the backup: '+((e&&e.message)||e);
+const bkSize=list=>list.reduce((a,m)=>a+Object.values(m.blobs||{}).reduce((x,b)=>x+(b&&b.byteLength||0),0),0);
+const mb=n=>n<1e6?Math.max(1,Math.round(n/1e3))+' KB':(n/1e6).toFixed(n<1e7?1:0)+' MB';
+const bkWhen=t=>t?new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'unknown';
+function bkRender(){const el=$('#bkw');if(!el)return;const own=matters.filter(m=>!m.sample),cur=M&&!M.sample?M:null;let last=null;try{last=+localStorage.getItem('lexora-bk-last')||null}catch(e){}
+ let x=`<div class="card"><h3 style="margin-top:0">Save a backup</h3>${own.length?`<div class="bkopt"><label class="chk"><input type="radio" name="bkw" value="one"${cur?' checked':' disabled'}> This matter${cur?': <b>'+esc(cur.name)+'</b>':' (open one of your own matters first)'}</label><label class="chk"><input type="radio" name="bkw" value="all"${cur?'':' checked'}> All my matters on this computer (${own.length})</label></div>
+  <div class="bkpw"><label>Password for the file<input type="password" id="bkp1" autocomplete="new-password" minlength="8"></label><label>Type it again<input type="password" id="bkp2" autocomplete="new-password"></label></div>
+  <div class="row" style="gap:8px;align-items:center;margin-top:10px"><button type="button" class="btn red" id="bksave"${BK.busy?' disabled':''}>Save backup file</button><span class="note" role="status" id="bkms">${esc(BK.msgS)}</span></div>
+  <p class="note">The file holds the documents and original files, the analysis, chronology, notes, strategies, drafts and comparisons. It is locked with the password: anyone with both the file and the password can open it. Give the password separately, for example by phone, not in the same email. <b>If the password is lost, the file cannot be opened.</b> LEXORA cannot recover it.</p>
+  <p class="note">Not included: your AI key, firm precedents, court money limits and public holidays. Set those up again on the other computer.${last?' Last backup saved on this computer: '+esc(bkWhen(last))+'.':''}</p>`:'<p class="note">You have no matters of your own yet. Sample matters are not backed up.</p>'}</div>
+ <div class="card"><h3 style="margin-top:0">Open a backup</h3><div class="bkpw"><label>Backup file<input type="file" id="bkfile" accept=".lexora"></label><label>Its password<input type="password" id="bkp3" autocomplete="off"></label></div>
+  <div class="row" style="gap:8px;align-items:center;margin-top:10px"><button type="button" class="btn" id="bkopen"${BK.busy?' disabled':''}>Open</button><span class="note" role="status" id="bkmo">${esc(BK.msgO)}</span></div>${bkPickHtml()}</div>`;
+ el.innerHTML=x}
+function bkPickHtml(){const P=BK.pending;if(!P)return'';
+ return`<div class="bkpick"><p><b>${P.matters.length} matter${P.matters.length===1?'':'s'} in this backup</b>, saved ${esc(bkWhen(P.made))}. Choose what to do with each.</p>${P.matters.map((m,i)=>{const here=matters.find(x=>x.id===m.id&&!x.sample);const nd=(m.docs||[]).length;
+  return`<div class="bkrow"><div><b>${esc(m.name)}</b><div class="note">${nd} document${nd===1?'':'s'} · last changed ${esc(bkWhen(m.updated))}</div>${here?`<div class="note bkcl">Already on this computer, last changed ${esc(bkWhen(here.updated))}${(here.updated||0)>(m.updated||0)?' (newer than the backup)':(here.updated||0)<(m.updated||0)?' (older than the backup)':''}.</div>`:''}</div>
+  <select data-bk="${i}" aria-label="What to do with ${esc(m.name)}">${here?`<option value="both">Keep both</option><option value="replace">Replace the copy on this computer</option><option value="skip">Skip</option>`:`<option value="add">Add it</option><option value="skip">Skip</option>`}</select></div>`}).join('')}
+  <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn red" id="bkapply">Add to this computer</button><button type="button" class="btn ghost" id="bkcancel">Cancel</button></div></div>`}
+async function bkSaveRun(btn){const pick=(document.querySelector('#bkw input[name=bkw]:checked')||{}).value,p1=$('#bkp1').value,p2=$('#bkp2').value,st=$('#bkms');
+ const list=pick==='one'?[M].filter(m=>m&&!m.sample):matters.filter(m=>!m.sample);
+ if(!list.length){st.textContent='Choose what to back up.';return}if(p1.length<8){st.textContent='Use a password of at least 8 characters.';return}if(p1!==p2){st.textContent='The two passwords are not the same.';return}
+ const sz=bkSize(list);if(sz>300e6&&!confirm(`The original files come to about ${mb(sz)}. The backup will be large and may take a while. Continue?`))return;
+ btn.disabled=true;st.textContent='Locking the file…';
+ try{const blob=await bkMake(list,p1),d=new Date().toISOString().slice(0,10),name=`LEXORA backup - ${list.length===1&&pick==='one'?'1 matter':list.length+' matters'} - ${d}.lexora`;
+  await saveFile(blob,name,btn,'Backup saved');try{localStorage.setItem('lexora-bk-last',String(Date.now()))}catch(e){}
+  BK.msgS=`Saved ${name} (${mb(blob.size)}).`;$('#bkp1').value='';$('#bkp2').value='';st.textContent=BK.msgS}
+ catch(e){st.textContent='Could not make the backup: '+((e&&e.message)||e)}btn.disabled=false}
+async function bkOpenRun(btn){const f=$('#bkfile').files[0],pw=$('#bkp3').value,st=$('#bkmo');if(!f){st.textContent='Choose the backup file.';return}if(!pw){st.textContent='Type the password.';return}
+ btn.disabled=true;st.textContent='Unlocking…';
+ try{BK.pending=await bkRead(await f.arrayBuffer(),pw);BK.msgO='';if(!BK.pending.matters.length)throw new Error('The backup is empty.');bkRender()}
+ catch(e){BK.pending=null;st.textContent=bkErr(e);btn.disabled=false}}
+function bkApply(){const P=BK.pending;if(!P)return;let first=null,n=0;const now=Date.now();
+ P.matters.forEach((m,i)=>{const act=(document.querySelector(`#bkw [data-bk="${i}"]`)||{}).value||'skip';if(act==='skip')return;
+  delete m.sample;delete m.del;m.updated=now+i;
+  if(act==='both'){m.id='m'+now.toString(36)+i;m.name=m.name+' (from backup)';m.created=now+i}
+  const at=matters.findIndex(x=>x.id===m.id&&!x.sample);if(at>=0)matters[at]=m;else matters.splice(SAMPLES.length,0,m);
+  idb('readwrite',s=>s.put(m)).catch(()=>{});cloudSave(m);n++;if(!first)first=m.id});
+ BK.pending=null;try{pdfCache={}}catch(e){}if(!n){BK.msgO='Nothing was added.';bkRender();return}
+ pick(first);BK.msgO=`${n} matter${n===1?'':'s'} added to this computer.`;bkRender();watchState()}
+function openBk(){BK.msgS='';BK.msgO='';BK.pending=null;$('#bkm').classList.add('on');bkRender()}
+$('#bkw').addEventListener('click',e=>{const t=e.target;if(t.id==='bksave')bkSaveRun(t);else if(t.id==='bkopen')bkOpenRun(t);else if(t.id==='bkapply')bkApply();else if(t.id==='bkcancel'){BK.pending=null;bkRender()}});
+$('#bkb').addEventListener('click',openBk);$('#bkx').addEventListener('click',()=>$('#bkm').classList.remove('on'));
 
 /* ---------- TitleTrace (land title investigation) ---------- */
 const TKINDS=['Indenture','Lease','Deed of assignment','Site plan','Search report','Land certificate','Consent','Receipt','Statutory declaration','Power of attorney','Court process','Correspondence','Other'];
@@ -3038,7 +3114,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-citcase]')
 $('#resb').addEventListener('click',openRes);$('#cmpb').addEventListener('click',openCmp);$('#cmpx').addEventListener('click',()=>$('#cmpm').classList.remove('on'));$('#resx').addEventListener('click',()=>$('#resm').classList.remove('on'));
 $('#resm').addEventListener('click',e=>{if(e.target.id==='resm')$('#resm').classList.remove('on')});
 let escDr=false;addEventListener('keydown',e=>{if(e.key==='Escape')escDr=dr.classList.contains('on')},true);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#cmpm').classList.remove('on');$('#stm').classList.remove('on');$('#knm').classList.remove('on')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#cmpm').classList.remove('on');$('#bkm').classList.remove('on');$('#stm').classList.remove('on');$('#knm').classList.remove('on')}});
 knWire();$('#knbtn').addEventListener('click',openKn);$('#knx').addEventListener('click',()=>$('#knm').classList.remove('on'));$('#knm').addEventListener('click',e=>{if(e.target.id==='knm')$('#knm').classList.remove('on')});
 document.querySelectorAll('.shost').forEach(sWire);sLoaded.then(sAll);
 $('#stb').addEventListener('click',openStrat);$('#stx').addEventListener('click',()=>$('#stm').classList.remove('on'));
