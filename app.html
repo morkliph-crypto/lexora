@@ -305,6 +305,25 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .botlog{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}.bot .presets{margin:0}.bot .chip{font-size:13.5px}
 .bot .ask{padding:10px;border-top:1px solid var(--line);margin:0}.bot .msg{font-size:14.5px;padding:10px 14px}.bot .msg.q{max-width:88%}.src{margin-top:8px;font-size:13px;color:var(--mute)}.src ul{padding-left:18px;margin:4px 0 0}
 @media(max-width:600px){.bot{right:0;bottom:0;width:100%;height:100%;border-radius:0}.botb{right:12px;bottom:12px;padding:12px 14px}.botb span{display:none}.dlt .act{white-space:normal}}
+.radar{border:1px solid #2a2f35;border-radius:14px;padding:10px 10px 8px;background:#121518}
+.rhd{display:flex;justify-content:space-between;align-items:baseline;gap:6px;white-space:nowrap;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8d979f;font-weight:600}.rhd small{letter-spacing:0;text-transform:none;font-weight:500;color:#c9d1d7;font-size:12px}
+.rdisc{position:relative;display:block;width:168px;height:168px;margin:8px auto 6px;border:0;padding:0;background:none;cursor:pointer;border-radius:50%}
+.rdisc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rsweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(232,37,26,0) 0deg,rgba(232,37,26,0) 290deg,rgba(232,37,26,.08) 320deg,rgba(232,37,26,.42) 360deg);animation:rspin 4.5s linear infinite;pointer-events:none}
+.rsweep::after{content:"";position:absolute;left:50%;top:0;width:1.5px;height:50%;background:linear-gradient(#ff5a4e,rgba(255,90,78,.1));transform:translateX(-50%)}
+@keyframes rspin{to{transform:rotate(360deg)}}
+.rdot{cursor:pointer;transition:r .15s}.rdot:hover{r:5.2}
+.rdot.v{fill:#ff4d40}.rdot.u{fill:#121518;stroke:#f5b324;stroke-width:1.8}
+.rdot.n{animation:rping 1.6s ease-out infinite}
+@keyframes rping{0%{stroke:#fff;stroke-width:4px;stroke-opacity:.9}100%{stroke-width:12px;stroke-opacity:0}}
+.rdot.u.n{animation:rpingu 1.6s ease-out infinite}@keyframes rpingu{0%{stroke-width:1.8px}50%{stroke-width:5px}100%{stroke-width:1.8px}}
+.rleg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.rleg button{border:1px solid #2f353b;background:#191d21;color:#dbe2e7;border-radius:99px;font:inherit;font-size:12px;padding:2px 8px;cursor:pointer;min-height:26px}.rleg button:hover,.rleg button:focus-visible{border-color:#ff5a4e;color:#fff}.rleg b{color:#ff7a70;font-weight:700;margin-left:3px}
+.rkey{display:flex;gap:10px;font-size:11.5px;color:#8d979f;margin-top:6px;flex-wrap:wrap}.rkey i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}.rkey .kv{background:#ff4d40}.rkey .ku{border:1.8px solid #f5b324;width:5px;height:5px}
+.rmini{display:none;width:16px;height:16px;border-radius:50%;margin-right:6px;vertical-align:-3px;background:conic-gradient(from 0deg,transparent 0 280deg,#ff5a4e 360deg),#1d2226;border:1px solid #3a4148;animation:rspin 3s linear infinite}
+@media(max-width:860px){.radar{display:none!important}.rmini{display:inline-block}}
+@media(prefers-reduced-motion:reduce){.rsweep,.rmini,.rdot.n,.rdot.u.n{animation:none}}
+.wunv{font-size:12px;font-weight:700;color:#8a5a00;background:#fff4d6;border-radius:99px;padding:2px 8px}.wunvn{margin:6px 0;padding:8px 10px;border-radius:8px;background:light-dark(#fff8e6,#2e2610);color:light-dark(#6b4a00,#f2d58a);font-size:13.5px}
+.wk.reg{background:#e6f4ee;color:#155c3b}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -314,7 +333,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#e8251a"/><path d="M9 7v16h12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="10" r="2.6" fill="#fff"/></svg><div>LEXORA<small id="sub">Litigation</small></div></div>
   <div class="mpick"><label for="msel">Matter</label><select id="msel"></select><button id="newm" type="button">New matter</button></div>
   <nav id="nav"></nav>
-  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="dyb">Court diary<b id="dyn" class="wbadge" hidden></b><b id="dyna" class="wbadge wamb" hidden></b></button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="plb">Pleadings check</button><button type="button" id="cob">Company filings<b id="cobn" class="wbadge" hidden></b></button><button type="button" id="cfb" data-cfopen="new">Conflict check</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
+  <div class="radar" id="radar" hidden><div class="rhd"><span>Watch radar</span><small id="radn"></small></div><button type="button" class="rdisc" id="rdisc" aria-label="Open What's new: the legal updates LEXORA Watch has found"><svg id="rsvg" viewBox="-100 -100 200 200" aria-hidden="true"></svg><span class="rsweep"></span></button><div class="rleg" id="rleg"></div><div class="rkey"><span><i class="kv"></i>Checked</span><span><i class="ku"></i>Unverified</span></div></div>
+  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="dyb">Court diary<b id="dyn" class="wbadge" hidden></b><b id="dyna" class="wbadge wamb" hidden></b></button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="plb">Pleadings check</button><button type="button" id="cob">Company filings<b id="cobn" class="wbadge" hidden></b></button><button type="button" id="cfb" data-cfopen="new">Conflict check</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden><span class="rmini" aria-hidden="true"></span>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
   <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm's own API key, only when you analyse or ask.</span> Always check findings against the source.</div>
 </aside>
 <main>
@@ -852,18 +872,36 @@ function acctState(){if(!ACCT())return;$('#acctsb').textContent=ACC&&ACC.email?'
 
 /* ---------- LEXORA Watch: new Acts, instruments, Bills and judgments, posted by LEXORA ----------
    Updates are public legal information. Checking them against matters happens here, in the browser. */
-const WKIND={act:'New Act',li:'Legislative Instrument',ci:'Constitutional Instrument',ei:'Executive Instrument',bill:'Bill in Parliament',judgment:'Judgment',amendment:'Amendment',repeal:'Repeal',commencement:'Comes into force',other:'Update'};
-const WGRP={act:'leg',li:'leg',ci:'leg',ei:'leg',bill:'bill',judgment:'judgment',amendment:'change',repeal:'change',commencement:'change',other:'leg'};
-const WFIL=[['all','All'],['mine','Affecting my matters'],['leg','New legislation'],['change','Changes to existing laws'],['bill','Bills'],['judgment','Judgments']];
+const WKIND={act:'New Act',li:'Legislative Instrument',ci:'Constitutional Instrument',ei:'Executive Instrument',bill:'Bill in Parliament',judgment:'Judgment',amendment:'Amendment',repeal:'Repeal',commencement:'Comes into force',directive:'Regulator directive',notice:'Regulator notice',consultation:'Public consultation',other:'Update'};
+const WGRP={act:'leg',li:'leg',ci:'leg',ei:'leg',bill:'bill',judgment:'judgment',amendment:'change',repeal:'change',commencement:'change',directive:'reg',notice:'reg',consultation:'reg',other:'leg'};
+const WFIL=[['all','All'],['mine','Affecting my matters'],['leg','New legislation'],['change','Changes to existing laws'],['bill','Bills'],['judgment','Judgments'],['reg','Regulators'],['unv','Unverified']];
+const RAREA=[['civil','Civil'],['criminal','Criminal'],['family','Family'],['employment','Employment'],['land','Land'],['corporate','Corporate'],['tax','Tax'],['finance','Banking & insurance'],['regulatory','Regulatory'],['intl','International'],['advisory','Advisory']];
+const RAN=Object.fromEntries(RAREA),uAreas=u=>{const a=(u.areas||[]).filter(x=>RAN[x]);return a.length?a:['advisory']},isUnv=u=>u.status==='draft';
 let WATCH=null,watchP=null,watchF='all',watchPrev=new Set();
 const watchSeen=v=>{try{if(v===undefined)return new Set(JSON.parse(localStorage.getItem('lexora-watch-seen')||'[]'));localStorage.setItem('lexora-watch-seen',JSON.stringify([...v].slice(-3000)))}catch(e){return new Set()}};
 async function loadWatch(){
- try{const c=await sbc();const {data,error}=await c.from('updates').select('id,kind,title,citation,pub_date,effective,summary,areas,laws,keywords,source_name,source_url').eq('status','published').order('pub_date',{ascending:false}).limit(500);if(error)throw error;WATCH=data||[];try{localStorage.setItem('lexora-watch',JSON.stringify(WATCH))}catch(e){}}
+ try{const c=await sbc(),F='id,kind,title,citation,pub_date,effective,summary,areas,laws,keywords,source_name,source_url';let r=await c.from('updates').select(F+',status,origin').or('status.eq.published,and(status.eq.draft,origin.eq.watch)').order('pub_date',{ascending:false}).limit(500);
+ if(r.error)r=await c.from('updates').select(F).eq('status','published').order('pub_date',{ascending:false}).limit(500);const {data,error}=r;if(error)throw error;WATCH=data||[];try{localStorage.setItem('lexora-watch',JSON.stringify(WATCH))}catch(e){}}
  catch(e){try{WATCH=JSON.parse(localStorage.getItem('lexora-watch')||'null')}catch(x){WATCH=null}}
  watchState();if(M){addWatchCard();fillMsel()}}
-function watchState(){const b=$('#watchb');if(!b)return;const on=!!(ACCT()&&Array.isArray(WATCH)&&(accessOk()||(ACC&&ACC.owner)));b.hidden=!on;if(!on){$('#watch').classList.remove('on');return}
+function watchState(){const b=$('#watchb');if(!b)return;const on=!!(ACCT()&&Array.isArray(WATCH)&&(accessOk()||(ACC&&ACC.owner)));b.hidden=!on;drawRadar(on);if(!on){$('#watch').classList.remove('on');return}
  const seen=watchSeen(),n=WATCH.filter(u=>!seen.has(u.id)).length,nb=$('#watchn');nb.hidden=!n;nb.textContent=n>99?'99+':String(n);
  const am=watchAlerts().size,ab=$('#watcha');ab.hidden=!am;ab.textContent=am+' matter'+(am===1?'':'s');b.title=am?`Updates may affect ${am} of your matters. Open a matter to see them.`:''}
+// ---- Watch radar: one sector per area of law; a dot for each update (newest nearest the centre)
+const rHash=t=>{let h=2166136261;for(const ch of String(t))h=Math.imul(h^ch.charCodeAt(0),16777619);return(h>>>0)/4294967296};
+function drawRadar(on){const p=$('#radar');if(!p)return;p.hidden=!on;if(!on)return;
+ const seen=watchSeen(),now=Date.now(),n=RAREA.length,step=2*Math.PI/n,recent=WATCH.filter(u=>(now-Date.parse(u.pub_date||0))/864e5<=180);
+ let g='<circle r="96" fill="#0f1215" stroke="#2c3238"/>'+[72,48,24].map(r=>`<circle r="${r}" fill="none" stroke="#242a30"/>`).join('')+'<circle r="2" fill="#ff5a4e"/>';
+ for(let i=0;i<n;i++){const a=i*step-Math.PI/2;g+=`<line x1="0" y1="0" x2="${(96*Math.cos(a)).toFixed(1)}" y2="${(96*Math.sin(a)).toFixed(1)}" stroke="#20262b"/>`}
+ const cnt={};
+ for(const u of recent)for(const ar of uAreas(u)){const i=RAREA.findIndex(x=>x[0]===ar);cnt[ar]=(cnt[ar]||0)+1;
+  const age=Math.max(0,(now-Date.parse(u.pub_date||0))/864e5),rr=14+Math.min(age,180)/180*76,ang=(i+.15+.7*rHash(u.id+ar))*step-Math.PI/2,
+   cls='rdot '+(isUnv(u)?'u':'v')+(seen.has(u.id)?'':' n');
+  g+=`<circle class="${cls}" r="3.8" cx="${(rr*Math.cos(ang)).toFixed(1)}" cy="${(rr*Math.sin(ang)).toFixed(1)}" data-ru="${esc(u.id)}" data-ra="${ar}"><title>${esc(RAN[ar]+': '+(isUnv(u)?'(unverified) ':'')+u.title)}</title></circle>`}
+ $('#rsvg').innerHTML=g;
+ const nu=WATCH.filter(u=>!seen.has(u.id)).length,uv=WATCH.filter(isUnv).length;
+ $('#radn').textContent=recent.length?`${nu?nu+' new':'Nothing new'}${uv?' · '+uv+' unverified':''}`:'Watching';
+ $('#rleg').innerHTML=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(k=>`<button type="button" data-rarea="${k}">${esc(RAN[k])}<b>${cnt[k]}</b></button>`).join('')||'<span class="note" style="color:#8d979f;font-size:12px">No updates in the last six months yet.</span>'}
 const reEsc=t=>String(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // "Companies Act, 2019 (Act 992)" -> matches "Act 992" / "Act No. 992" and "Companies Act"
 function lawKeys(t){const out=[];t=String(t||'');const m=t.match(/\((Act|L\.\s*I\.|C\.\s*I\.|E\.\s*I\.|N\.\s*R\.\s*C\.\s*D\.|P\.\s*N\.\s*D\.\s*C\.\s*L\.|C\.\s*A\.|N\.\s*L\.\s*C\.\s*D\.)\s*([0-9]+)\)/i);
@@ -884,21 +922,22 @@ function wRefresh(){watchState();if(M){addWatchCard();fillMsel()}if($('#watch').
 const watchLaw=act=>Array.isArray(WATCH)?WATCH.filter(u=>(u.laws||[]).includes(act)):[];
 const whyHit=h=>[...h.law.map(l=>'mentions '+l.replace(/,.*?(\(|$)/,' $1').replace(/\s+/g,' ').trim()),...h.kw.map(k=>`mentions “${k}”`)].join('; ');
 function watchCard(){if(!M||M.sample||!Array.isArray(WATCH)||!WATCH.length)return'';const hs=watchForMatter(M);if(!hs.length)return'';
- return`<div class="card jcard wcard" style="margin-bottom:20px"><div><span class="kick">LEXORA Watch</span><b>${hs.length} legal update${hs.length===1?'':'s'} may affect this matter</b><p class="note" style="margin:2px 0 0">LEXORA found the law or words below in this matter's papers. Read each update and decide whether it matters here.</p><ul>${hs.slice(0,5).map(x=>`<li>${esc(WKIND[x.u.kind]||'Update')}: ${esc(x.u.title)}${x.u.pub_date?' ('+esc(fmtD(x.u.pub_date))+')':''} <span class="note">(${esc(whyHit(x.h))})</span> <button type="button" class="wck" data-wck="${esc(x.u.id)}">I've checked this</button></li>`).join('')}</ul>${hs.length>5?`<p class="note" style="margin:4px 0 0">And ${hs.length-5} more.</p>`:''}</div><button type="button" class="btn ghost sm" data-watch="mine">See the updates</button></div>`}
+ return`<div class="card jcard wcard" style="margin-bottom:20px"><div><span class="kick">LEXORA Watch</span><b>${hs.length} legal update${hs.length===1?'':'s'} may affect this matter</b><p class="note" style="margin:2px 0 0">LEXORA found the law or words below in this matter's papers. Read each update and decide whether it matters here.</p><ul>${hs.slice(0,5).map(x=>`<li>${esc(WKIND[x.u.kind]||'Update')}${isUnv(x.u)?' (unverified)':''}: ${esc(x.u.title)}${x.u.pub_date?' ('+esc(fmtD(x.u.pub_date))+')':''} <span class="note">(${esc(whyHit(x.h))})</span> <button type="button" class="wck" data-wck="${esc(x.u.id)}">I've checked this</button></li>`).join('')}</ul>${hs.length>5?`<p class="note" style="margin:4px 0 0">And ${hs.length-5} more.</p>`:''}</div><button type="button" class="btn ghost sm" data-watch="mine">See the updates</button></div>`}
 function addWatchCard(){const v=$('#v-overview');if(!v||!M)return;const old=v.querySelector('.wcard');if(old)old.remove();const h=watchCard();if(!h)return;
  const at=v.querySelector('.jcard')||v.querySelector('.stats')||v.querySelector('.lede');if(at)at.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('afterbegin',h)}
 function wSum(t){const out=[];let ul=[];const flush=()=>{if(ul.length){out.push('<ul>'+ul.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>');ul=[]}};
  for(const ln of String(t||'').split(/\n+/)){const s=ln.trim();if(!s)continue;const b=s.match(/^[-•*]\s+(.*)/);if(b)ul.push(b[1]);else{flush();out.push(`<p>${esc(s)}</p>`)}}flush();return out.join('')}
 function renderWatch(){if(!Array.isArray(WATCH))return;const q=norm($('#watchq').value||'').trim();const mine=new Map(WATCH.map(u=>[u.id,watchMatters(u)]));
- $('#watchfil').innerHTML=WFIL.map(([k,l])=>`<button type="button" data-wf="${k}" class="${k===watchF?'on':''}">${l}${k==='mine'?` (${[...mine.values()].filter(x=>x.length).length})`:''}</button>`).join('');
- const list=WATCH.filter(u=>(watchF==='all'||(watchF==='mine'?mine.get(u.id).length:WGRP[u.kind]===watchF))&&(!q||norm([u.title,u.citation,u.summary,(u.laws||[]).join(' '),(u.keywords||[]).join(' ')].join(' ')).includes(q)));
+ $('#watchfil').innerHTML=WFIL.map(([k,l])=>`<button type="button" data-wf="${k}" class="${k===watchF?'on':''}">${l}${k==='mine'?` (${[...mine.values()].filter(x=>x.length).length})`:k==='unv'?` (${WATCH.filter(isUnv).length})`:''}</button>`).join('')+(watchF.startsWith('area:')?`<button type="button" data-wf="${esc(watchF)}" class="on">${esc(RAN[watchF.slice(5)]||'Area')}</button>`:'');
+ const list=WATCH.filter(u=>(watchF==='all'||(watchF==='mine'?mine.get(u.id).length:watchF==='unv'?isUnv(u):watchF.startsWith('area:')?uAreas(u).includes(watchF.slice(5)):WGRP[u.kind]===watchF))&&(!q||norm([u.title,u.citation,u.summary,(u.laws||[]).join(' '),(u.keywords||[]).join(' ')].join(' ')).includes(q)));
  $('#watchl').innerHTML=list.length?list.map(u=>{const g=WGRP[u.kind]||'leg',hm=mine.get(u.id);
-  return`<article class="wu"><div class="wtop"><span class="wk ${g}">${esc(WKIND[u.kind]||'Update')}</span>${watchPrev.has(u.id)?'':'<span class="wnew">New</span>'}<span class="note">${esc(fmtD(u.pub_date))}${u.effective?' · In force from '+esc(fmtD(u.effective)):''}</span></div>
-  <h3>${esc(u.title)}</h3>${u.citation?`<div class="note">${esc(u.citation)}</div>`:''}<div class="wsum">${wSum(u.summary)}</div>
+  return`<article class="wu"><div class="wtop"><span class="wk ${g}">${esc(WKIND[u.kind]||'Update')}</span>${isUnv(u)?'<span class="wunv">Unverified</span>':''}${watchPrev.has(u.id)?'':'<span class="wnew">New</span>'}<span class="note">${esc(fmtD(u.pub_date))}${u.effective?' · In force from '+esc(fmtD(u.effective)):''}</span></div>
+  <h3 id="wu-${esc(u.id)}">${esc(u.title)}</h3>${u.citation?`<div class="note">${esc(u.citation)}</div>`:''}${isUnv(u)?'<div class="wunvn">Unverified. LEXORA Watch found this on the official website and an AI wrote the summary. LEXORA has not checked it yet. Read the official source before you rely on it.</div>':''}<div class="wsum">${wSum(u.summary)}</div>
   ${(u.laws||[]).length?`<div class="note"><b>Laws it changes:</b> ${u.laws.map(esc).join('; ')}</div>`:''}
   ${hm.length?`<div class="whit"><b>May affect your matters:</b> ${hm.map(x=>`<button type="button" data-wm="${esc(x.m.id)}">${esc(x.m.name)}</button> <span class="note">(${esc(whyHit(x.h))}${x.done?'; checked':''})</span>${x.done?'':` <button type="button" class="wck" data-wck="${esc(u.id)}" data-wcm="${esc(x.m.id)}">I've checked this</button>`}`).join('; ')}</div>`:''}
   ${u.source_url?`<div class="note" style="margin-top:6px"><a href="${esc(u.source_url)}" target="_blank" rel="noopener">Official source${u.source_name?': '+esc(u.source_name):''}</a></div>`:u.source_name?`<div class="note" style="margin-top:6px">Source: ${esc(u.source_name)}</div>`:''}</article>`}).join(''):`<p class="note" style="padding:12px 0">${WATCH.length?'No updates match.':'No updates have been posted yet. LEXORA will show new laws, Bills and judgments here.'}</p>`}
-function openWatch(f){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPrev=watchSeen();$('#watchq').value='';renderWatch();$('#watch').classList.add('on');
+function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPrev=watchSeen();$('#watchq').value='';renderWatch();$('#watch').classList.add('on');
+ if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
 async function hostedInit(){$('#apib').hidden=false;
  $('#sftext').textContent='Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm\'s own API key, only when you analyse or ask.';
@@ -3647,7 +3686,9 @@ $('#dlw').addEventListener('change',e=>{if(!M||M.sample)return;const dl=dlOf(M),
  if(t.dataset.done){const k=t.dataset.done;if(k.startsWith('s:'))dl.done[k.slice(2)]=t.checked;else if(k.startsWith('c:')&&M.co){M.co.done=M.co.done||{};M.co.done[k.slice(2)]=t.checked;try{coRender();addCoCard();coBadge()}catch(_){}}else{const it=dl.items.find(i=>i.id===k.slice(2));if(it)it.done=t.checked}save();renderDL();updNav()}});
 $('#dlw').addEventListener('submit',e=>{e.preventDefault();if(!M||M.sample)return;const dl=dlOf(M);dl.items.push({id:'o'+Date.now(),title:$('#ownt').value.trim(),date:$('#ownd').value,basis:$('#ownb').value.trim(),kind:'own'});save();renderDL();updNav()});
 $('#jurb').addEventListener('click',()=>openJur(true));
-$('#watchb').addEventListener('click',()=>openWatch());$('#watchx').addEventListener('click',()=>$('#watch').classList.remove('on'));
+$('#watchb').addEventListener('click',()=>openWatch());
+$('#rdisc').addEventListener('click',e=>{const d=e.target.closest('[data-ru]');if(d)openWatch('area:'+d.dataset.ra,d.dataset.ru);else openWatch()});
+$('#rleg').addEventListener('click',e=>{const b=e.target.closest('[data-rarea]');if(b)openWatch('area:'+b.dataset.rarea)});$('#watchx').addEventListener('click',()=>$('#watch').classList.remove('on'));
 $('#watchq').addEventListener('input',renderWatch);
 $('#watch').addEventListener('click',e=>{if(e.target===e.currentTarget){e.currentTarget.classList.remove('on');return}const f=e.target.closest('[data-wf]');if(f){watchF=f.dataset.wf;renderWatch();return}
  const m=e.target.closest('[data-wm]');if(m){$('#watch').classList.remove('on');pick(m.dataset.wm);location.hash='#overview'}});
