@@ -213,6 +213,13 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .wnew{font-size:12px;font-weight:700;color:#c8102e}.wsum{margin:8px 0;font-size:14.5px;line-height:1.55}.wsum p{margin:0 0 6px}.wsum ul{margin:0 0 6px;padding-left:20px}
 .whit{background:#fff4d6;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px}.whit button,.wlaw button{background:none;border:0;padding:0;font:inherit;color:#1a4fa0;text-decoration:underline;cursor:pointer}
 .wbadge.wamb{background:#f2b705;color:#3a2a00;margin-left:4px}.wck,.whit button.wck{background:none;border:1px solid #c9a227;border-radius:6px;padding:1px 7px;font:inherit;font-size:12.5px;color:#5a4300;cursor:pointer;margin-left:4px;white-space:nowrap}.wck:hover,.whit button.wck:hover{background:#fff4d6}
+.cpair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cside{display:flex;flex-direction:column;gap:6px;min-width:0}.cside select{width:100%;max-width:100%}.cfile{align-self:flex-start;cursor:pointer}.cpick{word-break:break-word}
+@media(max-width:700px){.cpair{grid-template-columns:1fr}}
+.cmk{font-size:15px;line-height:1.6}.cmk p{margin:0 0 10px}.cmk del,.ckey:is(del){background:#fde4e1;color:#a3160b;text-decoration:line-through}.cmk ins,.ckey:is(ins){background:#e3ecfa;color:#1a4fa0;text-decoration:underline;text-decoration-thickness:1.5px}
+.cchg{border-left:3px solid #e8251a;background:#fafafa;border-radius:6px;padding:8px 12px;margin:0 0 12px;transition:background .4s}.cchg.cflash{background:#fff4d6}.cnum{font-size:13px;font-weight:600;color:#555;margin-bottom:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cmtext{overflow-wrap:anywhere}
+.ctag{display:inline-block;font-size:11.5px;font-weight:600;border-radius:10px;padding:1px 8px;background:#eef0f3;color:#333}.ctag.cl-high{background:#fde4e1;color:#a3160b}.ctag.cl-medium{background:#fff4d6;color:#5a4300}
+.crev{background:#f4f6fa;border-radius:10px;padding:12px 14px;margin-top:12px}.crev p{margin:6px 0}.cpt{border-top:1px solid #e2e5ea;padding:8px 0}.clink{background:none;border:0;padding:0;font:inherit;font-size:13px;color:#1a4fa0;text-decoration:underline;cursor:pointer}
+.crow2{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid #eee;padding:8px 0;flex-wrap:wrap}.crow2>div:first-child{min-width:0;overflow-wrap:anywhere}
 .wlaw{background:#fff4d6;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px}.wcard ul{margin:6px 0 0;padding-left:18px;font-size:14px}
 .jcard{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.jcard .kick{display:block;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.jcard b{font-size:17px}
 .limres .big{font:700 24px/1.2 "Inter Tight",Inter,sans-serif;margin:2px 0 6px}.limres h4{margin:14px 0 4px;font-size:14px}.limres ol,.limres ul{margin:0;padding-left:20px;font-size:14px;line-height:1.5}.limres li{margin:2px 0}
@@ -259,7 +266,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#e8251a"/><path d="M9 7v16h12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="10" r="2.6" fill="#fff"/></svg><div>LEXORA<small id="sub">Litigation</small></div></div>
   <div class="mpick"><label for="msel">Matter</label><select id="msel"></select><button id="newm" type="button">New matter</button></div>
   <nav id="nav"></nav>
-  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="resb">Research</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
+  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
   <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm's own API key, only when you analyse or ask.</span> Always check findings against the source.</div>
 </aside>
 <main>
@@ -369,6 +376,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <p class="lede">A first draft of your title investigation report, built from the analysis and your checklist results.</p>
     <div id="reportw"></div>
   </section>
+  <section class="view" id="v-compare">
+    <h2>Compare versions</h2>
+    <p class="lede">See exactly what changed between two versions of an agreement, pleading or letter: every word removed or added. Claude can then explain what the changes mean.</p>
+    <div class="chost" data-ch="matter"></div>
+  </section>
+
   <section class="view" id="v-drafts">
     <h2>Drafting</h2>
     <p class="lede">First drafts of pleadings, motions and affidavits, witness statements, letters, opinions and conveyancing documents, built from this matter's file and your instructions. Edit them here, then download to Word.</p>
@@ -421,6 +434,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="modal" id="resm" role="dialog" aria-modal="true" aria-labelledby="resh"><form id="resf" style="width:min(920px,100%)" onsubmit="return false">
   <div class="rhead"><div><h2 id="resh" style="margin:0">Research</h2><p class="note" style="margin:4px 0 0">General research, not tied to a matter. To take a case file into account, use Ghana law research inside the matter.</p></div><button type="button" class="x" id="resx" aria-label="Close">×</button></div>
   <div class="rhost" data-rh="gen"></div>
+</form></div>
+<div class="modal" id="cmpm" role="dialog" aria-modal="true" aria-labelledby="cmph"><form id="cmpf" style="width:min(920px,100%)" onsubmit="return false">
+  <div class="rhead"><div><h2 id="cmph" style="margin:0">Compare files</h2><p class="note" style="margin:4px 0 0">Compare any two files, without a matter. Inside a matter, use Compare versions there to pick from its documents.</p></div><button type="button" class="x" id="cmpx" aria-label="Close">×</button></div>
+  <div class="chost" data-ch="gen"></div>
 </form></div>
 <div class="modal" id="stm" role="dialog" aria-modal="true" aria-labelledby="sth"><form id="stf" style="width:min(920px,100%)" onsubmit="return false">
   <div class="rhead"><div><h2 id="sth" style="margin:0">Strategy</h2><p class="note" style="margin:4px 0 0">For a set of facts you type in. To work from a case file, use the Strategy tab inside the matter.</p></div><button type="button" class="x" id="stx" aria-label="Close">×</button></div>
@@ -542,9 +559,9 @@ const SAMPLES=[{"id": "sample", "type": "lit", "cross": {"D31": {"witness": "Kof
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VIEWS_LIT=[['overview','Overview'],['documents','Case file'],['deadlines','Deadlines'],['chronology','Chronology'],['evidence','Evidence matrix'],['contradictions','Inconsistencies'],['cross','Cross-examination'],['ask','Ask your case'],['research','Ghana law research'],['strategy','Strategy'],['drafts','Drafting']];
-const VIEWS_TITLE=[['overview','Overview'],['documents','Documents'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['deadlines','Deadlines'],['report','Title report'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
-const VIEWS_ADV=[['overview','Overview'],['documents','Documents'],['risks','Issues and risks'],['check','Compliance checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deadlines','Deadlines'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
+const VIEWS_LIT=[['overview','Overview'],['documents','Case file'],['compare','Compare versions'],['deadlines','Deadlines'],['chronology','Chronology'],['evidence','Evidence matrix'],['contradictions','Inconsistencies'],['cross','Cross-examination'],['ask','Ask your case'],['research','Ghana law research'],['strategy','Strategy'],['drafts','Drafting']];
+const VIEWS_TITLE=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['deadlines','Deadlines'],['report','Title report'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
+const VIEWS_ADV=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['risks','Issues and risks'],['check','Compliance checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deadlines','Deadlines'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const views=()=>!M?VIEWS_LIT:M.type==='title'?VIEWS_TITLE:M.type==='adv'?VIEWS_ADV:VIEWS_LIT;
 const AREAS={
  civil:{ty:'lit',n:'Civil litigation',s:'Litigation',sides:['Plaintiff','Defendant','Applicant','Respondent','Petitioner','Appellant'],court:'e.g. High Court (Land Division), Accra',name:'e.g. Mensah v Osei',desc:'e.g. Claim for balance of price under a supply contract'},
@@ -1016,7 +1033,7 @@ function render(){if(!M)return;
  $('#mcrumb').innerHTML=[M.kindLabel||AR(M).n,M.location,M.court,'Acting for the '+M.side.toLowerCase(),M.desc].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
  $('#sub').textContent=AR(M).s;cloudStatus();updNav();
  fillMsel();
- if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();rMatter();sMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
+ if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();rMatter();sMatter();cMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
 function fillMsel(){const al=watchAlerts();$('#msel').innerHTML=matters.map(m=>{const n=al.get(m.id);return`<option value="${esc(m.id)}"${m===M?' selected':''}>${esc(m.name)}${n?` · ${n} update${n===1?'':'s'} to check`:''}</option>`}).join('')}
 function needAnalysis(what){return `<div class="empty"><h3>No ${what} yet</h3><p>${M.docs.length?'Run "Analyse case file" to build it from your documents.':'Start by adding the documents for this matter.'}</p><a class="btn red" href="#documents" style="display:inline-flex;align-items:center;text-decoration:none">${M.docs.length?'Go to case file':'Add documents'}</a></div>`}
 function renderOverview(){const a=M.analysis,v=$('#v-overview');
@@ -1163,6 +1180,135 @@ ${B.text.slice(0,50000)}
 """`;
  try{const r=await S.json(prompt,{modelTier:'default'});M.compare=M.compare||{};M.compare[A.id+'|'+B.id]={a:A.id,b:B.id,points:(r.points||[]).map(p=>({topic:String(p.topic||''),a:{says:String(p.a?.says||''),quote:String(p.a?.quote||'')},b:{says:String(p.b?.says||''),quote:String(p.b?.quote||'')},status:['agree','conflict','only_a','only_b'].includes(p.status)?p.status:'conflict',note:String(p.note||'')}))};save();renderCross()}
  catch(e){st.textContent=errText(e);$('#xcmp').disabled=false}}
+
+/* ---------- Compare versions ---------- */
+// Exact word-by-word changes are found here, on this computer, with no AI. Claude only explains what the numbered changes mean.
+const CMPX='.pdf,.docx,.txt,.md,.jpg,.jpeg,.png,.webp';
+const CMS={};const cst=h=>CMS[h]||(CMS[h]={a:null,b:null,res:null,msg:'',busy:'',view:'chg',tag:'',mid:null});
+const cHost=h=>document.querySelector(`.chost[data-ch="${h}"]`);
+function myers(a,b,maxD){const n=a.length,m=b.length;if(!n&&!m)return[];maxD=Math.min(maxD,n+m);const off=maxD+1,v=new Int32Array(2*maxD+3),tr=[];
+ for(let d=0;d<=maxD;d++){for(let k=-d;k<=d;k+=2){let x=(k===-d||(k!==d&&v[off+k-1]<v[off+k+1]))?v[off+k+1]:v[off+k-1]+1,y=x-k;while(x<n&&y<m&&a[x]===b[y]){x++;y++}v[off+k]=x;
+   if(x>=n&&y>=m){tr.push(v.slice(off-d,off+d+1));return myersBack(tr,a,b)}}tr.push(v.slice(off-d,off+d+1))}return null}
+function myersBack(tr,a,b){let x=a.length,y=b.length;const ops=[];
+ for(let d=tr.length-1;d>0;d--){const pv=tr[d-1],g=k=>pv[k+d-1],k=x-y,down=(k===-d||(k!==d&&g(k-1)<g(k+1))),pk=down?k+1:k-1,px=g(pk),py=px-pk;
+  while(x>px&&y>py){ops.push([0,a[--x]]);y--}if(down)ops.push([1,b[--y]]);else ops.push([-1,a[--x]])}
+ while(x>0&&y>0){ops.push([0,a[--x]]);y--}return ops.reverse()}
+const cParas=t=>noPages(String(t||'')).replace(/\r/g,'').split(/\n/).map(s=>s.replace(/[ \t ]+/g,' ').trim()).filter(Boolean);
+const cToks=s=>s.match(/\s+|[\p{L}\p{N}]+|[^\s\p{L}\p{N}]/gu)||[];
+function cSim(x,y){const w=s=>new Set((s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]));const A=w(x),B=w(y);if(!A.size||!B.size)return 0;let c=0;for(const v of A)if(B.has(v))c++;return c/Math.max(A.size,B.size)}
+const cWords=s=>(String(s).match(/[\p{L}\p{N}]+/gu)||[]).length;
+// word changes inside one changed stretch, tidied so small common bits between two changes don't chop the text up
+function cWordOps(A,B){const a=cToks(A),b=cToks(B);let ops=a.length+b.length>14000?null:myers(a,b,1500);if(!ops)ops=[[-1,A],[1,B]];
+ const out=[];let del='',ins='';const flush=()=>{if(del)out.push([-1,del]);if(ins)out.push([1,ins]);del=ins=''};
+ for(let i=0;i<ops.length;i++){const [t,s]=ops[i];if(t<0){del+=s;continue}if(t>0){ins+=s;continue}
+  const glue=(del||ins)&&i+1<ops.length&&ops[i+1][0]!==0&&(s.length<=2||/^\s+$/.test(s))&&!/\n/.test(s);if(glue){del+=s;ins+=s;continue}
+  flush();if(out.length&&out[out.length-1][0]===0)out[out.length-1][1]+=s;else out.push([0,s])}
+ flush();return out}
+const CTAGS=[['money','Money'],['time','Dates and time'],['num','Numbers'],['oblig','Shall / may'],['neg','“not” / “no”'],['liab','Liability'],['indem','Indemnity'],['term','Termination'],['disp','Disputes']];
+function cTags(ops){const ch=ops.filter(o=>o[0]).map(o=>o[1]).join(' '),all=ops.map(o=>o[1]).join(' '),t=[];
+ const cur=/GH₵|GH¢|\bGHS\b|\bcedis?\b|\bUSD\b|US\$|\$|€|£|%|per ?cent|\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b/i,money=cur.test(ch)||(/\d/.test(ch)&&cur.test(all)),
+  time=/\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b.*\d|\d.*\b(?:jan(?:uary)?|feb(?:ruary)?|march|april|june|july|august|september|october|november|december)\b|\b(?:days?|weeks?|months?|years?|annum|hours?)\b|\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/i.test(ch);
+ if(money)t.push('money');if(time)t.push('time');if(!money&&!time&&/\d/.test(ch))t.push('num');
+ if(/\b(?:shall|must|may|will|should|is entitled|is required)\b/i.test(ch))t.push('oblig');if(/\b(?:not|no|never|nor|without)\b/i.test(ch))t.push('neg');
+ if(/liab|limitation of|consequential|negligen/i.test(all))t.push('liab');if(/indemn|hold harmless/i.test(all))t.push('indem');
+ if(/terminat|cancel|rescind|rescission|expir|forfeit|notice to quit|\bend (?:this|the) (?:agreement|contract|lease|tenancy)\b/i.test(all))t.push('term');if(/arbitrat|dispute|jurisdiction|governing law|mediat|\bcourts?\b/i.test(all))t.push('disp');return t}
+function cDiff(ta,tb){const A=cParas(ta),B=cParas(tb);const pops=myers(A,B,4000)||[...A.map(p=>[-1,p]),...B.map(p=>[1,p])];
+ const blocks=[];let eq=[],da=[],ib=[];let n=0,add=0,rem=0;
+ const one=(x,y)=>{const ops=cWordOps(x,y);if(!ops.some(o=>o[0]))return;ops.forEach(o=>{if(o[0]>0)add+=cWords(o[1]);if(o[0]<0)rem+=cWords(o[1])});blocks.push({c:ops,t:cTags(ops),n:++n})};
+ // pair each removed paragraph with the added paragraph it most resembles, so every changed paragraph is its own change
+ const flushC=()=>{let j=0;for(const x of da){let k=-1;for(let q=j;q<ib.length&&q<j+40;q++)if(cSim(x,ib[q])>=0.4){k=q;break}
+   if(k<0){one(x,'');continue}while(j<k)one('',ib[j++]);one(x,ib[j++])}while(j<ib.length)one('',ib[j++]);da=[];ib=[]};
+ const flushE=()=>{if(eq.length){blocks.push({e:eq});eq=[]}};
+ for(const [t,p] of pops){if(t===0){flushC();eq.push(p)}else{flushE();(t<0?da:ib).push(p)}}flushC();flushE();
+ const words=Math.max(cWords(A.join(' ')),cWords(B.join(' ')),1);return{blocks,stats:{chg:n,add,rem,words,far:(add+rem)/words>1.2}}}
+function opsHtml(ops){return ops.map(([t,s])=>{const x=esc(s).replace(/\n/g,'<br>');return t<0?`<del>${x}</del>`:t>0?`<ins>${x}</ins>`:x}).join('');}
+const opsLines=ops=>{const L=[''];for(const [t,s] of ops){s.split('\n').forEach((p,i)=>{if(i)L.push('');if(p)L[L.length-1]+=t<0?''+p+'':t>0?''+p+'':p})}return L};
+const cSide=(d)=>d?{name:d.title||d.name,text:d.text||'',ocr:!!d.ocr,doc:d.id}:null;
+function cOwn(){return matters.filter(m=>!m.sample)}
+function cSaveRec(m,rec){if(!m||m.sample)return false;m.cmps=m.cmps||[];const i=m.cmps.findIndex(x=>x.id===rec.id);if(i>=0)m.cmps[i]=rec;else m.cmps.unshift(rec);m.cmps=m.cmps.slice(0,20);
+ if(m===M)save();else{m.updated=Date.now();idb('readwrite',st=>st.put(m)).catch(()=>{});cloudSave(m)}return true}
+function renderCmp(h){const el=cHost(h);if(!el)return;const s=cst(h),mat=h==='matter'?M:null;
+ if(mat&&s.mid!==mat.id){Object.assign(s,{a:null,b:null,res:null,msg:'',busy:'',view:'chg',tag:'',mid:mat.id})}
+ const docs=mat?(mat.docs||[]).filter(d=>(d.text||'').trim()):[];
+ const side=(k,lab)=>{const v=s[k];return`<div class="cside"><label><b>${lab}</b></label>${mat?`<select data-c="s${k}" aria-label="${lab} from the case file"><option value="">${docs.length?'Choose from this matter\'s documents':'No documents in this matter yet'}</option>${docs.map(d=>`<option value="${esc(d.id)}"${v&&v.doc===d.id?' selected':''}>${esc(d.id+' · '+(d.title||d.name))}</option>`).join('')}</select><span class="note">or</span>`:''}
+  <label class="btn ghost sm cfile">${mat?'Upload a file':'Choose a file'}<input type="file" data-c="f${k}" accept="${CMPX}" hidden></label><div class="note cpick">${v?(v.doc?'':'Uploaded: ')+esc(v.name)+` · ${cWords(v.text).toLocaleString()} words`+(v.ocr?' · read from a scan':''):'Nothing chosen yet'}</div></div>`};
+ let x=`<div class="card"><div class="cpair">${side('a','Earlier version')}${side('b','Later version')}</div>
+  <div class="row" style="gap:8px;margin-top:12px;align-items:center"><button type="button" class="btn red" data-c="go"${s.a&&s.b&&!s.busy?'':' disabled'}>Compare</button><span class="note" role="status">${esc(s.busy||s.msg)}</span></div>
+  <p class="note" style="margin:8px 0 0">The comparison runs on this computer and costs nothing. ${mat?'Uploaded files are only read for the comparison: they are not added to the case file.':'Files are read on this computer and are not saved anywhere unless you save the result to a matter.'}</p></div>`;
+ if(s.res)x+=cResHtml(h,s);
+ if(mat&&!mat.sample&&(mat.cmps||[]).length)x+=`<div class="card"><h3 style="margin-top:0">Saved comparisons</h3>${mat.cmps.map(r=>`<div class="crow2"><div><b>${esc(r.a.name)}</b> → <b>${esc(r.b.name)}</b><div class="note">${esc(fmtD(new Date(r.at).toISOString().slice(0,10)))} · ${r.stats.chg} change${r.stats.chg===1?'':'s'}${r.review?' · reviewed by Claude':''}</div></div><div class="row" style="gap:6px"><button type="button" class="btn ghost sm" data-c="open" data-cid="${esc(r.id)}">Open</button><button type="button" class="btn ghost sm" data-c="del" data-cid="${esc(r.id)}">Delete</button></div></div>`).join('')}</div>`;
+ else if(mat&&mat.sample)x+=`<p class="note">This is a sample matter, so comparisons are not saved. Create a new matter for your own work.</p>`;
+ el.innerHTML=x}
+function cResHtml(h,s){const r=s.res,st=r.stats,mat=h==='matter'?M:null;
+ if(!st.chg)return`<div class="card"><h3 style="margin-top:0">No changes</h3><p>The two versions have the same words. Only spacing, line breaks or page numbers differ, if anything.</p></div>`;
+ const tags=CTAGS.filter(([k])=>r.blocks.some(b=>b.c&&b.t.includes(k)));
+ let x=`<div class="card cmres"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">${st.chg} change${st.chg===1?'':'s'}</h3><p class="note" style="margin:2px 0 0">${st.rem.toLocaleString()} word${st.rem===1?'':'s'} removed, ${st.add.toLocaleString()} added. <del class="ckey">Struck through</del> = removed from the earlier version. <ins class="ckey">Underlined</ins> = added in the later version.</p></div>
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn ghost sm" data-c="word">Download Word</button>${h==='gen'&&cOwn().length?`<select data-c="mto" aria-label="Matter to save to">${cOwn().map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select><button type="button" class="btn ghost sm" data-c="save">Save to matter</button>`:''}</div></div>`;
+ if(st.far)x+=`<div class="rwarn">These look like two different documents rather than two versions of one. The markup may not help much.</div>`;
+ if(r.ocr)x+=`<div class="rwarn">At least one version was read from a scan or photo. Some “changes” may be reading errors: check them against the original.</div>`;
+ x+=cRevHtml(r);
+ x+=`<div class="row cbar" style="gap:6px;flex-wrap:wrap;margin:14px 0 8px"><span class="wfil" style="margin:0"><button type="button" data-c="v" data-cv="chg" class="${s.view==='chg'?'on':''}">Changes only</button><button type="button" data-c="v" data-cv="all" class="${s.view==='all'?'on':''}">Whole document</button></span>${tags.length?`<select data-c="tag" aria-label="Show changes about"><option value="">All changes</option>${tags.map(([k,l])=>`<option value="${k}"${s.tag===k?' selected':''}>${l} (${r.blocks.filter(b=>b.c&&b.t.includes(k)).length})</option>`).join('')}</select>`:''}</div><div class="cmk">`;
+ const chg=b=>`<div class="cchg" id="cc-${h}-${b.n}"><div class="cnum">Change ${b.n}${b.t.map(k=>`<span class="ctag">${esc((CTAGS.find(z=>z[0]===k)||[])[1]||k)}</span>`).join('')}</div><div class="cmtext">${opsHtml(b.c)}</div></div>`;
+ if(s.view==='all')x+=r.blocks.map(b=>b.e?b.e.map(p=>`<p>${esc(p)}</p>`).join(''):chg(b)).join('');
+ else{const list=r.blocks.filter(b=>b.c&&(!s.tag||b.t.includes(s.tag)));x+=list.length?list.map(chg).join(''):'<p class="note">No changes of that kind.</p>'}
+ return x+`</div><p class="note" style="margin-top:10px">LEXORA compares the words only, not formatting. Check every change against the documents themselves before you rely on it.</p></div>`}
+function cRevHtml(r){const R=r.review,lv={high:'Important',medium:'Worth a look',low:'Minor'};
+ if(!R)return`<div class="crev"><b>What do the changes mean?</b> <span class="note">Claude can explain each change that matters: money, dates, obligations, liability, indemnities, termination and disputes.</span> <button type="button" class="btn sm" data-c="rev"${S?'':' disabled title="Connect your firm\'s AI first"'}>Review with Claude</button>${S?'':' <span class="note">Connect your firm\'s AI to use this. The markup below works without it.</span>'}</div>`;
+ return`<div class="crev"><span class="kick">Review by Claude</span>${R.kind?`<div class="note">${esc(R.kind)}</div>`:''}<p>${esc(R.summary)}</p>${R.points.map(p=>`<div class="cpt"><div><span class="ctag cl-${esc(p.level)}">${lv[p.level]||'Minor'}</span> <b>${esc(p.topic)}</b> ${p.changes.map(c=>`<button type="button" class="clink" data-c="go2" data-cn="${c}">Change ${c}</button>`).join(' ')}</div><p>${esc(p.effect)}</p>${p.helps?`<div class="note">Helps: ${esc(p.helps)}</div>`:''}${p.ask?`<div class="note">To check: ${esc(p.ask)}</div>`:''}</div>`).join('')}${R.minor.length?`<p class="note">Minor (wording, spelling or numbering): ${R.minor.map(c=>'Change '+c).join(', ')}.</p>`:''}<p class="note">Claude saw only the changed wording and the paragraphs around it. It is not advice: you decide what the changes mean for your client.</p></div>`}
+async function cRun(h){const s=cst(h);if(!s.a||!s.b)return;s.busy='Comparing…';s.msg='';renderCmp(h);await new Promise(r=>setTimeout(r,30));
+ try{const d=cDiff(s.a.text,s.b.text);s.res={id:'c'+Date.now().toString(36),at:Date.now(),a:{name:s.a.name,doc:s.a.doc||''},b:{name:s.b.name,doc:s.b.doc||''},ocr:!!(s.a.ocr||s.b.ocr),...d,review:null};s.view='chg';s.tag='';
+  if(h==='matter')cSaveRec(M,s.res)}catch(e){s.msg='Could not compare these files: '+(e.message||e)}
+ s.busy='';renderCmp(h)}
+async function cReview(h,btn){const s=cst(h),r=s.res;if(!r||!S)return;btn.disabled=true;btn.textContent='Reviewing…';
+ const ch=r.blocks.filter(b=>b.c);let body='',cut=0;
+ for(const b of ch){const before=b.c.filter(o=>o[0]<=0).map(o=>o[1]).join(''),after=b.c.filter(o=>o[0]>=0).map(o=>o[1]).join('');
+  const rem=b.c.filter(o=>o[0]<0).map(o=>o[1].trim()).filter(Boolean).join(' … '),add=b.c.filter(o=>o[0]>0).map(o=>o[1].trim()).filter(Boolean).join(' … ');
+  const piece=`C${b.n}\nRemoved: ${rem?'"'+rem.slice(0,1500)+'"':'(nothing)'}\nAdded: ${add?'"'+add.slice(0,1500)+'"':'(nothing)'}\nParagraph before: "${before.slice(0,1200)}"\nParagraph after: "${after.slice(0,1200)}"\n\n`;
+  if(body.length+piece.length>110000){cut++;continue}body+=piece}
+ const prompt=`You are assisting a Ghanaian lawyer who is comparing two versions of the same document: the earlier version, "${r.a.name}", and the later version, "${r.b.name}". LEXORA has already found the exact changes and numbered them. Explain what they mean.
+
+Rules:
+- Use only the changes and paragraphs below. Do not cite any statute or case, and do not guess at wording you cannot see.
+- Explain in plain English what each change does to the parties' rights and duties. Look especially at money, dates and time limits, obligations ("shall", "may", "not"), liability, indemnities, termination and dispute resolution.
+- Put changes that only touch spelling, punctuation, numbering or layout in "minor"; do not explain them.
+- You do not know which party the lawyer acts for. Do not say which version is better; say which party a change helps where that is clear.
+- Refer to changes only by their numbers, without the letter C.${cut?`\n- ${cut} later change${cut===1?' was':'s were'} left out because the list was too long. Mention that in the summary.`:''}
+
+Reply with only JSON: {"kind":"what the document is, e.g. Tenancy agreement","summary":"2 to 4 sentences on what the changes do overall","points":[{"changes":[3],"topic":"short heading","effect":"what the change does","helps":"which party it helps, or empty","level":"high | medium | low","ask":"a question or step for the lawyer, or empty"}],"minor":[1,2]}
+Put high first. At most 30 points.
+
+${body}`;
+ try{const j=await S.json(prompt,{modelTier:'complex'});const ok=new Set(ch.map(b=>b.n)),N=a=>[...new Set((Array.isArray(a)?a:[]).map(v=>parseInt(String(v).replace(/\D/g,''),10)).filter(v=>ok.has(v)))];
+  r.review={kind:String(j.kind||'').slice(0,120),summary:String(j.summary||''),points:(Array.isArray(j.points)?j.points:[]).map(p=>({changes:N(p.changes),topic:String(p.topic||'').slice(0,160),effect:String(p.effect||''),helps:String(p.helps||'').slice(0,200),level:['high','medium','low'].includes(p.level)?p.level:'low',ask:String(p.ask||'')})).filter(p=>p.changes.length&&p.effect).slice(0,30),minor:N(j.minor)};
+  r.review.points.sort((a,b)=>['high','medium','low'].indexOf(a.level)-['high','medium','low'].indexOf(b.level));
+  if(h==='matter')cSaveRec(M,r);renderCmp(h)}
+ catch(e){btn.disabled=false;btn.textContent='Review with Claude';s.msg=errText(e);renderCmp(h)}}
+function cWord(r){const L=['# Comparison of two versions',`^ Earlier version: ${r.a.name}`,`^ Later version: ${r.b.name}`,`^ Compared by LEXORA on ${fmtD(new Date(r.at).toISOString().slice(0,10))}`,'',
+  `${r.stats.chg} change${r.stats.chg===1?'':'s'}: ${r.stats.rem} word${r.stats.rem===1?'':'s'} removed and ${r.stats.add} added. Words struck through in red were removed from the earlier version. Words underlined in blue were added in the later version.`,''];
+ const R=r.review;if(R){L.push('## What the changes mean',R.summary,'');const lv={high:'Important',medium:'Worth a look',low:'Minor'};
+  R.points.forEach(p=>{L.push(`**${p.topic}** (${lv[p.level]}; change ${p.changes.join(', ')})`,p.effect);if(p.helps)L.push('Helps: '+p.helps);if(p.ask)L.push('To check: '+p.ask);L.push('')});
+  if(R.minor.length)L.push('Minor changes (wording, spelling or numbering): '+R.minor.join(', ')+'.','');L.push('This review was prepared by Claude from the changed wording only. It is not advice.','')}
+ L.push('## The changes');r.blocks.filter(b=>b.c).forEach(b=>{L.push(`**Change ${b.n}**`+(b.t.length?' ('+b.t.map(k=>(CTAGS.find(z=>z[0]===k)||[])[1]).join(', ')+')':''),...opsLines(b.c),'')});
+ L.push('LEXORA compares the words only, not formatting. Check every change against the documents themselves before relying on this comparison.');return L.join('\n')}
+async function saveWord(blob,name,btn){if(HOSTED){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);flashBtn(btn,'Word file saved');return}
+ if(DLC){try{await DLC.save({filename:name,data:blob});flashBtn(btn,'Word file saved');return}catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited')){flashBtn(btn,'Not saved');return}}}flashBtn(btn,'Downloads are off here')}
+async function cFile(h,k,f){const s=cst(h);if(!f)return;s.busy='Reading '+f.name+'…';s.msg='';renderCmp(h);
+ try{const r=await readAnyFile(f,(a,z,n)=>{s.busy=progMsg(a,z,n);const st=cHost(h)&&cHost(h).querySelector('[role=status]');if(st)st.textContent=s.busy});
+  if(!String(r.text||'').trim())throw new Error('No text could be read from it.');s[k]={name:f.name,text:r.text,ocr:!!r.ocr}}
+ catch(e){s.msg=(e&&e.code?errText(e):(e.message||String(e)))}s.busy='';renderCmp(h)}
+function cMatter(){if(cHost('matter'))renderCmp('matter')}
+function openCmp(){$('#cmpm').classList.add('on');renderCmp('gen')}
+document.addEventListener('change',e=>{const t=e.target.closest('.chost [data-c]');if(!t)return;const h=t.closest('.chost').dataset.ch,s=cst(h),c=t.dataset.c;
+ if(c==='sa'||c==='sb'){const d=M&&(M.docs||[]).find(x=>x.id===t.value);s[c[1]]=cSide(d);renderCmp(h)}
+ else if(c==='fa'||c==='fb'){cFile(h,c[1],t.files[0])}
+ else if(c==='tag'){s.tag=t.value;renderCmp(h)}});
+document.addEventListener('click',e=>{const t=e.target.closest('.chost [data-c]');if(!t||t.tagName==='SELECT'||t.tagName==='INPUT')return;const h=t.closest('.chost').dataset.ch,s=cst(h),c=t.dataset.c;
+ if(c==='go')cRun(h);else if(c==='rev')cReview(h,t);else if(c==='v'){s.view=t.dataset.cv;renderCmp(h)}
+ else if(c==='go2'){s.view='chg';s.tag='';renderCmp(h);const el=document.getElementById(`cc-${h}-${t.dataset.cn}`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('cflash');setTimeout(()=>el.classList.remove('cflash'),1600)}}
+ else if(c==='word'){const r=s.res;const name=('Comparison - '+r.b.name).replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[^\w ,()&-]/g,'').trim().slice(0,80)+'.docx';saveWord(wordFile(cWord(r),{plain:true,markup:true}),name,t)}
+ else if(c==='save'){const m=matters.find(x=>x.id===cHost(h).querySelector('[data-c="mto"]').value);if(cSaveRec(m,JSON.parse(JSON.stringify(s.res))))flashBtn(t,'Saved to '+m.name.slice(0,30))}
+ else if(c==='open'){const r=(M.cmps||[]).find(x=>x.id===t.dataset.cid);if(r){s.res=r;s.view='chg';s.tag='';renderCmp(h);cHost(h).querySelector('.cmres').scrollIntoView({block:'start'})}}
+ else if(c==='del'){if(!confirm('Delete this saved comparison? The documents themselves are not affected.'))return;M.cmps=(M.cmps||[]).filter(x=>x.id!==t.dataset.cid);if(s.res&&s.res.id===t.dataset.cid)s.res=null;save();renderCmp(h)}});
 
 /* ---------- TitleTrace (land title investigation) ---------- */
 const TKINDS=['Indenture','Lease','Deed of assignment','Site plan','Search report','Land certificate','Consent','Receipt','Statutory declaration','Power of attorney','Court process','Correspondence','Other'];
@@ -2738,8 +2884,10 @@ function zipStore(files){const te=new TextEncoder(),out=[],cen=[];let off=0;cons
  const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
  return new Blob([...out,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
 function wordFile(t,o){const X=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- const runs=s=>{const out=[];s.split(/(\*\*.+?\*\*)/).forEach(seg=>{if(!seg)return;const b=/^\*\*.+\*\*$/.test(seg);const txt=b?seg.slice(2,-2):seg;
-  txt.split(/(\[[^\]]{1,120}\])/).forEach(p=>{if(!p)return;const ph=!(o&&o.plain)&&/^\[[^\]]+\]$/.test(p);out.push(`<w:r><w:rPr>${b?'<w:b/>':''}${ph?'<w:highlight w:val="yellow"/>':''}</w:rPr><w:t xml:space="preserve">${X(p)}</w:t></w:r>`)})});return out.join('')};
+ const runs0=(s,ex='')=>{const out=[];s.split(/(\*\*.+?\*\*)/).forEach(seg=>{if(!seg)return;const b=/^\*\*.+\*\*$/.test(seg);const txt=b?seg.slice(2,-2):seg;
+  txt.split(/(\[[^\]]{1,120}\])/).forEach(p=>{if(!p)return;const ph=!(o&&o.plain)&&/^\[[^\]]+\]$/.test(p);out.push(`<w:r><w:rPr>${b?'<w:b/>':''}${ph?'<w:highlight w:val="yellow"/>':''}${ex}</w:rPr><w:t xml:space="preserve">${X(p)}</w:t></w:r>`)})});return out.join('')};
+ // markup (o.markup): \uE000added\uE001 is underlined in blue, \uE002removed\uE003 is struck through in red
+ const runs=s=>o&&o.markup&&/[\uE000\uE002]/.test(s)?s.split(/(\uE000[\s\S]*?\uE001|\uE002[\s\S]*?\uE003)/).map(p=>!p?'':p[0]==='\uE000'?runs0(p.slice(1,-1),'<w:u w:val="single"/><w:color w:val="1A4FA0"/>'):p[0]==='\uE002'?runs0(p.slice(1,-1),'<w:strike/><w:color w:val="C00000"/>'):runs0(p)).join(''):runs0(s);
  const body=String(t||'').replace(/\s*\[D\d+(?:[,;]\s*D\d+)*\]/g,'').split('\n').map(l=>{let jc='both',x=l,b=false;
   if(/^#\s/.test(x)){jc='center';x=x.slice(2);b=true}else if(/^##\s/.test(x)){jc='left';x=x.slice(3);b=true}else if(/^\^\s/.test(x)){jc='center';x=x.slice(2)}else if(/^>\s/.test(x)){jc='right';x=x.slice(2)}
   if(b&&!/^\*\*/.test(x))x='**'+x+'**';
@@ -2887,10 +3035,10 @@ try{if(!localStorage.getItem('lexora-welcome'))openWel()}catch(e){openWel()}
 /* ---------- start ---------- */
 rHosts().forEach(e=>{rWire(e);citWire(e)});
 document.addEventListener('click',e=>{const c=e.target.closest('[data-citcase]');if(c)citGo('case',LAW.c[+c.dataset.citcase][0]);const l=e.target.closest('[data-citlaw]');if(l)citGo('law',l.dataset.citlaw)});rLoaded.then(rAll);
-$('#resb').addEventListener('click',openRes);$('#resx').addEventListener('click',()=>$('#resm').classList.remove('on'));
+$('#resb').addEventListener('click',openRes);$('#cmpb').addEventListener('click',openCmp);$('#cmpx').addEventListener('click',()=>$('#cmpm').classList.remove('on'));$('#resx').addEventListener('click',()=>$('#resm').classList.remove('on'));
 $('#resm').addEventListener('click',e=>{if(e.target.id==='resm')$('#resm').classList.remove('on')});
 let escDr=false;addEventListener('keydown',e=>{if(e.key==='Escape')escDr=dr.classList.contains('on')},true);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#stm').classList.remove('on');$('#knm').classList.remove('on')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#cmpm').classList.remove('on');$('#stm').classList.remove('on');$('#knm').classList.remove('on')}});
 knWire();$('#knbtn').addEventListener('click',openKn);$('#knx').addEventListener('click',()=>$('#knm').classList.remove('on'));$('#knm').addEventListener('click',e=>{if(e.target.id==='knm')$('#knm').classList.remove('on')});
 document.querySelectorAll('.shost').forEach(sWire);sLoaded.then(sAll);
 $('#stb').addEventListener('click',openStrat);$('#stx').addEventListener('click',()=>$('#stm').classList.remove('on'));
