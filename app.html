@@ -218,7 +218,18 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .plchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.plst{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600}
 .pl-ok{background:#e3f4ea;color:#0a5a2a}.pl-no{background:#fdecea;color:#a3160b}.pl-mid{background:#fff3cd;color:#5a4300}.pl-warn{background:#ffe2c2;color:#7a3b00}
 .plt{width:100%;border-collapse:collapse;font-size:14.5px}.plt th,.plt td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top;text-align:left}.plt td:first-child{white-space:nowrap}.plsel{font:inherit;font-size:13.5px;font-weight:600;border:0;border-radius:8px;padding:4px 6px;max-width:100%}
-.plh{margin:22px 0 8px}.pli li,.plg li,.plm li{margin-bottom:10px;overflow-wrap:anywhere}.plb{font-size:14px;margin-top:2px}.plsrc{font-size:12.5px}.plx{overflow-wrap:anywhere}
+.plh{margin:22px 0 8px}.pli li,.plg li,.plm li{margin-bottom:10px;overflow-wrap:anywhere}.plb{font-size:14px;margin-top:2px}.plsrc{font-size:12.5px}
+.rdbar{gap:8px;flex-wrap:wrap;margin-bottom:8px}.rdc{margin:16px 0}.rdch{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rdch .rdname{flex:1 1 260px;font-weight:600;font-size:17px}
+#rdv input:not([type=checkbox]),#rdv select,#rdv textarea{font:inherit;font-size:15px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;max-width:100%;box-sizing:border-box}
+.rdbs{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:flex-end;margin:10px 0}.rdbs label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);flex:1 1 220px}
+.rde{border-top:1px solid var(--line);padding:12px 0}.rdeh{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}.rdeh textarea{flex:1 1 260px;min-width:0}.rdstat{margin-top:6px}
+.rdt td input,.rdt td select{width:100%;min-width:0}.rdt{min-width:820px}.rdt th:first-child{width:36%}.rdt td:first-child input{margin-top:6px}.rdt td:nth-child(n+2){min-width:110px}
+@media (max-width:760px){.rdt{min-width:0}}.rdt td{vertical-align:top}.rdt td .row select{flex:1 1 120px}
+.rdmiss{display:flex;flex-direction:column;font-size:13px;color:var(--mute);margin:10px 0 6px}.rdmiss textarea{width:100%}
+.rdp h4{margin:16px 0 6px}.rdstep input{display:block;width:100%;margin-top:6px}.rdord{gap:8px;margin:6px 0;flex-wrap:nowrap}.rdord input:not([type=checkbox]){flex:1 1 auto;min-width:0}
+.rdtasks{margin-top:16px}.rdtk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.rdtk [data-rdtk=t]{flex:1 1 220px;min-width:0}.rdtk.done [data-rdtk=t]{text-decoration:line-through;color:var(--mute)}
+.rdcard{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.rdcard>div{min-width:0;flex:1 1 280px}
+.plx{overflow-wrap:anywhere}
 .occard{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap}.occard>div{min-width:0;flex:1 1 280px;overflow-wrap:anywhere}
 .occ{margin-bottom:14px;overflow-wrap:anywhere}.ochd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}.occt{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0;font-size:14.5px}
 .ocst{margin:8px 0}.ocst summary{cursor:pointer}.ocst textarea,.oclog input,.oclog select{font:inherit;font-size:15px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}.ocst textarea{width:100%;margin-top:6px}
@@ -420,6 +431,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <h2>Pleadings</h2>
     <p class="lede">Line up the statement of claim with the defence: what is admitted, denied, not admitted or not answered. Then see the draft issues for trial, who bears the burden on each, and the gaps to deal with.</p>
     <div class="plhost" data-ph="matter"></div>
+  </section>
+  <section class="view" id="v-readiness">
+    <h2>Readiness</h2>
+    <p class="lede">For each claim, what must be proved, the evidence in the file on each point, and what is still missing. Then the practical steps before trial, and the tasks to close the gaps.</p>
+    <div id="rdv"></div>
   </section>
 
   <section class="view" id="v-drafts">
@@ -624,7 +640,7 @@ const SAMPLES=[{"id": "sample", "type": "lit", "cross": {"D31": {"witness": "Kof
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VIEWS_LIT=[['overview','Overview'],['documents','Case file'],['compare','Compare versions'],['pleadings','Pleadings'],['deadlines','Deadlines'],['diary','Court diary'],['chronology','Chronology'],['evidence','Evidence matrix'],['contradictions','Inconsistencies'],['cross','Cross-examination'],['ask','Ask your case'],['research','Ghana law research'],['strategy','Strategy'],['drafts','Drafting']];
+const VIEWS_LIT=[['overview','Overview'],['documents','Case file'],['compare','Compare versions'],['pleadings','Pleadings'],['readiness','Readiness'],['deadlines','Deadlines'],['diary','Court diary'],['chronology','Chronology'],['evidence','Evidence matrix'],['contradictions','Inconsistencies'],['cross','Cross-examination'],['ask','Ask your case'],['research','Ghana law research'],['strategy','Strategy'],['drafts','Drafting']];
 const VIEWS_TITLE=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['deadlines','Deadlines'],['diary','Court diary'],['report','Title report'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const VIEWS_ADV=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['risks','Issues and risks'],['check','Compliance checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deadlines','Deadlines'],['diary','Court diary'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const views=()=>!M?VIEWS_LIT:M.type==='title'?VIEWS_TITLE:M.type==='adv'?VIEWS_ADV:VIEWS_LIT;
@@ -1098,7 +1114,7 @@ function render(){if(!M)return;
  $('#mcrumb').innerHTML=[M.kindLabel||AR(M).n,M.location,M.court,'Acting for the '+M.side.toLowerCase(),M.desc].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
  $('#sub').textContent=AR(M).s;cloudStatus();updNav();
  fillMsel();
- if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();addCfCard();addDyCard();addOcCard();dyRender();if(M.type==='lit')plRender('matter');dyBadge();rMatter();sMatter();cMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
+ if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();addCfCard();addDyCard();addOcCard();addRdCard();dyRender();if(M.type==='lit'){plRender('matter');rdRender()}dyBadge();rMatter();sMatter();cMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
 function fillMsel(){const al=watchAlerts();$('#msel').innerHTML=matters.map(m=>{const n=al.get(m.id);return`<option value="${esc(m.id)}"${m===M?' selected':''}>${esc(m.name)}${n?` · ${n} update${n===1?'':'s'} to check`:''}</option>`}).join('')}
 function needAnalysis(what){return `<div class="empty"><h3>No ${what} yet</h3><p>${M.docs.length?'Run "Analyse case file" to build it from your documents.':'Start by adding the documents for this matter.'}</p><a class="btn red" href="#documents" style="display:inline-flex;align-items:center;text-decoration:none">${M.docs.length?'Go to case file':'Add documents'}</a></div>`}
 function renderOverview(){const a=M.analysis,v=$('#v-overview');
@@ -1852,6 +1868,174 @@ function plWord(h,btn){const s=plst(h),m=h==='matter'?M:null,{q,d,src}=plView(s)
  L.push('','A working aid for the lawyer. Check every row against the pleadings and every rule against the official text.');
  saveWord(wordFile(L.join('\n'),{plain:true}),('Pleadings analysis'+(m?' - '+m.name:'')).replace(/[^\w ,()&-]/g,'').trim().slice(0,90)+'.docx',btn)}
 function openPl(){$('#plm').classList.add('on');plRender('gen')}
+/* ---------- readiness checklist: the elements of each claim, the evidence on each, what is missing ---------- */
+const RDST={covered:['Covered','ok'],thin:['Thin','mid'],none:['Nothing yet','no']};
+const RDFORM={original:'Original',copy:'Copy only',unknown:'Not known'};
+const RDDISC={yes:'Disclosed',no:'Not disclosed',unknown:'Not known'};
+const RDKIND={document:'Document',witness:'Witness',other:'Other'};
+const RDWST={none:'Not started',draft:'Drafted',filed:'Filed',served:'Filed and served'};
+const RDSS=[['todo','To do'],['done','Done'],['na','Not needed']];
+const RDDOCS=[['disc','Discovery and disclosure of documents'],['insp','Inspection of the other side\'s documents'],['notice','Notices to produce or to admit facts, if needed'],['bundle','Trial bundle prepared']];
+const RDPRE=[['dir','Application for directions or case management conference'],['issues','Issues for trial settled by the court'],['wsdir','Directions on witness statements noted, with the dates'],['comply','Earlier orders complied with']];
+var RDS={busy:'',msg:'',mid:null};let rdT=null;
+function rdGet(m){const r=m.ready||(m.ready={claims:[],src:[],tasks:[]});r.claims=r.claims||[];r.src=r.src||[];r.tasks=r.tasks||[];
+ const p=r.prac||(r.prac={on:true});p.wit=p.wit||[];p.orders=p.orders||[];p.docs=p.docs||{};p.pre=p.pre||{};if(p.on===undefined)p.on=true;return r}
+function rdAuto(e){const v=e.ev||[];if(!v.length)return'none';return v.some(x=>x.form!=='copy'&&!String(x.concern||'').trim()&&x.disc!=='no'&&String(x.what||x.doc||x.by||'').trim())?'covered':'thin'}
+const rdSt=e=>e.over&&RDST[e.over]?e.over:rdAuto(e);
+function rdSteps(r){const p=r.prac;if(!p||!p.on)return{n:0,d:0};let n=0,d=0;
+ for(const [k] of RDDOCS){const s=(p.docs[k]||{}).s||'todo';if(s!=='na'){n++;if(s==='done')d++}}for(const [k] of RDPRE){const s=(p.pre[k]||{}).s||'todo';if(s!=='na'){n++;if(s==='done')d++}}
+ for(const w of p.wit){n++;if(w.st==='filed'||w.st==='served')d++}for(const o of p.orders){n++;if(o.done)d++}return{n,d}}
+function rdCount(m){const c={covered:0,thin:0,none:0,n:0,tasks:0,steps:{n:0,d:0}},r=m&&m.ready;if(!r)return c;
+ for(const cl of r.claims||[])for(const e of cl.els||[]){c[rdSt(e)]++;c.n++}c.tasks=(r.tasks||[]).filter(t=>!t.done).length;if(r.prac)c.steps=rdSteps(rdGet(m));return c}
+function rdChips(c){return`<span class="plst pl-ok">Covered: ${c.covered}</span><span class="plst pl-mid">Thin: ${c.thin}</span><span class="plst pl-no">Nothing yet: ${c.none}</span><span class="plst pl-warn">Tasks open: ${c.tasks}</span>${c.steps.n?`<span class="plst">Steps done: ${c.steps.d} of ${c.steps.n}</span>`:''}`}
+function rdPleadIssues(){if(!M||M.type!=='lit')return[];try{plRender('matter');const s=plst('matter');if(!s.slots.claim||!s.slots.def)return[];return plView(s).d.issues||[]}catch(e){return[]}}
+const rdCite=(c,src)=>(c||[]).filter(i=>src[i-1]).map(i=>`<button type="button" class="rlink plsrc" data-rdsrc="${i}" title="${esc(src[i-1].label)}">S${i}</button>`).join(' ');
+const rdOpts=(O,v)=>Object.entries(O).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
+function rdStatus(){const st=$('#rdv [role=status]');if(st)st.textContent=RDS.busy||RDS.msg}
+function rdSave(){if(!M||M.sample)return;M.ready.at=Date.now();save()}
+function rdRender(){const el=$('#rdv');if(!el||!M||M.type!=='lit')return;if(RDS.mid!==M.id)RDS={busy:'',msg:'',mid:M.id};
+ const ro=!!M.sample,D=ro?' disabled':'',r=rdGet(M),src=r.src,c=rdCount(M),docs=(M.docs||[]);
+ const docSel=v=>`<select data-rdv="doc" aria-label="Document"${D}><option value="">No document</option>${docs.map(d=>`<option value="${esc(d.id)}"${d.id===v.doc?' selected':''}>${esc(d.id+' '+(d.title||d.name||'')).slice(0,60)}</option>`).join('')}</select>`;
+ let x=`<div class="rdbar row">${ro?'':`<button type="button" class="btn" data-rdai${RDS.busy?' disabled':''}>${r.claims.length?'Build again with Claude':'Build with Claude'}</button><button type="button" class="btn ghost" data-rdplead${RDS.busy?' disabled':''}>Start from the pleadings</button><button type="button" class="btn ghost" data-rdaddc>Add a claim</button>`}${r.claims.length?`<button type="button" class="btn ghost" data-rdword>Word report</button>`:''}</div>
+ <div class="note" role="status" aria-live="polite">${esc(RDS.busy||RDS.msg)}</div>
+ <div class="plchips" id="rdchips">${rdChips(c)}</div>
+ <p class="note">This shows what the file holds on each element. It is not a forecast of the result: the court decides on the evidence at trial. The status is worked out from the evidence you record; change any you disagree with.</p>`;
+ if(!r.claims.length)x+=`<div class="card"><p style="margin:0"><b>No claims listed yet.</b> ${ro?'':'Ask Claude to build the checklist from the pleadings and the case file, start from the issues found on the Pleadings tab (no AI), or add the claims yourself.'}</p></div>`;
+ for(const cl of r.claims){x+=`<div class="card rdc" data-c="${cl.id}"><div class="rdch"><input class="rdname" data-rdf="name" value="${esc(cl.name)}" aria-label="Claim" placeholder="Name of the claim, e.g. Refund of money paid"${D}><select data-rdf="party" aria-label="Whose claim"${D}><option value="plaintiff"${cl.party!=='defendant'?' selected':''}>Plaintiff's claim</option><option value="defendant"${cl.party==='defendant'?' selected':''}>Defendant's defence or counterclaim</option></select>${ro?'':'<button type="button" class="btn ghost sm" data-rddelc>Remove claim</button>'}</div>
+  <div class="rdbs"><label>Burden <input data-rdf="burden" value="${esc(cl.burden||'')}" placeholder="Who must prove it"${D}></label><label>Standard <input data-rdf="standard" value="${esc(cl.standard||'')}" placeholder="e.g. Preponderance of the probabilities"${D}></label>${(cl.cite||[]).length?`<span class="note">Law: ${rdCite(cl.cite,src)}</span>`:''}</div>`;
+  for(const e of cl.els){const a=rdAuto(e),s=rdSt(e);
+   x+=`<div class="rde" data-e="${e.id}"><div class="rdeh"><span class="plst pl-${RDST[s][1]} rdstat">${RDST[s][0]}</span><textarea data-rdf="t" rows="2" aria-label="Element to prove"${D}>${esc(e.t)}</textarea><select data-rdf="over" aria-label="Status"${D}><option value="">Auto: ${RDST[a][0]}</option>${Object.entries(RDST).map(([k,[l]])=>`<option value="${k}"${e.over===k?' selected':''}>${l} (your call)</option>`).join('')}</select>${ro?'':'<button type="button" class="btn ghost sm" data-rddele>Remove</button>'}</div>
+   ${e.std?`<div class="note">Standard: ${esc(e.std)}</div>`:''}${(e.cite||[]).length?`<div class="note">Law: ${rdCite(e.cite,src)}</div>`:''}
+   ${e.ev.length?`<div class="scroll"><table class="stack plt rdt"><thead><tr><th>Evidence</th><th>Original or copy</th><th>Produced by</th><th>Admissibility or weight concern</th><th>Disclosed</th>${ro?'':'<th></th>'}</tr></thead><tbody>${e.ev.map(v=>`<tr data-v="${v.id}"><td><div class="row" style="gap:6px"><select data-rdv="kind" aria-label="Kind"${D}>${rdOpts(RDKIND,v.kind)}</select>${v.kind==='document'?docSel(v)+chip(v.doc):''}</div><input data-rdv="what" value="${esc(v.what||'')}" placeholder="${v.kind==='witness'?'Who, and what they will say':'What it is and what it shows'}" aria-label="What it is"${D}></td><td><select data-rdv="form" aria-label="Original or copy"${D}>${rdOpts(RDFORM,v.form)}</select></td><td><input data-rdv="by" value="${esc(v.by||'')}" placeholder="Witness" aria-label="Produced by"${D}></td><td><input data-rdv="concern" value="${esc(v.concern||'')}" placeholder="None" aria-label="Concern"${D}></td><td><select data-rdv="disc" aria-label="Disclosed"${D}>${rdOpts(RDDISC,v.disc)}</select></td>${ro?'':'<td><button type="button" class="btn ghost sm" data-rddelv aria-label="Remove this evidence">Remove</button></td>'}</tr>`).join('')}</tbody></table></div>`:'<p class="note" style="margin:6px 0">No evidence recorded for this element yet.</p>'}
+   ${ro?'':'<button type="button" class="btn ghost sm" data-rdaddv>Add evidence</button>'}
+   <label class="rdmiss">What is missing<textarea data-rdf="missing" rows="2" placeholder="e.g. The original receipt; a witness to the delivery"${D}>${esc(e.missing||'')}</textarea></label>${ro?'':`<button type="button" class="btn ghost sm" data-rdtask>${r.tasks.some(t=>t.el===e.id)?'Added as a task':'Add as a task'}</button>`}</div>`}
+  x+=`${ro?'':'<button type="button" class="btn ghost sm" data-rdadde style="margin-top:10px">Add an element</button>'}</div>`}
+ const p=r.prac;
+ x+=`<div class="card rdp"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Trial-readiness steps</h3><label class="row" style="gap:6px"><input type="checkbox" data-rdpon${p.on?' checked':''}${D}> Show</label></div>`;
+ if(p.on){x+=`<h4>Witnesses and their statements</h4>${p.wit.length?`<div class="scroll"><table class="stack plt rdt"><thead><tr><th>Witness</th><th>What they speak to</th><th>Statement</th>${ro?'':'<th></th>'}</tr></thead><tbody>${p.wit.map(w=>`<tr data-w="${w.id}"><td><input data-rdw="name" value="${esc(w.name)}" aria-label="Witness"${D}></td><td><input data-rdw="about" value="${esc(w.about||'')}" aria-label="What they speak to"${D}></td><td><select data-rdw="st" aria-label="Statement"${D}>${rdOpts(RDWST,w.st)}</select></td>${ro?'':'<td><button type="button" class="btn ghost sm" data-rddelw>Remove</button></td>'}</tr>`).join('')}</tbody></table></div>`:'<p class="note">No witnesses listed yet.</p>'}${ro?'':'<button type="button" class="btn ghost sm" data-rdaddw>Add a witness</button>'}`;
+  const rows=(L,g)=>`<div class="dl">${L.map(([k,l])=>{const v=p[g][k]||{};return`<div class="di rdstep" style="grid-template-columns:minmax(0,1fr) auto"><div><span class="nm"${v.s==='done'||v.s==='na'?' style="text-decoration:line-through;color:var(--mute)"':''}>${esc(l)}</span><input data-rdpn="${g}:${k}" value="${esc(v.note||'')}" placeholder="Note or date" aria-label="Note for ${esc(l)}"${D}></div><select data-rdps="${g}:${k}" aria-label="Status of ${esc(l)}"${D}>${RDSS.map(([a,b])=>`<option value="${a}"${(v.s||'todo')===a?' selected':''}>${b}</option>`).join('')}</select></div>`}).join('')}</div>`;
+  x+=`<h4>Documents and disclosure</h4>${rows(RDDOCS,'docs')}<h4>Pre-trial steps</h4>${rows(RDPRE,'pre')}
+  <h4>Orders to comply with</h4>${p.orders.map(o=>`<div class="row rdord" data-o="${o.id}"><input type="checkbox" data-rdo="done"${o.done?' checked':''} aria-label="Done"${D}><input data-rdo="t" value="${esc(o.t)}" aria-label="Order"${D}>${ro?'':'<button type="button" class="btn ghost sm" data-rddelo>Remove</button>'}</div>`).join('')||'<p class="note">None recorded.</p>'}
+  ${ro?'':'<div class="row rdord"><input id="rd-newo" placeholder="e.g. File witness statements within 21 days of 12 January" aria-label="New order"><button type="button" class="btn ghost sm" data-rdaddo>Add</button></div>'}
+  <p class="note">The steps depend on the court's directions in this matter. Check the rules and the orders actually made.</p>`}
+ x+=`</div><div class="card rdtasks"><h3>Tasks</h3>${r.tasks.map(t=>`<div class="rdtk${t.done?' done':''}" data-t="${t.id}"><input type="checkbox" data-rdtk="done"${t.done?' checked':''} aria-label="Done"${D}><input data-rdtk="t" value="${esc(t.t)}" aria-label="Task"${D}>${t.dl?`<span class="note">In deadlines: ${esc(fmtD(t.date))}</span>`:ro?'':`<input type="date" data-rdtd aria-label="Date for this task"><button type="button" class="btn ghost sm" data-rdtdl>Add to deadlines</button>`}${ro?'':'<button type="button" class="btn ghost sm" data-rddelt>Remove</button>'}</div>`).join('')||'<p class="note">No tasks yet. Add one, or turn what is missing on an element into a task.</p>'}
+ ${ro?'':'<div class="row rdord"><input id="rd-newt" placeholder="e.g. Get the original receipt from the client" aria-label="New task"><button type="button" class="btn ghost sm" data-rdaddt>Add task</button></div>'}</div>`;
+ if(src.length)x+=`<details class="rsrc"><summary>Law relied on (${src.length})</summary><ol>${src.map((z,i)=>`<li><button type="button" class="rlink" data-rdsrc="${i+1}">S${i+1}</button> ${esc(z.label)}</li>`).join('')}</ol></details>`;
+ el.innerHTML=x}
+// update the status chips without redrawing, so typing is not interrupted
+function rdPatch(eid){const r=M.ready;if(!r)return;const ch=$('#rdchips');if(ch)ch.innerHTML=rdChips(rdCount(M));
+ for(const cl of r.claims)for(const e of cl.els)if(e.id===eid){const n=$(`#rdv .rde[data-e="${eid}"]`);if(!n)return;const s=rdSt(e),a=rdAuto(e),st=n.querySelector('.rdstat');if(st){st.className=`plst pl-${RDST[s][1]} rdstat`;st.textContent=RDST[s][0]}const o=n.querySelector('[data-rdf=over] option[value=""]');if(o)o.textContent='Auto: '+RDST[a][0]}
+ addRdCard()}
+function rdFind(n){const r=M.ready,ce=n.closest('[data-c]'),ee=n.closest('[data-e]'),ve=n.closest('[data-v]');const cl=ce&&r.claims.find(c=>c.id===ce.dataset.c);const e=cl&&ee&&cl.els.find(z=>z.id===ee.dataset.e);const v=e&&ve&&e.ev.find(z=>z.id===ve.dataset.v);return{r,cl,e,v}}
+function rdFromPleadings(){const iss=rdPleadIssues();if(!iss.length){RDS.msg='No issues found yet. Put the statement of claim and the defence on the Pleadings tab first, or add the claims yourself.';rdRender();return}
+ const r=rdGet(M);if(r.claims.length&&!confirm('Replace the current checklist with the issues from the pleadings? Your trial-readiness steps and tasks are kept.'))return;
+ const grp={plaintiff:[],defendant:[]};for(const i of iss)grp[/defendant|counterclaim/i.test(i.who)?'defendant':'plaintiff'].push(i);
+ r.claims=Object.entries(grp).filter(([,a])=>a.length).map(([p,a])=>({id:rid(),name:p==='plaintiff'?'The plaintiff\'s case (from the pleadings)':'The defendant\'s case (from the pleadings)',party:p,burden:a[0].who||'',standard:'Preponderance of the probabilities',cite:[],els:a.map(i=>({id:rid(),t:i.issue,std:/beyond reasonable doubt/i.test(i.standard||'')?i.standard:'',cite:[],ev:[],missing:'',over:''}))}));
+ r.src=[];RDS.msg='Started from the issues on the Pleadings tab. Add the evidence on each, or ask Claude to fill it in from the case file.';rdSave();rdRender();addRdCard()}
+async function rdAI(){if(!S){RDS.msg=HOSTED?errText({code:'no_ai'}):'Claude needs this page opened on claude.ai while you are signed in.';rdRender();return}
+ const m=M,r=rdGet(m);const iss=rdPleadIssues();if(!(m.docs||[]).some(d=>d.text)&&!iss.length){RDS.msg='Add the pleadings and the evidence to the case file first.';rdRender();return}
+ if(r.claims.length&&!confirm('Replace the claims and elements with a new list from Claude? Your trial-readiness steps and tasks are kept.'))return;
+ RDS.busy='Loading your library…';RDS.msg='';rdRender();
+ try{await loadRIX(t=>{RDS.busy=t;rdStatus()});
+  const rules=(m.plead&&m.plead.rules)||(m.dl&&m.dl.rules)||'r26';let src=[];try{src=(await plLaw(rules)).src.filter(z=>/^s\. \d+$/.test(z.ref))}catch(e){}
+  const sum=(m.analysis&&m.analysis.summary)||m.desc||m.name,isT=iss.map(i=>i.issue).join('; ');
+  RDS.busy='Working out which law applies…';rdStatus();
+  let ex=[];try{ex=await expandQ('the elements our client must prove for each claim or defence, and the evidence needed',(sum+' '+isT).slice(0,900))}catch(e){}
+  src=src.concat(pickSources([sum.slice(0,400),...(ex||[]),...iss.slice(0,6).map(i=>i.issue)],'',new Set(),{law:10,case:5,up:3,kn:3,chars:36000}).filter(z=>!(z.k==='law'&&src.some(y=>y.ai===z.ai&&y.ref===z.ref))));
+  const docs=sDocs(m,`${sum.slice(0,300)} ${isT.slice(0,500)} receipt agreement letter payment witness statement evidence`,22000);
+  const list=(m.docs||[]).map(d=>`${d.id}: ${d.title||d.name}`).join('\n');
+  RDS.busy='Claude is going through the claims and the evidence. This can take a minute or two…';rdStatus();
+  const P=`You are LEXORA's trial-readiness assistant, working for a lawyer in Ghana who acts for the ${m.side||'client'}. Build a readiness checklist: for each claim (and each defence or counterclaim a party must prove), list the elements that must be proved and, for each element, the evidence in the case file that goes to it and what is missing.
+Rules:
+- Facts come only from the case file and the pleadings below. Cite documents by their ID (D01…). Never invent evidence: if nothing in the file goes to an element, give no evidence and say what is missing.
+- Law comes only from the numbered library sources (S1, S2…); cite them as "S2". Where no source states the elements of a claim, state the elements as plain factual propositions taken from the pleadings and cite nothing. Never rely on a rule, section or case that is not among the sources. Do not guess time limits.
+- This is not a forecast of the result. Do not say who will win or give odds.
+- For each piece of evidence: "kind" is document, witness or other; "form" is original, copy or unknown, as far as the file shows; "by" is the witness who would produce it or speak to it; "concern" is any admissibility or weight concern (for example hearsay, unsigned, unstamped, photocopy only, maker not available), or empty; "disclosed" is yes, no or unknown.
+- Then list the witnesses our client will likely need and what each speaks to, and short practical tasks to close the gaps.
+Reply with only JSON: {"claims":[{"name":"…","party":"plaintiff|defendant","burden":"The plaintiff","standard":"Preponderance of the probabilities","cite":["S1"],"elements":[{"t":"…","cite":["S3"],"evidence":[{"kind":"document","doc":"D02","what":"…","form":"copy","by":"…","concern":"","disclosed":"unknown"}],"missing":"…"}]}],"witnesses":[{"name":"…","about":"…"}],"tasks":["…"]}
+
+=== The matter ===
+${sFacts(m)}
+${iss.length?`\n=== Issues from the pleadings check (may be wrong) ===\n${iss.map((i,k)=>`${k+1}. ${i.issue} (burden: ${i.who||'?'})`).join('\n')}\n`:''}
+=== Documents in the case file ===
+${list||'(none)'}
+
+=== Extracts from the case file (confidential) ===
+${docs||'(no text)'}
+
+=== Library sources ===
+${srcBlock(src,0)}`;
+  const X=await S.json(P,{modelTier:'complex'});if(M!==m)return;
+  const N=src.length,okC=c=>[...new Set((c||[]).map(v=>+String(v).replace(/\D/g,'')).filter(v=>v>=1&&v<=N))],ids=new Set((m.docs||[]).map(d=>d.id));
+  const ev=v=>({id:rid(),kind:RDKIND[v.kind]?v.kind:'document',doc:ids.has(String(v.doc))?String(v.doc):'',what:String(v.what||'').slice(0,400),form:RDFORM[v.form]?v.form:'unknown',by:String(v.by||'').slice(0,120),concern:String(v.concern||'').slice(0,400),disc:RDDISC[v.disclosed]?v.disclosed:'unknown'});
+  r.claims=(X.claims||[]).slice(0,12).filter(c=>c&&c.name).map(c=>({id:rid(),name:String(c.name).slice(0,200),party:/defend|counter/i.test(c.party||'')?'defendant':'plaintiff',burden:String(c.burden||'').slice(0,120),standard:String(c.standard||'').slice(0,200),cite:okC(c.cite),
+   els:(c.elements||[]).slice(0,15).filter(e=>e&&e.t).map(e=>({id:rid(),t:String(e.t).slice(0,400),std:'',cite:okC(e.cite),ev:(e.evidence||[]).slice(0,12).filter(v=>v&&(v.what||v.doc)).map(ev),missing:String(e.missing||'').slice(0,600),over:''}))}));
+  r.src=src.map(z=>({...z,text:String(z.text||'').slice(0,2600)}));
+  const wn=new Set(r.prac.wit.map(w=>norm(w.name)));for(const w of (X.witnesses||[]).slice(0,15))if(w&&w.name&&!wn.has(norm(String(w.name)))){r.prac.wit.push({id:rid(),name:String(w.name).slice(0,120),about:String(w.about||'').slice(0,300),st:'none'});wn.add(norm(String(w.name)))}
+  const tn=new Set(r.tasks.map(t=>norm(t.t)));for(const t of (X.tasks||[]).slice(0,15).map(String).filter(Boolean))if(!tn.has(norm(t))){r.tasks.push({id:rid(),t:t.slice(0,300),done:false});tn.add(norm(t))}
+  r.ai=Date.now();RDS.msg=r.claims.length?'Done. Check every element and every piece of evidence: Claude can be wrong. Click S1, S2… for the law, and D01… to open a document.':'Claude found no claims to list. Check the case file has the pleadings in it.';rdSave()}
+ catch(e){RDS.msg=errText(e)}RDS.busy='';if(M===m){rdRender();addRdCard()}}
+function rdWord(btn){const r=M.ready,src=r.src||[],c=rdCount(M);const ct=a=>(a||[]).filter(i=>src[i-1]).map(i=>src[i-1].cite).join('; ');
+ const L=['# TRIAL READINESS CHECKLIST','^ '+M.name,`^ Prepared with LEXORA on ${fmtD(todayS(),true)}. Privileged and confidential.`,`^ ${c.covered} of ${c.n} elements covered, ${c.thin} thin, ${c.none} with nothing yet. ${c.tasks} task${c.tasks===1?'':'s'} open. This shows what the file holds; it is not a forecast of the result.`,''];
+ for(const cl of r.claims){L.push(`## ${cl.name||'Claim'}`,`${cl.party==='defendant'?'Defendant\'s defence or counterclaim':'Plaintiff\'s claim'}. Burden: ${cl.burden||'—'}. Standard: ${cl.standard||'—'}.${ct(cl.cite)?' Source: '+ct(cl.cite)+'.':''}`,'');
+  cl.els.forEach((e,k)=>{const s=rdSt(e);L.push(`**${k+1}. ${e.t}**`,`Status: ${RDST[s][0]}${e.over?' (the lawyer\'s view)':''}.${e.std?' Standard: '+e.std+'.':''}${ct(e.cite)?' Source: '+ct(e.cite)+'.':''}`);
+   for(const v of e.ev)L.push(`- ${RDKIND[v.kind]}${v.doc?' '+v.doc:''}: ${v.what||'—'}. ${RDFORM[v.form]}. Produced by: ${v.by||'—'}. ${RDDISC[v.disc]}.${v.concern?' Concern: '+v.concern+'.':''}`);
+   if(!e.ev.length)L.push('- No evidence recorded yet.');if(e.missing)L.push(`Missing: ${e.missing}`);L.push('')})}
+ const p=r.prac;if(p&&p.on){L.push('## Trial-readiness steps','**Witnesses**');p.wit.forEach(w=>L.push(`- ${w.name}${w.about?': '+w.about:''}. Statement: ${RDWST[w.st]||RDWST.none}.`));if(!p.wit.length)L.push('- None listed.');
+  const st=(g,k)=>{const v=p[g][k]||{};return(RDSS.find(z=>z[0]===(v.s||'todo'))||RDSS[0])[1]+(v.note?' ('+v.note+')':'')};
+  L.push('','**Documents and disclosure**',...RDDOCS.map(([k,l])=>`- ${l}: ${st('docs',k)}`),'','**Pre-trial steps**',...RDPRE.map(([k,l])=>`- ${l}: ${st('pre',k)}`));
+  if(p.orders.length)L.push('','**Orders to comply with**',...p.orders.map(o=>`- ${o.t}: ${o.done?'Done':'To do'}`));L.push('')}
+ L.push('## Tasks',...r.tasks.map(t=>`- ${t.t}${t.done?' (done)':''}${t.dl?' (in deadlines: '+fmtD(t.date,true)+')':''}`));if(!r.tasks.length)L.push('None.');
+ if(src.length){L.push('','## Law relied on');src.forEach((z,i)=>L.push(`S${i+1}. ${z.label}`))}
+ L.push('','A working aid for the lawyer. Check every element against the pleadings and the law, and every piece of evidence against the file.');
+ saveWord(wordFile(L.join('\n'),{plain:true}),('Trial readiness - '+M.name).replace(/[^\w ,()&-]/g,'').trim().slice(0,90)+'.docx',btn)}
+function addRdCard(){const v=$('#v-overview');if(!v||!M)return;const old=v.querySelector('.rdcard');if(old)old.remove();if(M.sample||M.type!=='lit')return;const c=rdCount(M);
+ const h=`<div class="card rdcard"><div><span class="kick">Readiness</span><div>${c.n?`<b>${c.covered} of ${c.n} element${c.n===1?'':'s'} covered</b> · ${c.thin} thin · ${c.none} with nothing yet · ${c.tasks} task${c.tasks===1?'':'s'} open${c.steps.n?` · steps done ${c.steps.d} of ${c.steps.n}`:''}`:'<b>Not built yet.</b> List what must be proved on each claim and the evidence on each.'}</div><div class="note">What the file holds on each element, not a forecast of the result.</div></div><a class="btn ghost sm" href="#readiness" style="text-decoration:none">Open readiness</a></div>`;
+ const at=v.querySelector('.dycard')||v.querySelector('.cfcard');if(at){at.insertAdjacentHTML('afterend',h);return}
+ const a2=v.querySelector('.wcard')||v.querySelector('.jcard')||v.querySelector('.stats')||v.querySelector('.lede');if(a2)a2.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('afterbegin',h)}
+function rdBrief(m){const r=m.ready;if(!r||!(r.claims||[]).length)return'';const c=rdCount(m);
+ return`Readiness checklist (${c.covered} of ${c.n} elements covered, ${c.thin} thin, ${c.none} with nothing yet):\n`+r.claims.map(cl=>`- ${cl.name} (burden: ${cl.burden||'?'}): `+cl.els.map(e=>`${e.t} [${RDST[rdSt(e)][0]}${e.missing?'; missing: '+e.missing:''}]`).join('; ')).join('\n')+(r.tasks.some(t=>!t.done)?'\nReadiness tasks open: '+r.tasks.filter(t=>!t.done).map(t=>t.t).join('; '):'')}
+document.addEventListener('input',e=>{const n=e.target;if(!n.closest||!n.closest('#rdv')||!M||M.sample||!M.ready)return;
+ const f=n.dataset.rdf,fv=n.dataset.rdv;if(!(n.tagName==='INPUT'&&n.type!=='checkbox'&&n.type!=='date'||n.tagName==='TEXTAREA'))return;const {cl,e:el,v}=rdFind(n);
+ if(fv&&v)v[fv]=n.value;else if(f&&el&&n.closest('[data-e]'))el[f]=n.value;else if(f&&cl)cl[f]=n.value;
+ else if(n.dataset.rdw){const w=M.ready.prac.wit.find(z=>z.id===n.closest('[data-w]').dataset.w);if(w)w[n.dataset.rdw]=n.value}
+ else if(n.dataset.rdpn){const [g,k]=n.dataset.rdpn.split(':');(M.ready.prac[g][k]=M.ready.prac[g][k]||{}).note=n.value}
+ else if(n.dataset.rdo==='t'){const o=M.ready.prac.orders.find(z=>z.id===n.closest('[data-o]').dataset.o);if(o)o.t=n.value}
+ else if(n.dataset.rdtk==='t'){const t=M.ready.tasks.find(z=>z.id===n.closest('[data-t]').dataset.t);if(t)t.t=n.value}
+ else return;clearTimeout(rdT);rdT=setTimeout(rdSave,400);if(el&&(fv||f==='t'))rdPatch(el.id)});
+document.addEventListener('change',e=>{const n=e.target;if(!n.closest||!n.closest('#rdv')||!M||M.sample||!M.ready)return;const r=M.ready,{cl,e:el,v}=rdFind(n);
+ if(n.tagName==='SELECT'){if(n.dataset.rdv&&v){v[n.dataset.rdv]=n.value;rdSave();if(n.dataset.rdv==='kind'||n.dataset.rdv==='doc')rdRender();rdPatch(el.id);return}
+  if(n.dataset.rdf&&el&&n.closest('[data-e]')){el[n.dataset.rdf]=n.value;rdSave();rdPatch(el.id);return}
+  if(n.dataset.rdf&&cl){cl[n.dataset.rdf]=n.value;rdSave();return}
+  if(n.dataset.rdw){const w=r.prac.wit.find(z=>z.id===n.closest('[data-w]').dataset.w);if(w){w.st=n.value;rdSave();rdPatch()}return}
+  if(n.dataset.rdps){const [g,k]=n.dataset.rdps.split(':');(r.prac[g][k]=r.prac[g][k]||{}).s=n.value;rdSave();rdRender();addRdCard();return}}
+ if(n.type==='checkbox'){if(n.hasAttribute('data-rdpon')){r.prac.on=n.checked;rdSave();rdRender();addRdCard();return}
+  if(n.dataset.rdo==='done'){const o=r.prac.orders.find(z=>z.id===n.closest('[data-o]').dataset.o);if(o){o.done=n.checked;rdSave();rdPatch()}return}
+  if(n.dataset.rdtk==='done'){const t=r.tasks.find(z=>z.id===n.closest('[data-t]').dataset.t);if(!t)return;t.done=n.checked;
+   if(t.dl&&M.dl&&M.dl.items){const it=M.dl.items.find(i=>i.id===t.dl);if(it){it.done=n.checked;try{renderDL();updNav()}catch(_){}}}rdSave();rdRender();addRdCard()}}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.closest('#rdv')||!M)return;const ds=b.dataset,r=M.ready?M.ready:null;
+ if(ds.rdsrc){const src=(r&&r.src)||[];if(src[+ds.rdsrc-1])openNoteSrc({src,q:'elements burden proof evidence'},+ds.rdsrc);return}
+ if(ds.rdword!==undefined){rdWord(b);return}
+ if(M.sample)return;const R=rdGet(M);
+ if(ds.rdai!==undefined){rdAI();return}
+ if(ds.rdplead!==undefined){rdFromPleadings();return}
+ const {cl,e:el,v}=rdFind(b);const fresh=()=>({id:rid(),t:'',std:'',cite:[],ev:[],missing:'',over:''});
+ if(ds.rdaddc!==undefined){R.claims.push({id:rid(),name:'',party:'plaintiff',burden:'',standard:'Preponderance of the probabilities',cite:[],els:[fresh()]});rdSave();rdRender();const i=document.querySelectorAll('#rdv .rdname');if(i.length)i[i.length-1].focus()}
+ else if(ds.rddelc!==undefined&&cl){if(!confirm('Remove this claim and its elements?'))return;R.claims=R.claims.filter(c=>c!==cl);rdSave();rdRender()}
+ else if(ds.rdadde!==undefined&&cl){const n=fresh();cl.els.push(n);rdSave();rdRender();const t=$(`#rdv [data-e="${n.id}"] textarea`);if(t)t.focus()}
+ else if(ds.rddele!==undefined&&cl&&el){cl.els=cl.els.filter(z=>z!==el);rdSave();rdRender()}
+ else if(ds.rdaddv!==undefined&&el){const n={id:rid(),kind:'document',doc:'',what:'',form:'unknown',by:'',concern:'',disc:'unknown'};el.ev.push(n);rdSave();rdRender();const t=$(`#rdv [data-v="${n.id}"] [data-rdv=what]`);if(t)t.focus()}
+ else if(ds.rddelv!==undefined&&el&&v){el.ev=el.ev.filter(z=>z!==v);rdSave();rdRender()}
+ else if(ds.rdtask!==undefined&&el){if(!String(el.missing||'').trim()){RDS.msg='Write what is missing on that element first.';rdStatus();return}if(!R.tasks.some(t=>t.el===el.id)&&String(el.missing||'').trim()){R.tasks.push({id:rid(),t:'Get: '+el.missing.trim().slice(0,280),done:false,el:el.id});rdSave()}rdRender()}
+ else if(ds.rdaddw!==undefined){R.prac.wit.push({id:rid(),name:'',about:'',st:'none'});rdSave();rdRender();const i=document.querySelectorAll('#rdv [data-rdw=name]');if(i.length)i[i.length-1].focus()}
+ else if(ds.rddelw!==undefined){const id=b.closest('[data-w]').dataset.w;R.prac.wit=R.prac.wit.filter(w=>w.id!==id);rdSave();rdRender()}
+ else if(ds.rdaddo!==undefined){const i=$('#rd-newo'),t=i&&i.value.trim();if(!t)return;R.prac.orders.push({id:rid(),t,done:false});rdSave();rdRender()}
+ else if(ds.rddelo!==undefined){const id=b.closest('[data-o]').dataset.o;R.prac.orders=R.prac.orders.filter(o=>o.id!==id);rdSave();rdRender()}
+ else if(ds.rdaddt!==undefined){const i=$('#rd-newt'),t=i&&i.value.trim();if(!t)return;R.tasks.push({id:rid(),t,done:false});rdSave();rdRender();const n=$('#rd-newt');if(n)n.focus()}
+ else if(ds.rddelt!==undefined){const id=b.closest('[data-t]').dataset.t,t=R.tasks.find(z=>z.id===id);R.tasks=R.tasks.filter(z=>z.id!==id);if(t&&t.dl&&M.dl&&M.dl.items){M.dl.items=M.dl.items.filter(i=>i.id!==t.dl);try{renderDL();updNav()}catch(_){}}rdSave();rdRender()}
+ else if(ds.rdtdl!==undefined){const row=b.closest('[data-t]'),t=R.tasks.find(z=>z.id===row.dataset.t),d=row.querySelector('[data-rdtd]').value;if(!t)return;if(!d){RDS.msg='Choose a date for the task first.';rdStatus();return}
+  M.dl=M.dl||{};M.dl.items=M.dl.items||[];const id='o'+Date.now();M.dl.items.push({id,title:t.t,date:d,basis:'Task from the readiness checklist',kind:'own',done:!!t.done});t.dl=id;t.date=d;rdSave();try{renderDL();updNav()}catch(_){}RDS.msg='Added to Deadlines.';rdRender()}
+ addRdCard()});
 async function plFile(h,k,f){const s=plst(h);if(!f)return;s.busy='Reading '+f.name+'…';plRender(h);
  try{const r=await readAnyFile(f,(a,z,n)=>{s.busy=progMsg(a,z,n);const st=plHost(h)&&plHost(h).querySelector('[role=status]');if(st)st.textContent=s.busy});if(!String(r.text||'').trim())throw new Error('No text could be read from it.');s.slots[k]={name:f.name,text:r.text};s.ai=null;s.fix={};s.msg='';plSave(h)}
  catch(e){s.msg=(e&&e.code?errText(e):(e.message||String(e)))}s.busy='';plRender(h)}
@@ -2498,6 +2682,7 @@ function matterBrief(q){if(!M)return'';const a=M.analysis,lines=[`Open matter: $
  if(M.type==='adv'&&M.checklist)lines.push('Checklist still open: '+M.checklist.filter(c=>c.s==='todo'||c.s==='issue').map(c=>c.t).join('; '));
  if(civilTT(M))lines.push('Court rules chosen for this matter: '+RULESETS[(M.dl&&M.dl.rules)||'r26']);
  const dls=allDeadlines(M);lines.push(dls.length?'Deadlines LEXORA has for this matter (today is '+fmtD(todayS(),true)+'):\n'+dls.map(x=>`- ${x.title}: ${fmtD(x.date,true)}${x.done?' (done)':' ('+(daysTo(x.date)<0?-daysTo(x.date)+' days overdue':daysTo(x.date)+' days from today')+')'}. Basis: ${x.basis}`).join('\n'):'No deadlines have been entered for this matter yet.');
+ {const rb=M.type==='lit'?rdBrief(M):'';if(rb)lines.push(rb)}
  const ocl=M.opc||[];if(ocl.length)lines.push('Counsel for the other side:\n'+ocl.map(c=>`- ${c.name}${c.firm?', '+c.firm:''}${c.forwho?', for '+c.forwho:''}${c.style?'. The lawyer\'s private notes on how they argue: '+c.style:''}${(c.log||[]).length?'. Dealings (most recent last): '+(c.log||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(-12).map(l=>`${l.date?fmtD(l.date,true):''} ${l.kind}${l.wp?' (without prejudice)':''}: ${l.text}`).join('; '):''}`).join('\n'));
  const dyl=(M.diary||[]).slice().sort(dyCmp).slice(-12);if(dyl.length)lines.push('Court diary for this matter:\n'+dyl.map(e=>`- ${fmtD(e.date,true)}${e.time?' '+e.time:''}: ${e.purpose||'court date'}${e.court?' at '+e.court:''}${e.outcome?'. What happened: '+e.outcome:e.date<todayS()?'. Outcome not recorded':''}${e.next?'. Adjourned to '+fmtD(e.next,true)+(e.nextFor?' for '+e.nextFor:''):''}`).join('\n'));
  const ex=M.docs&&M.docs.some(d=>d.text)?retrieve(q,14000):[];if(ex.length)lines.push('Excerpts from the case file that may be relevant:\n'+ex.map(x=>`[${x.doc}${x.page?' p.'+x.page:''}] ${x.s}`).join('\n---\n'));
