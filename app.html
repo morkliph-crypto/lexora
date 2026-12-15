@@ -320,7 +320,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .rleg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.rleg button{border:1px solid #2f353b;background:#191d21;color:#dbe2e7;border-radius:99px;font:inherit;font-size:12px;padding:2px 8px;cursor:pointer;min-height:26px}.rleg button:hover,.rleg button:focus-visible{border-color:#ff5a4e;color:#fff}.rleg b{color:#ff7a70;font-weight:700;margin-left:3px}
 .rkey{display:flex;gap:10px;font-size:11.5px;color:#8d979f;margin-top:6px;flex-wrap:wrap}.rkey i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}.rkey .kv{background:#ff4d40}.rkey .ku{border:1.8px solid #f5b324;width:5px;height:5px}
 .rmini{display:none;width:16px;height:16px;border-radius:50%;margin-right:6px;vertical-align:-3px;background:conic-gradient(from 0deg,transparent 0 280deg,#ff5a4e 360deg),#1d2226;border:1px solid #3a4148;animation:rspin 3s linear infinite}
-@media(max-width:860px){.radar{display:none!important}.rmini{display:inline-block}}
+#radarm:empty,#radarm:has(> .radar[hidden]){display:none}@media(max-width:860px){.rmini{display:inline-block}#radarm{padding:16px clamp(16px,3vw,36px) 0}#radarm .radar{max-width:440px;margin:0 auto;padding:12px 14px 10px}#radarm .rdisc{width:min(220px,62vw);height:min(220px,62vw)}#radarm .rleg button{min-height:32px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){.rsweep,.rmini,.rdot.n,.rdot.u.n{animation:none}}
 .wunv{font-size:12px;font-weight:700;color:#8a5a00;background:#fff4d6;border-radius:99px;padding:2px 8px}.wunvn{margin:6px 0;padding:8px 10px;border-radius:8px;background:light-dark(#fff8e6,#2e2610);color:light-dark(#6b4a00,#f2d58a);font-size:13.5px}
 .wk.reg{background:#e6f4ee;color:#155c3b}
@@ -333,7 +333,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#e8251a"/><path d="M9 7v16h12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="10" r="2.6" fill="#fff"/></svg><div>LEXORA<small id="sub">Litigation</small></div></div>
   <div class="mpick"><label for="msel">Matter</label><select id="msel"></select><button id="newm" type="button">New matter</button></div>
   <nav id="nav"></nav>
-  <div class="radar" id="radar" hidden><div class="rhd"><span>Watch radar</span><small id="radn"></small></div><button type="button" class="rdisc" id="rdisc" aria-label="Open What's new: the legal updates LEXORA Watch has found"><svg id="rsvg" viewBox="-100 -100 200 200" aria-hidden="true"></svg><span class="rsweep"></span></button><div class="rleg" id="rleg"></div><div class="rkey"><span><i class="kv"></i>Checked</span><span><i class="ku"></i>Unverified</span></div></div>
+  <span id="radarslot" hidden></span><div class="radar" id="radar" hidden><div class="rhd"><span>Watch radar</span><small id="radn"></small></div><button type="button" class="rdisc" id="rdisc" aria-label="Open What's new: the legal updates LEXORA Watch has found"><svg id="rsvg" viewBox="-100 -100 200 200" aria-hidden="true"></svg><span class="rsweep"></span></button><div class="rleg" id="rleg"></div><div class="rkey"><span><i class="kv"></i>Checked</span><span><i class="ku"></i>Unverified</span></div></div>
   <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="dyb">Court diary<b id="dyn" class="wbadge" hidden></b><b id="dyna" class="wbadge wamb" hidden></b></button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="plb">Pleadings check</button><button type="button" id="cob">Company filings<b id="cobn" class="wbadge" hidden></b></button><button type="button" id="cfb" data-cfopen="new">Conflict check</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden><span class="rmini" aria-hidden="true"></span>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
   <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm's own API key, only when you analyse or ask.</span> Always check findings against the source.</div>
 </aside>
@@ -345,6 +345,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   </div>
   <div class="banner" id="nobot" hidden>AI analysis needs this page opened on claude.ai while you're signed in. You can still upload files, read them and search Ghana law.</div>
 
+  <div id="radarm"></div>
   <section class="view" id="v-overview"></section>
 
   <section class="view" id="v-documents">
@@ -2404,7 +2405,7 @@ function closeDoc(){dr.classList.remove('on');dr.style.zIndex='';lastFocus&&last
 
 /* ---------- routing & matters ---------- */
 function route(){let k=(location.hash||'#overview').slice(1);if(k==='challenge'&&views().some(x=>x[0]==='strategy')){k='strategy';const s=sst('matter');s.tool='opp';s.tab='tool';renderStrat('matter')}const v=views().some(x=>x[0]===k)?k:'overview';
- document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));const rm=$('#radarm');if(rm)rm.hidden=v!=='overview';
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===v));
  const on=document.querySelector('nav a.on');if(on)on.parentNode.scrollLeft=on.offsetLeft-12}
 function pick(id){M=matters.find(m=>m.id===id)||matters[0];try{localStorage.setItem('lexora-m',M.id)}catch(e){}turns=[];DYS={add:false,edit:null,out:null,msg:''};OCS={edit:null,add:false,msg:''};render()}
@@ -3688,6 +3689,9 @@ $('#dlw').addEventListener('submit',e=>{e.preventDefault();if(!M||M.sample)retur
 $('#jurb').addEventListener('click',()=>openJur(true));
 $('#watchb').addEventListener('click',()=>openWatch());
 $('#rdisc').addEventListener('click',e=>{const d=e.target.closest('[data-ru]');if(d)openWatch('area:'+d.dataset.ra,d.dataset.ru);else openWatch()});
+// On a phone the radar sits at the top of the home screen; on a laptop, in the side menu
+const rMQ=matchMedia('(max-width:860px)');function placeRadar(){const r=$('#radar'),h=$('#radarm');if(!r||!h)return;if(rMQ.matches){if(r.parentNode!==h)h.appendChild(r)}else if(r.parentNode===h)$('#radarslot').after(r)}
+rMQ.addEventListener('change',placeRadar);placeRadar();
 $('#rleg').addEventListener('click',e=>{const b=e.target.closest('[data-rarea]');if(b)openWatch('area:'+b.dataset.rarea)});$('#watchx').addEventListener('click',()=>$('#watch').classList.remove('on'));
 $('#watchq').addEventListener('input',renderWatch);
 $('#watch').addEventListener('click',e=>{if(e.target===e.currentTarget){e.currentTarget.classList.remove('on');return}const f=e.target.closest('[data-wf]');if(f){watchF=f.dataset.wf;renderWatch();return}
