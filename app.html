@@ -212,6 +212,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .wk{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:#eef1f4;color:#33414e}.wk.change{background:#fff4d6;color:#7a5600}.wk.bill{background:#e8f0fe;color:#1a4fa0}.wk.judgment{background:#efe9fb;color:#4b2a8c}
 .wnew{font-size:12px;font-weight:700;color:#c8102e}.wsum{margin:8px 0;font-size:14.5px;line-height:1.55}.wsum p{margin:0 0 6px}.wsum ul{margin:0 0 6px;padding-left:20px}
 .whit{background:#fff4d6;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px}.whit button,.wlaw button{background:none;border:0;padding:0;font:inherit;color:#1a4fa0;text-decoration:underline;cursor:pointer}
+.wbadge.wamb{background:#f2b705;color:#3a2a00;margin-left:4px}.wck,.whit button.wck{background:none;border:1px solid #c9a227;border-radius:6px;padding:1px 7px;font:inherit;font-size:12.5px;color:#5a4300;cursor:pointer;margin-left:4px;white-space:nowrap}.wck:hover,.whit button.wck:hover{background:#fff4d6}
 .wlaw{background:#fff4d6;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px}.wcard ul{margin:6px 0 0;padding-left:18px;font-size:14px}
 .jcard{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.jcard .kick{display:block;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.jcard b{font-size:17px}
 .limres .big{font:700 24px/1.2 "Inter Tight",Inter,sans-serif;margin:2px 0 6px}.limres h4{margin:14px 0 4px;font-size:14px}.limres ol,.limres ul{margin:0;padding-left:20px;font-size:14px;line-height:1.5}.limres li{margin:2px 0}
@@ -258,8 +259,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#e8251a"/><path d="M9 7v16h12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="10" r="2.6" fill="#fff"/></svg><div>LEXORA<small id="sub">Litigation</small></div></div>
   <div class="mpick"><label for="msel">Matter</label><select id="msel"></select><button id="newm" type="button">New matter</button></div>
   <nav id="nav"></nav>
-  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="resb">Research</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
-  <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters are private to your login: nobody else who uses LEXORA can see them. Text is sent to Claude, on your own Claude account, only when you analyse or ask.</span> Always check findings against the source.</div>
+  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="resb">Research</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
+  <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm's own API key, only when you analyse or ask.</span> Always check findings against the source.</div>
 </aside>
 <main>
   <div class="top">
@@ -396,7 +397,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
    <li><span>3</span><div><b>Upload and analyse</b><p>Add PDFs, Word files or photos of documents, then click <b>Analyse</b>. A full file takes a few minutes.</p></div></li>
    <li><span>4</span><div><b>Check before you rely on it</b><p>Click any document tag, like <b>D03</b>, to see the exact words in the source. LEXORA is an aid to your judgement, not a substitute for it.</p></div></li>
   </ol>
-  <p class="small"><span id="welpriv">Your matters are private: nobody else who uses LEXORA can see them. Text is sent to Claude, on your own Claude account, only when you analyse or ask.</span> Check that your firm is comfortable with this before uploading client files, and keep your duties of confidentiality and the Data Protection Act, 2012 (Act 843) in mind.</p>
+  <p class="small"><span id="welpriv">Your matters stay in this browser, on this computer. Text goes to Anthropic, on your firm's own API key, only when you analyse or ask.</span> Check that your firm is comfortable with this before uploading client files, and keep your duties of confidentiality and the Data Protection Act, 2012 (Act 843) in mind.</p>
   <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><button type="button" class="btn ghost" id="welfb">Send feedback</button><button class="btn red" id="welgo">Get started</button></div>
  </form></div>
 <div class="modal" id="apim" role="dialog" aria-modal="true" aria-labelledby="apih"><form id="apif" class="apif" autocomplete="off">
@@ -740,9 +741,10 @@ const watchSeen=v=>{try{if(v===undefined)return new Set(JSON.parse(localStorage.
 async function loadWatch(){
  try{const c=await sbc();const {data,error}=await c.from('updates').select('id,kind,title,citation,pub_date,effective,summary,areas,laws,keywords,source_name,source_url').eq('status','published').order('pub_date',{ascending:false}).limit(500);if(error)throw error;WATCH=data||[];try{localStorage.setItem('lexora-watch',JSON.stringify(WATCH))}catch(e){}}
  catch(e){try{WATCH=JSON.parse(localStorage.getItem('lexora-watch')||'null')}catch(x){WATCH=null}}
- watchState();if(M)addWatchCard()}
+ watchState();if(M){addWatchCard();fillMsel()}}
 function watchState(){const b=$('#watchb');if(!b)return;const on=!!(ACCT()&&Array.isArray(WATCH)&&(accessOk()||(ACC&&ACC.owner)));b.hidden=!on;if(!on){$('#watch').classList.remove('on');return}
- const seen=watchSeen(),n=WATCH.filter(u=>!seen.has(u.id)).length,nb=$('#watchn');nb.hidden=!n;nb.textContent=n>99?'99+':String(n)}
+ const seen=watchSeen(),n=WATCH.filter(u=>!seen.has(u.id)).length,nb=$('#watchn');nb.hidden=!n;nb.textContent=n>99?'99+':String(n);
+ const am=watchAlerts().size,ab=$('#watcha');ab.hidden=!am;ab.textContent=am+' matter'+(am===1?'':'s');b.title=am?`Updates may affect ${am} of your matters. Open a matter to see them.`:''}
 const reEsc=t=>String(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // "Companies Act, 2019 (Act 992)" -> matches "Act 992" / "Act No. 992" and "Companies Act"
 function lawKeys(t){const out=[];t=String(t||'');const m=t.match(/\((Act|L\.\s*I\.|C\.\s*I\.|E\.\s*I\.|N\.\s*R\.\s*C\.\s*D\.|P\.\s*N\.\s*D\.\s*C\.\s*L\.|C\.\s*A\.|N\.\s*L\.\s*C\.\s*D\.)\s*([0-9]+)\)/i);
@@ -752,12 +754,18 @@ function matterText(m){const a=m.analysis||{};return[m.name,m.desc,m.court,m.kin
 function watchHits(u,t,m){const law=(u.laws||[]).filter(l=>lawKeys(l).some(r=>r.test(t)));
  const kw=(u.keywords||[]).filter(k=>k&&k.trim().length>2&&new RegExp('\\b'+reEsc(k.trim()).replace(/\s+/g,'\\s+')+'\\b','i').test(t));
  return{law,kw,area:(u.areas||[]).includes(areaOf(m)),hit:!!(law.length||kw.length)}}
-function watchForMatter(m){if(!Array.isArray(WATCH)||!m)return[];const t=matterText(m);return WATCH.map(u=>({u,h:watchHits(u,t,m)})).filter(x=>x.h.hit)}
-function watchMatters(u){return matters.filter(m=>!m.sample).map(m=>({m,h:watchHits(u,matterText(m),m)})).filter(x=>x.h.hit)}
+const wTxt=new WeakMap();function mText(m){const k=m.updated||0,c=wTxt.get(m);if(c&&c.k===k)return c.t;const t=matterText(m);wTxt.set(m,{k,t});return t}
+const wDone=(m,id)=>(m.wchk||[]).includes(id);
+function watchForMatter(m,all){if(!Array.isArray(WATCH)||!m)return[];const t=mText(m);return WATCH.map(u=>({u,h:watchHits(u,t,m)})).filter(x=>x.h.hit&&(all||!wDone(m,x.u.id)))}
+function watchMatters(u){return matters.filter(m=>!m.sample).map(m=>({m,h:watchHits(u,mText(m),m),done:wDone(m,u.id)})).filter(x=>x.h.hit)}
+// matters with updates not yet marked as checked: Map id -> count
+function watchAlerts(){const r=new Map();if(!Array.isArray(WATCH)||!WATCH.length)return r;for(const m of matters){if(m.sample)continue;const n=watchForMatter(m).length;if(n)r.set(m.id,n)}return r}
+function wCheck(m,id){if(!m||m.sample)return;m.wchk=m.wchk||[];if(!m.wchk.includes(id))m.wchk.push(id);if(m===M)save();else{m.updated=Date.now();idb('readwrite',s=>s.put(m)).catch(()=>{});cloudSave(m)}wRefresh()}
+function wRefresh(){watchState();if(M){addWatchCard();fillMsel()}if($('#watch').classList.contains('on'))renderWatch()}
 const watchLaw=act=>Array.isArray(WATCH)?WATCH.filter(u=>(u.laws||[]).includes(act)):[];
 const whyHit=h=>[...h.law.map(l=>'mentions '+l.replace(/,.*?(\(|$)/,' $1').replace(/\s+/g,' ').trim()),...h.kw.map(k=>`mentions “${k}”`)].join('; ');
-function watchCard(){if(!M||!Array.isArray(WATCH)||!WATCH.length)return'';const hs=watchForMatter(M);if(!hs.length)return'';
- return`<div class="card jcard wcard" style="margin-bottom:20px"><div><span class="kick">LEXORA Watch</span><b>${hs.length} new legal update${hs.length===1?'':'s'} may affect this matter</b><ul>${hs.slice(0,3).map(x=>`<li>${esc(WKIND[x.u.kind]||'Update')}: ${esc(x.u.title)} <span class="note">(${esc(whyHit(x.h))})</span></li>`).join('')}</ul></div><button type="button" class="btn ghost sm" data-watch="mine">See the updates</button></div>`}
+function watchCard(){if(!M||M.sample||!Array.isArray(WATCH)||!WATCH.length)return'';const hs=watchForMatter(M);if(!hs.length)return'';
+ return`<div class="card jcard wcard" style="margin-bottom:20px"><div><span class="kick">LEXORA Watch</span><b>${hs.length} legal update${hs.length===1?'':'s'} may affect this matter</b><p class="note" style="margin:2px 0 0">LEXORA found the law or words below in this matter's papers. Read each update and decide whether it matters here.</p><ul>${hs.slice(0,5).map(x=>`<li>${esc(WKIND[x.u.kind]||'Update')}: ${esc(x.u.title)}${x.u.pub_date?' ('+esc(fmtD(x.u.pub_date))+')':''} <span class="note">(${esc(whyHit(x.h))})</span> <button type="button" class="wck" data-wck="${esc(x.u.id)}">I've checked this</button></li>`).join('')}</ul>${hs.length>5?`<p class="note" style="margin:4px 0 0">And ${hs.length-5} more.</p>`:''}</div><button type="button" class="btn ghost sm" data-watch="mine">See the updates</button></div>`}
 function addWatchCard(){const v=$('#v-overview');if(!v||!M)return;const old=v.querySelector('.wcard');if(old)old.remove();const h=watchCard();if(!h)return;
  const at=v.querySelector('.jcard')||v.querySelector('.stats')||v.querySelector('.lede');if(at)at.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('afterbegin',h)}
 function wSum(t){const out=[];let ul=[];const flush=()=>{if(ul.length){out.push('<ul>'+ul.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>');ul=[]}};
@@ -769,7 +777,7 @@ function renderWatch(){if(!Array.isArray(WATCH))return;const q=norm($('#watchq')
   return`<article class="wu"><div class="wtop"><span class="wk ${g}">${esc(WKIND[u.kind]||'Update')}</span>${watchPrev.has(u.id)?'':'<span class="wnew">New</span>'}<span class="note">${esc(fmtD(u.pub_date))}${u.effective?' · In force from '+esc(fmtD(u.effective)):''}</span></div>
   <h3>${esc(u.title)}</h3>${u.citation?`<div class="note">${esc(u.citation)}</div>`:''}<div class="wsum">${wSum(u.summary)}</div>
   ${(u.laws||[]).length?`<div class="note"><b>Laws it changes:</b> ${u.laws.map(esc).join('; ')}</div>`:''}
-  ${hm.length?`<div class="whit"><b>May affect your matters:</b> ${hm.map(x=>`<button type="button" data-wm="${esc(x.m.id)}">${esc(x.m.name)}</button> <span class="note">(${esc(whyHit(x.h))})</span>`).join('; ')}</div>`:''}
+  ${hm.length?`<div class="whit"><b>May affect your matters:</b> ${hm.map(x=>`<button type="button" data-wm="${esc(x.m.id)}">${esc(x.m.name)}</button> <span class="note">(${esc(whyHit(x.h))}${x.done?'; checked':''})</span>${x.done?'':` <button type="button" class="wck" data-wck="${esc(u.id)}" data-wcm="${esc(x.m.id)}">I've checked this</button>`}`).join('; ')}</div>`:''}
   ${u.source_url?`<div class="note" style="margin-top:6px"><a href="${esc(u.source_url)}" target="_blank" rel="noopener">Official source${u.source_name?': '+esc(u.source_name):''}</a></div>`:u.source_name?`<div class="note" style="margin-top:6px">Source: ${esc(u.source_name)}</div>`:''}</article>`}).join(''):`<p class="note" style="padding:12px 0">${WATCH.length?'No updates match.':'No updates have been posted yet. LEXORA will show new laws, Bills and judgments here.'}</p>`}
 function openWatch(f){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPrev=watchSeen();$('#watchq').value='';renderWatch();$('#watch').classList.add('on');
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
@@ -1007,8 +1015,9 @@ function render(){if(!M)return;
  $('#mname').textContent=M.name;$('#mtag').textContent=M.sample?'Sample matter':'Matter';
  $('#mcrumb').innerHTML=[M.kindLabel||AR(M).n,M.location,M.court,'Acting for the '+M.side.toLowerCase(),M.desc].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
  $('#sub').textContent=AR(M).s;cloudStatus();updNav();
- $('#msel').innerHTML=matters.map(m=>`<option value="${esc(m.id)}"${m===M?' selected':''}>${esc(m.name)}</option>`).join('');
+ fillMsel();
  if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();rMatter();sMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
+function fillMsel(){const al=watchAlerts();$('#msel').innerHTML=matters.map(m=>{const n=al.get(m.id);return`<option value="${esc(m.id)}"${m===M?' selected':''}>${esc(m.name)}${n?` · ${n} update${n===1?'':'s'} to check`:''}</option>`}).join('')}
 function needAnalysis(what){return `<div class="empty"><h3>No ${what} yet</h3><p>${M.docs.length?'Run "Analyse case file" to build it from your documents.':'Start by adding the documents for this matter.'}</p><a class="btn red" href="#documents" style="display:inline-flex;align-items:center;text-decoration:none">${M.docs.length?'Go to case file':'Add documents'}</a></div>`}
 function renderOverview(){const a=M.analysis,v=$('#v-overview');
  const counts={};M.docs.forEach(d=>{const k=d.kind||'Not yet analysed';counts[k]=(counts[k]||0)+1});const mx=Math.max(1,...Object.values(counts));
@@ -2607,7 +2616,7 @@ $('#watchb').addEventListener('click',()=>openWatch());$('#watchx').addEventList
 $('#watchq').addEventListener('input',renderWatch);
 $('#watch').addEventListener('click',e=>{if(e.target===e.currentTarget){e.currentTarget.classList.remove('on');return}const f=e.target.closest('[data-wf]');if(f){watchF=f.dataset.wf;renderWatch();return}
  const m=e.target.closest('[data-wm]');if(m){$('#watch').classList.remove('on');pick(m.dataset.wm);location.hash='#overview'}});
-document.addEventListener('click',e=>{const w=e.target.closest('[data-watch],[data-watchopen]');if(w)openWatch(w.dataset.watch||'all')});
+document.addEventListener('click',e=>{const k=e.target.closest('[data-wck]');if(k){e.stopPropagation();const m=k.dataset.wcm?matters.find(x=>x.id===k.dataset.wcm):M;wCheck(m,k.dataset.wck);return}const w=e.target.closest('[data-watch],[data-watchopen]');if(w)openWatch(w.dataset.watch||'all')});
 $('#jurf').addEventListener('change',e=>{if(!['jld','jlc','jfree'].includes(e.target.id))jurUpdate()});$('#jask').addEventListener('click',jurFree);$('#jurf').addEventListener('input',e=>{if(e.target.id==='jamt')jurUpdate()});$('#jurf').addEventListener('submit',e=>e.preventDefault());
 $('#jclose').addEventListener('click',()=>$('#jur').classList.remove('on'));$('#jur').addEventListener('click',e=>{if(e.target.id==='jur')$('#jur').classList.remove('on')});
 $('#jlsave').addEventListener('click',e=>{const n=x=>parseFloat(String(x).replace(/[^\d.]/g,''))||0;try{localStorage.setItem('lexora-jurlim',JSON.stringify({d:n($('#jld').value),c:n($('#jlc').value)}))}catch(_){}flashBtn(e.target,'Saved');jurUpdate()});
