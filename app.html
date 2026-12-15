@@ -213,6 +213,13 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .wnew{font-size:12px;font-weight:700;color:#c8102e}.wsum{margin:8px 0;font-size:14.5px;line-height:1.55}.wsum p{margin:0 0 6px}.wsum ul{margin:0 0 6px;padding-left:20px}
 .whit{background:#fff4d6;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px}.whit button,.wlaw button{background:none;border:0;padding:0;font:inherit;color:#1a4fa0;text-decoration:underline;cursor:pointer}
 .wbadge.wamb{background:#f2b705;color:#3a2a00;margin-left:4px}.wck,.whit button.wck{background:none;border:1px solid #c9a227;border-radius:6px;padding:1px 7px;font:inherit;font-size:12.5px;color:#5a4300;cursor:pointer;margin-left:4px;white-space:nowrap}.wck:hover,.whit button.wck:hover{background:#fff4d6}
+.occard{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap}.occard>div{min-width:0;flex:1 1 280px;overflow-wrap:anywhere}
+.occ{margin-bottom:14px;overflow-wrap:anywhere}.ochd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}.occt{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0;font-size:14.5px}
+.ocst{margin:8px 0}.ocst summary{cursor:pointer}.ocst textarea,.oclog input,.oclog select{font:inherit;font-size:15px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}.ocst textarea{width:100%;margin-top:6px}
+.ochh{margin:12px 0 6px}.oclog{display:grid;grid-template-columns:150px 130px 1fr auto auto;gap:6px;align-items:center;margin-bottom:8px}@media(max-width:700px){.oclog{grid-template-columns:1fr 1fr}.oclog [data-oct]{grid-column:1/-1}}
+.ocl{list-style:none;padding:0;margin:0}.ocl li{padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}.ocdt{font-weight:600;margin-right:6px}.dytag.ocimp{background:#fff3cd;color:#5a4300}.dytag.ocwp{background:#e8eefc;color:#1a3f8a;margin-left:4px}
+.ocelse{margin-top:12px;padding:10px 12px;background:#f6f7f9;border-radius:8px}.ocem{margin-top:6px}.ocf{margin-bottom:14px}
+.spme{border-left:3px solid #1a4fa0}.spthem{border-left:3px solid var(--red);padding-left:12px}.spwho{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-bottom:4px}.spwrap{margin:16px 0 4px;font-weight:700}.sptone{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:4px 0 8px}
 .dycard{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap}.dycard>div{min-width:0;flex:1 1 280px;overflow-wrap:anywhere}
 .dyctl{gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.dyctl select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .dygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:700px){.dygrid{grid-template-columns:1fr}}.dyf{margin-bottom:16px}
@@ -464,6 +471,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="modal" id="bkm" role="dialog" aria-modal="true" aria-labelledby="bkh"><form id="bkf" style="width:min(680px,100%)" onsubmit="return false">
   <div class="rhead"><div><h2 id="bkh" style="margin:0">Back up or move matters</h2><p class="note" style="margin:4px 0 0">Your matters live only in this browser. Save them to a locked file to keep a copy, or to open them on another computer or hand a matter to a colleague.</p></div><button type="button" class="x" id="bkx" aria-label="Close">×</button></div>
   <div id="bkw"></div>
+</form></div>
+<div class="modal" id="ocm" role="dialog" aria-modal="true" aria-labelledby="och"><form id="ocff" style="width:min(820px,100%)" onsubmit="return false">
+  <div class="rhead"><div><h2 id="och" style="margin:0">Counsel on the other side</h2></div><button type="button" class="x" id="ocx" aria-label="Close">×</button></div>
+  <div id="ocw"></div>
 </form></div>
 <div class="modal" id="dym" role="dialog" aria-modal="true" aria-labelledby="dyh"><form id="dyff" style="width:min(860px,100%)" onsubmit="return false">
   <div class="rhead"><div><h2 id="dyh" style="margin:0">Court diary</h2><p class="note" style="margin:4px 0 0">Court dates across all your matters on this computer.</p></div><button type="button" class="x" id="dyx" aria-label="Close">×</button></div>
@@ -1072,7 +1083,7 @@ function render(){if(!M)return;
  $('#mcrumb').innerHTML=[M.kindLabel||AR(M).n,M.location,M.court,'Acting for the '+M.side.toLowerCase(),M.desc].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
  $('#sub').textContent=AR(M).s;cloudStatus();updNav();
  fillMsel();
- if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();addCfCard();addDyCard();dyRender();dyBadge();rMatter();sMatter();cMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
+ if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();addCfCard();addDyCard();addOcCard();dyRender();dyBadge();rMatter();sMatter();cMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
 function fillMsel(){const al=watchAlerts();$('#msel').innerHTML=matters.map(m=>{const n=al.get(m.id);return`<option value="${esc(m.id)}"${m===M?' selected':''}>${esc(m.name)}${n?` · ${n} update${n===1?'':'s'} to check`:''}</option>`}).join('')}
 function needAnalysis(what){return `<div class="empty"><h3>No ${what} yet</h3><p>${M.docs.length?'Run "Analyse case file" to build it from your documents.':'Start by adding the documents for this matter.'}</p><a class="btn red" href="#documents" style="display:inline-flex;align-items:center;text-decoration:none">${M.docs.length?'Go to case file':'Add documents'}</a></div>`}
 function renderOverview(){const a=M.analysis,v=$('#v-overview');
@@ -1416,7 +1427,7 @@ function bkApply(){const P=BK.pending;if(!P)return;let first=null,n=0;const now=
  pick(first);BK.msgO=`${n} matter${n===1?'':'s'} added to this computer.`;bkRender();watchState()}
 function openBk(){BK.msgS='';BK.msgO='';BK.pending=null;$('#bkm').classList.add('on');bkRender()}
 $('#bkw').addEventListener('click',e=>{const t=e.target;if(t.id==='bksave')bkSaveRun(t);else if(t.id==='bkopen')bkOpenRun(t);else if(t.id==='bkapply')bkApply();else if(t.id==='bkcancel'){BK.pending=null;bkRender()}});
-$('#bkb').addEventListener('click',openBk);$('#dyb').addEventListener('click',openDy);$('#dyx').addEventListener('click',()=>$('#dym').classList.remove('on'));$('#cfx').addEventListener('click',()=>$('#cfm').classList.remove('on'));$('#bkx').addEventListener('click',()=>$('#bkm').classList.remove('on'));
+$('#bkb').addEventListener('click',openBk);$('#dyb').addEventListener('click',openDy);$('#dyx').addEventListener('click',()=>$('#dym').classList.remove('on'));$('#ocx').addEventListener('click',()=>$('#ocm').classList.remove('on'));$('#cfx').addEventListener('click',()=>$('#cfm').classList.remove('on'));$('#bkx').addEventListener('click',()=>$('#bkm').classList.remove('on'));
 
 /* ---------- Conflict check ---------- */
 // Names only. Each matter keeps its parties; a firm may also keep a shared names list in its own drive
@@ -1629,7 +1640,7 @@ function dyIcsText(items){const st=new Date().toISOString().replace(/[-:]/g,'').
  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n'}
 function dyIcs(items,name,btn){items=items.filter(i=>i.date>=todayS());if(!items.length){flashBtn(btn,'No dates coming up');return}
  saveFile(new Blob([dyIcsText(items)],{type:'text/calendar'}),name.replace(/[^\w ,-]/g,'').trim().slice(0,70)+' court diary.ics',btn,'Calendar file saved').catch(()=>{})}
-document.addEventListener('click',e=>{const g=e.target.closest('[data-dygo]');if(g){e.preventDefault();$('#dym').classList.remove('on');pick(g.dataset.dygo);location.hash=g.dataset.dyv;return}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-dygo]');if(g){e.preventDefault();$('#dym').classList.remove('on');$('#ocm').classList.remove('on');pick(g.dataset.dygo);location.hash=g.dataset.dyv;return}
  if(e.target.closest('#dyw')){const id=e.target.id;if(id==='dycl')dyCause($('#dycr').value,e.target);else if(id==='dyics')dyIcs(dyAll(dyShowDl()),'LEXORA',e.target);return}
  if(!e.target.closest('#dyv')||!M)return;const b=e.target.closest('button');if(!b)return;const id=b.id;
  if(id==='dyadd'){DYS={add:true,edit:null,out:null,msg:''};dyRender();const d=$('#dy-date');if(d)d.focus()}
@@ -1644,6 +1655,55 @@ document.addEventListener('submit',e=>{if(e.target.id!=='dyf')return;e.preventDe
  const o={date,time:v('time'),purpose:v('purp'),court:v('court'),judge:v('judge'),suit:v('suit'),prep:v('prep'),updated:Date.now()};
  if(DYS.edit){const x=M.diary.find(y=>y.id===DYS.edit);if(x)Object.assign(x,o);DYS.msg='Saved.'}else{dyOf(M).push(Object.assign({id:rid(),created:Date.now()},o));DYS.msg=`Added ${fmtD(date,true)}.`}
  DYS.add=false;DYS.edit=null;dyAfter()});
+
+/* ---------- Counsel on the other side ---------- */
+// m.opc: the other side's lawyers in this matter, with contact details, a dated dealings log and the lawyer's private notes on how they argue.
+const OCK=['Letter','Call','Meeting','Offer','Undertaking','In court','Email','Other'];
+var OCS={edit:null,add:false,msg:''};
+const ocOf=m=>m.opc||(m.opc=[]);
+function ocSame(a,b){const r=cfMatch(a,b);return!!r&&r.s>=2}
+// the same lawyer on the other side in other matters
+function ocElse(c,m){const out=[];for(const x of matters){if(x===m||x.sample)continue;for(const o of x.opc||[])if(o.name&&ocSame(o.name,c.name))out.push({m:x,o})}return out}
+function ocCard(c,ro){const ed=OCS.edit===c.id,lg=(c.log||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.at-a.at),els=ocElse(c,M);
+ if(ed&&!ro)return`<div class="card ocf" data-ocf="${esc(c.id)}">${ocFields(c)}<div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="btn ghost" data-occ="1">Cancel</button><button type="button" class="btn red" data-ocsub="1">Save</button></div></div>`;
+ return`<div class="card occ"><div class="ochd"><div><h3 style="margin:0">${esc(c.name||'Name not entered')}</h3><div class="note">${esc([c.firm,c.forwho?'For '+c.forwho:''].filter(Boolean).join(' · '))}</div></div>${ro?'':`<div class="row" style="gap:6px"><button type="button" class="btn ghost sm" data-oce="${esc(c.id)}">Edit details</button><button type="button" class="btn ghost sm" data-ocx="${esc(c.id)}">Remove</button></div>`}</div>
+ <div class="occt">${c.phone?`<a href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}">${esc(c.phone)}</a>`:''}${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:''}${c.addr?`<span><b>Address for service:</b> ${esc(c.addr)}</span>`:''}${!c.phone&&!c.email&&!c.addr?'<span class="note">No contact details yet.</span>':''}</div>
+ <details class="ocst"${c.style?' open':''}><summary><b>How they argue</b> <span class="note">your private notes</span></summary><textarea rows="3" data-ocstyle="${esc(c.id)}" placeholder="e.g. Takes every preliminary objection; strong on documents, weak on cross-examination; slow to reply to letters"${ro?' disabled':''}>${esc(c.style||'')}</textarea>${ro?'':`<div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn ghost sm" data-ocsave="${esc(c.id)}">Save notes</button></div>`}</details>
+ <h4 class="ochh">Dealings <span class="note">(${lg.length})</span></h4>
+ ${ro?'':`<div class="oclog" data-oclog="${esc(c.id)}"><input type="date" data-ocd value="${todayS()}" aria-label="Date"><select data-ock aria-label="Kind">${OCK.map(k=>`<option>${k}</option>`).join('')}</select><input data-oct placeholder="e.g. Offered GH₵50,000 to settle all claims" aria-label="What happened"><label class="chk sm"><input type="checkbox" data-ocwp> Without prejudice</label><button type="button" class="btn sm" data-ocadd="${esc(c.id)}">Add</button></div>`}
+ ${lg.length?`<ul class="ocl">${lg.map(l=>`<li><span class="ocdt">${esc(l.date?fmtD(l.date):'')}</span><span class="dytag${/Offer|Undertaking/.test(l.kind)?' ocimp':''}">${esc(l.kind)}</span>${l.wp?'<span class="dytag ocwp">Without prejudice</span>':''} ${esc(l.text)}${ro?'':` <button type="button" class="x sm" data-ocdel="${esc(c.id)}|${esc(l.id)}" aria-label="Remove this entry">×</button>`}</li>`).join('')}</ul>`:'<p class="note">Nothing logged yet. Record letters, calls, offers and undertakings here, with the date.</p>'}
+ ${els.length?`<div class="ocelse"><b>Also on the other side in ${els.length} other matter${els.length===1?'':'s'}</b>${els.map(({m,o})=>`<div class="ocem"><a href="#" data-dygo="${esc(m.id)}" data-dyv="overview">${esc(m.name)}</a>${o.name!==c.name?` <span class="note">(as ${esc(o.name)})</span>`:''}${o.style?`<div class="note"><b>Notes there:</b> ${esc(o.style)}</div>`:''}${(o.log||[]).length?`<div class="note">Last dealing: ${esc((o.log||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0].date?fmtD((o.log||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0].date):'')}: ${esc((o.log||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0].text)}</div>`:''}</div>`).join('')}</div>`:''}
+ </div>`}
+function ocFields(c){c=c||{};const v=k=>esc(c[k]||'');return`<div class="dygrid"><label class="f">Counsel's name<input name="name" required value="${v('name')}" placeholder="e.g. Kofi Asare Esq."></label><label class="f">Firm or chambers<input name="firm" value="${v('firm')}" placeholder="e.g. Asare & Co."></label><label class="f">Acting for<input name="forwho" value="${v('forwho')}" placeholder="e.g. the defendant"></label>
+ <label class="f">Phone<input name="phone" type="tel" value="${v('phone')}"></label><label class="f">Email<input name="email" type="email" value="${v('email')}"></label><label class="f">Address for service<input name="addr" value="${v('addr')}"></label></div>`}
+function ocRender(){const el=$('#ocw');if(!el||!M)return;const ro=!!M.sample,L=M.opc||[];
+ let x=`<p class="note" style="margin-top:0">For <b>${esc(M.name)}</b>. Kept with the matter on this computer. These notes, including how they argue, go to Claude on your firm's own account only when you use Ask LEXORA or Strategy on this matter, so sparring can mimic their style.</p>`;
+ if(ro)x+='<div class="banner" style="margin:0 0 12px">This is a sample matter, so notes cannot be kept here. Create your own matter.</div>';
+ x+=L.map(c=>ocCard(c,ro)).join('');
+ if(!ro)x+=OCS.add||!L.length?`<div class="card ocf" data-ocf="new"><h3 style="margin-top:0">${L.length?'Add another counsel':'Counsel for the other side'}</h3>${ocFields()}<div class="row" style="justify-content:flex-end;gap:8px">${L.length?'<button type="button" class="btn ghost" data-occ="1">Cancel</button>':''}<button type="button" class="btn red" data-ocsub="1">Add</button></div></div>`:`<button type="button" class="btn ghost" id="ocmore">Add another counsel</button>`;
+ x+=`<p class="note" role="status" id="ocst">${esc(OCS.msg)}</p>`;el.innerHTML=x;OCS.msg=''}
+function openOc(){OCS={edit:null,add:false,msg:''};$('#ocm').classList.add('on');ocRender()}
+function ocAfter(msg){OCS.msg=msg||'';save();ocRender();addOcCard()}
+function addOcCard(){const v=$('#v-overview');if(!v||!M)return;const old=v.querySelector('.occard');if(old)old.remove();if(M.sample)return;const L=M.opc||[];
+ const last=L.flatMap(c=>(c.log||[]).map(l=>({...l,who:c.name}))).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0],els=L.reduce((n,c)=>n+ocElse(c,M).length,0);
+ const h=`<div class="card occard"><div><span class="kick">Counsel on the other side</span><div>${L.length?L.map(c=>`<b>${esc(c.name)}</b>${c.firm?' ('+esc(c.firm)+')':''}`).join('; '):'<b>Not recorded yet.</b>'}</div>${last?`<div class="note">Last dealing, ${esc(last.date?fmtD(last.date):'')}: ${esc(last.kind)}${last.wp?' (without prejudice)':''}. ${esc(last.text.slice(0,140))}</div>`:''}${els?`<div class="note">Also on the other side in ${els} other matter${els===1?'':'s'}.</div>`:''}</div><button type="button" class="btn ghost sm" data-ocopen="1">${L.length?'Notes and dealings':'Add counsel'}</button></div>`;
+ const cf=v.querySelector('.cfcard');if(cf){cf.insertAdjacentHTML('beforebegin',h);return}
+ const at=v.querySelector('.dycard')||v.querySelector('.wcard')||v.querySelector('.stats')||v.querySelector('.lede');if(at)at.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('afterbegin',h)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-ocopen]')){openOc();return}
+ if(!e.target.closest('#ocw')||!M||M.sample)return;const b=e.target.closest('button');if(!b)return;const C=id=>(M.opc||[]).find(c=>c.id===id);
+ if(b.dataset.ocsub){ocSubmit(b.closest('[data-ocf]'));return}
+ if(b.id==='ocmore'){OCS.add=true;OCS.edit=null;ocRender();return}
+ if(b.dataset.occ){OCS.add=false;OCS.edit=null;ocRender();return}
+ if(b.dataset.oce){OCS.edit=b.dataset.oce;OCS.add=false;ocRender();return}
+ if(b.dataset.ocx){const c=C(b.dataset.ocx);if(c&&confirm(`Remove ${c.name||'this counsel'} and all the dealings logged for them from this matter?`)){M.opc.splice(M.opc.indexOf(c),1);ocAfter('Removed.')}return}
+ if(b.dataset.ocsave){const c=C(b.dataset.ocsave),ta=$(`[data-ocstyle="${b.dataset.ocsave}"]`);if(c&&ta){c.style=ta.value.trim().slice(0,4000);ocAfter('Notes saved.')}return}
+ if(b.dataset.ocadd){const c=C(b.dataset.ocadd),row=b.closest('.oclog'),txt=row.querySelector('[data-oct]').value.trim();if(!c)return;if(!txt){$('#ocst').textContent='Say what happened first.';row.querySelector('[data-oct]').focus();return}
+  (c.log=c.log||[]).push({id:rid(),date:row.querySelector('[data-ocd]').value||todayS(),kind:row.querySelector('[data-ock]').value,text:txt.slice(0,2000),wp:row.querySelector('[data-ocwp]').checked,at:Date.now()});ocAfter('Added to the dealings.');return}
+ if(b.dataset.ocdel){const [cid,lid]=b.dataset.ocdel.split('|'),c=C(cid);if(!c)return;const l=(c.log||[]).find(z=>z.id===lid);if(l&&confirm('Remove this entry from the dealings?')){c.log.splice(c.log.indexOf(l),1);ocAfter('Removed.')}}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches)return;if(e.target.matches('#ocw [data-oct]')){e.preventDefault();const b=e.target.closest('.oclog').querySelector('[data-ocadd]');if(b)b.click()}else if(e.target.matches('#ocw [data-ocf] input')){e.preventDefault();ocSubmit(e.target.closest('[data-ocf]'))}});
+function ocSubmit(f){if(!M||M.sample)return;const fd=Object.fromEntries(['name','firm','forwho','phone','email','addr'].map(k=>[k,String(f.querySelector(`[name=${k}]`).value||'').trim().slice(0,300)]));if(!fd.name){$('#ocst').textContent='Enter counsel\'s name.';f.querySelector('[name=name]').focus();return}
+ if(f.dataset.ocf==='new'){ocOf(M).push(Object.assign({id:rid(),log:[],style:'',created:Date.now()},fd));OCS.add=false;const n=ocElse({name:fd.name},M).length;ocAfter(n?`Added. ${fd.name} is also on the other side in ${n} other matter${n===1?'':'s'}: see below.`:'Added.')}
+ else{const c=(M.opc||[]).find(z=>z.id===f.dataset.ocf);if(c)Object.assign(c,fd);OCS.edit=null;ocAfter('Saved.')}}
 
 /* ---------- TitleTrace (land title investigation) ---------- */
 const TKINDS=['Indenture','Lease','Deed of assignment','Site plan','Search report','Land certificate','Consent','Receipt','Statutory declaration','Power of attorney','Court process','Correspondence','Other'];
@@ -1829,7 +1889,7 @@ function route(){let k=(location.hash||'#overview').slice(1);if(k==='challenge'&
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===v));
  const on=document.querySelector('nav a.on');if(on)on.parentNode.scrollLeft=on.offsetLeft-12}
-function pick(id){M=matters.find(m=>m.id===id)||matters[0];try{localStorage.setItem('lexora-m',M.id)}catch(e){}turns=[];DYS={add:false,edit:null,out:null,msg:''};render()}
+function pick(id){M=matters.find(m=>m.id===id)||matters[0];try{localStorage.setItem('lexora-m',M.id)}catch(e){}turns=[];DYS={add:false,edit:null,out:null,msg:''};OCS={edit:null,add:false,msg:''};render()}
 function setType(){const A=AREAS[$('#f-type').value]||AREAS.civil,ty=A.ty;$('#f-side').innerHTML=A.sides.map(s=>`<option>${esc(s)}</option>`).join('');$('#f-court-l').textContent=ty==='title'?'Property location':ty==='adv'?'Company, project or subject (optional)':'Court';$('#f-court').placeholder=ty==='title'?'e.g. Plot 12, Oyarifa, Accra (site plan no. if known)':A.court;$('#f-name').placeholder=ty==='title'?'e.g. Purchase of Plot 12, Oyarifa':A.name;$('#f-desc').placeholder=A.desc||'e.g. Purchase of a residential plot for the client'}
 function openNew(){setType();cfFormReset();$('#f-local').closest('label').hidden=!CL.ok;$('#modal').classList.add('on');$('#f-name').focus()}
 
@@ -2273,6 +2333,7 @@ function matterBrief(q){if(!M)return'';const a=M.analysis,lines=[`Open matter: $
  if(M.type==='adv'&&M.checklist)lines.push('Checklist still open: '+M.checklist.filter(c=>c.s==='todo'||c.s==='issue').map(c=>c.t).join('; '));
  if(civilTT(M))lines.push('Court rules chosen for this matter: '+RULESETS[(M.dl&&M.dl.rules)||'r26']);
  const dls=allDeadlines(M);lines.push(dls.length?'Deadlines LEXORA has for this matter (today is '+fmtD(todayS(),true)+'):\n'+dls.map(x=>`- ${x.title}: ${fmtD(x.date,true)}${x.done?' (done)':' ('+(daysTo(x.date)<0?-daysTo(x.date)+' days overdue':daysTo(x.date)+' days from today')+')'}. Basis: ${x.basis}`).join('\n'):'No deadlines have been entered for this matter yet.');
+ const ocl=M.opc||[];if(ocl.length)lines.push('Counsel for the other side:\n'+ocl.map(c=>`- ${c.name}${c.firm?', '+c.firm:''}${c.forwho?', for '+c.forwho:''}${c.style?'. The lawyer\'s private notes on how they argue: '+c.style:''}${(c.log||[]).length?'. Dealings (most recent last): '+(c.log||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(-12).map(l=>`${l.date?fmtD(l.date,true):''} ${l.kind}${l.wp?' (without prejudice)':''}: ${l.text}`).join('; '):''}`).join('\n'));
  const dyl=(M.diary||[]).slice().sort(dyCmp).slice(-12);if(dyl.length)lines.push('Court diary for this matter:\n'+dyl.map(e=>`- ${fmtD(e.date,true)}${e.time?' '+e.time:''}: ${e.purpose||'court date'}${e.court?' at '+e.court:''}${e.outcome?'. What happened: '+e.outcome:e.date<todayS()?'. Outcome not recorded':''}${e.next?'. Adjourned to '+fmtD(e.next,true)+(e.nextFor?' for '+e.nextFor:''):''}`).join('\n'));
  const ex=M.docs&&M.docs.some(d=>d.text)?retrieve(q,14000):[];if(ex.length)lines.push('Excerpts from the case file that may be relevant:\n'+ex.map(x=>`[${x.doc}${x.page?' p.'+x.page:''}] ${x.s}`).join('\n---\n'));
  return lines.join('\n')}
@@ -2752,10 +2813,13 @@ async function sidb(mode,fn){const db=await SDB;if(!db)return null;return new Pr
 const sLoaded=(async()=>{try{STRATS=(await sidb('readonly',s=>s.getAll()))||[]}catch(e){}STRATS.sort((a,b)=>b.at-a.at)})();
 const STOOLS={assess:['Case assessment','Issues, strengths, weaknesses, the evidence still missing and an overall view in words.'],
  opp:['Other side','The other side\'s best case and arguments, each with your answer.'],
+ spar:['Spar with the other side','You make your argument; Claude answers as counsel for the other side, round after round. When you are done, wrap up for a list of your weak points and how to fix them.'],
  options:['Options and next steps','Your routes compared, a recommended route and the steps to take, which you can add to your deadlines.'],
  hearing:['Hearing preparation','Theory of the case, examination-in-chief, cross-examination themes and an outline of submissions.']};
-const sTools=m=>m&&m.type!=='lit'?['assess','opp','options']:['assess','opp','options','hearing'];
-const SS={};const sst=h=>SS[h]||(SS[h]={tool:'assess',tab:'tool',piece:{},focus:'',busy:false,msg:'',live:null,facts:'',side:'',court:'',area:'civil'});
+const sTools=m=>m&&m.type!=='lit'?['assess','opp','spar','options']:['assess','opp','spar','options','hearing'];
+const SS={};const sst=h=>SS[h]||(SS[h]={tool:'assess',tab:'tool',piece:{},focus:'',busy:false,msg:'',live:null,facts:'',side:'',court:'',area:'civil',tone:'firm'});
+const SPT={gentle:['Gentle','Be measured and courteous and raise only the main points, as in a first practice run.'],firm:['Firm but fair','Be firm but fair: pointed, thorough and courteous, as a good opponent would be.'],tough:['Tough','Be tough, like a hostile and well-prepared opponent: press every weakness, test every assumption and put hard questions. Stay professional.']};
+const SPWRAP='Step out of role now. Wrap up the sparring for the lawyer. Use these headings in this order: ## Weak points (most serious first; for each: the weakness in our position or in how the lawyer put it, how the other side used it or could, and how to fix it: evidence to get, a source to rely on, or a better way to put the point), ## Points that held up, ## Points to verify.';
 const sHost=h=>document.querySelector(`.shost[data-sh="${h}"]`);
 const sMat=h=>h==='matter'?M:null;
 const ST_RULES=`You are LEXORA's strategy assistant, working with a lawyer in Ghana on one of the lawyer's matters. You help the lawyer think; the lawyer and the client decide.
@@ -2779,8 +2843,9 @@ Then end with a block in exactly this form, listing the next steps again:
 [{"step":"what to do, in one line","basis":"the rule or reason, with its [S#] if any","when":"timing in words, only as a source or the file states it; otherwise 'Date for you to set'"}]
 \`\`\`
 Never put a calendar date in "when" unless it comes from the case file.`,
+ spar:`Task: a sparring exercise to prepare the lawyer for court. You play experienced counsel for the other side before a Ghanaian court or tribunal. The lawyer makes a submission and you answer it as opposing counsel would: take the strongest points against it, using the facts in the matter information and the library sources, cited as usual. Do not concede a point you could honestly contest, but never misstate a fact or the law and never rely on an authority you were not given. Speak in the first person as counsel (for example "My Lord, my learned friend submits that…"), in 150 to 350 words, without headings. End with one pointed question or challenge for the lawyer to answer. Stay in role until the lawyer asks you to wrap up.`,
  hearing:`Task: preparation for the hearing or trial. Use these headings in this order: ## Our theory of the case (two or three sentences), ## Examination-in-chief (for each of our witnesses named in the material: the topics to cover and open questions, in order), ## Cross-examination themes (for each of their witnesses: the themes and the documents to put; full question sets are in LEXORA's Cross-examination tab), ## Outline of submissions (the points in order, each with its source), ## Documents to have ready, ## Points to verify.`};
-const ST_Q={assess:'strengths weaknesses burden of proof elements evidence',opp:'defence counterclaim arguments against the claim',options:'procedure application settlement alternative dispute resolution appeal costs',hearing:'evidence examination of witnesses submissions burden of proof'};
+const ST_Q={spar:'defence arguments against the claim burden of proof evidence',assess:'strengths weaknesses burden of proof elements evidence',opp:'defence counterclaim arguments against the claim',options:'procedure application settlement alternative dispute resolution appeal costs',hearing:'evidence examination of witnesses submissions burden of proof'};
 function sFacts(m){const a=m.analysis,L=[matterBrief('')];
  if(a&&a.issues&&a.issues.length&&a.issues[0].burden!==undefined)L.push('Issues in detail: '+JSON.stringify(a.issues.map(i=>({issue:i.issue,burden:i.burden,support:(i.support||[]).map(s=>(s.note||'')+(s.doc?' ['+s.doc+']':'')),weakness:i.weakness,position:i.position}))));
  if(a&&a.contradictions&&a.contradictions.length)L.push('Inconsistencies found: '+JSON.stringify(a.contradictions.slice(0,25).map(c=>({title:c.title,side:c.side,why:c.why}))));
@@ -2795,7 +2860,9 @@ function sTyped(s){const A=AREAS[s.area]||{};return `Area of practice: ${A.n||s.
 function sMsgs(p){const msgs=[{role:'user',content:ST_RULES},{role:'assistant',content:'Understood. I will use only the facts and sources given, cite each point, give the chances in words only and never guess a time limit.'}];
  p.turns.forEach((t,ix)=>{if(t.role==='assistant'){msgs.push({role:'assistant',content:t.text});return}
   const src=t.to>t.from?srcBlock(p.src.slice(0,t.to),t.from):'(no new sources)';
-  if(ix===0)msgs.push({role:'user',content:`${ST_TASK[p.kind]}${p.focus?`\nThe lawyer asks you to focus on: ${p.focus}`:''}\n\n=== ${p.matter?'Matter information (confidential)':'Facts given by the lawyer (confidential)'} ===\n${p.ctx}${t.docs?`\n\n=== Extracts from the case file ===\n${t.docs}`:''}\n\n=== Library sources ===\n${src||'(nothing in the library matched)'}`});
+  if(ix===0&&p.kind==='spar')msgs.push({role:'user',content:`${ST_TASK.spar}\nHow hard to push: ${(SPT[p.tone]||SPT.firm)[1]}\n\n=== ${p.matter?'Matter information (confidential)':'Facts given by the lawyer (confidential)'} ===\n${p.ctx}${t.docs?`\n\n=== Extracts from the case file ===\n${t.docs}`:''}\n\n=== Library sources ===\n${src||'(nothing in the library matched)'}\n\n=== The lawyer's submission ===\n${p.focus}`});
+  else if(ix===0)msgs.push({role:'user',content:`${ST_TASK[p.kind]}${p.focus?`\nThe lawyer asks you to focus on: ${p.focus}`:''}\n\n=== ${p.matter?'Matter information (confidential)':'Facts given by the lawyer (confidential)'} ===\n${p.ctx}${t.docs?`\n\n=== Extracts from the case file ===\n${t.docs}`:''}\n\n=== Library sources ===\n${src||'(nothing in the library matched)'}`});
+  else if(p.kind==='spar')msgs.push({role:'user',content:`${t.wrap?SPWRAP:`The lawyer answers you: ${t.q}\n\nStay in role as counsel for the other side and reply.`}${t.docs?`\n\n=== More from the case file ===\n${t.docs}`:''}\n\n=== Further sources ===\n${src}`});
   else msgs.push({role:'user',content:`Follow-up question: ${t.q}${t.docs?`\n\n=== More from the case file ===\n${t.docs}`:''}\n\n=== Further sources ===\n${src}`})});
  return msgs}
 // chances must be in words: flag any number given for them
@@ -2804,12 +2871,13 @@ const STEP_RX=/```\s*steps\s*\n([\s\S]*?)```/i;
 function sSteps(text){const m=String(text||'').match(STEP_RX);if(!m)return[];try{const a=JSON.parse(m[1]);return Array.isArray(a)?a.filter(x=>x&&x.step).slice(0,15).map(x=>({step:String(x.step),basis:String(x.basis||''),when:String(x.when||'')})):[]}catch(e){return[]}}
 const sClean=t=>String(t||'').replace(STEP_RX,'').replace(/```\s*steps[\s\S]*$/i,'').trim();
 function sRender(text,p){return rRender(sClean(text),p)}
-function sLabel(p){return STOOLS[p.kind][0]+(p.focus?': '+p.focus:'')}
+function sLabel(p){return p.kind==='spar'?'Sparring: '+String(p.focus||'').slice(0,70)+(String(p.focus||'').length>70?'…':''):STOOLS[p.kind][0]+(p.focus?': '+p.focus:'')}
 function sWord(p){const D=t=>t.replace(/\[(D\d+)([^\]]{0,20})\]/g,(m,id,rest)=>{const d=p.matter&&p.matter.id===(M&&M.id)?docById(id):null;return '('+id+(rest?' '+rest.replace(/^[,;\s]+/,''):'')+(d?', '+(d.title||d.name):'')+')'});
  const cites=t=>D(t).replace(/\s*\[((?:S\d+(?:[,;]\s*|\s+)?)+)\]/g,(m,ids)=>' ('+ids.match(/\d+/g).map(i=>p.src[i-1]?p.src[i-1].cite:'source '+i+' not found').join('; ')+')');
  const L=['# '+STOOLS[p.kind][0],'^ '+(p.matter?p.matter.name:(p.facts||'').slice(0,90)+((p.facts||'').length>90?'…':'')),'',`Prepared with LEXORA on ${new Date(p.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}. Privileged and confidential: prepared for the lawyer's own use.`,''];
- if(p.focus)L.push('Focus: '+p.focus,'');
- p.turns.forEach((t,i)=>{if(t.role==='user'){if(i>0)L.push('','## Follow-up: '+t.q)}else L.push(cites(sClean(t.text)))});
+ if(p.kind==='spar'){L.push('How hard the other side pushed: '+(SPT[p.tone]||SPT.firm)[0],'');p.turns.forEach((t,i)=>{if(t.role==='user'){if(!t.wrap)L.push('','## Our submission',i===0?p.focus:t.q)}else L.push('',p.turns[i-1]&&p.turns[i-1].wrap?'## Wrap-up':'## Counsel for the other side',cites(sClean(t.text)))})}
+ else{if(p.focus)L.push('Focus: '+p.focus,'');
+ p.turns.forEach((t,i)=>{if(t.role==='user'){if(i>0)L.push('','## Follow-up: '+t.q)}else L.push(cites(sClean(t.text)))})}
  if(p.steps&&p.steps.length){L.push('','## Steps');p.steps.forEach((x,i)=>L.push(`${i+1}. ${cites(x.step)}${x.when?' Timing: '+cites(x.when)+'.':''}${x.basis?' Basis: '+cites(x.basis)+'.':''}${x.added?' Added to deadlines for '+fmtD(x.added)+'.':''}`))}
  L.push('','## Sources','The law relies only on these texts from the LEXORA library and the lawyer\'s own uploads.');p.src.forEach((s,i)=>L.push(`S${i+1}. ${s.label}`));
  L.push('','This is preparation for the lawyer, not advice to the client. Check every authority and every date before relying on it.');return L.join('\n')}
@@ -2830,17 +2898,19 @@ function renderStrat(h){const el=sHost(h);if(!el||(h==='matter'&&!M))return;cons
   <label class="f">The facts<textarea rows="6" data-s="facts" placeholder="Set out the facts in your own words: who the parties are, what happened and when, what each side wants, and what has happened so far. Leave out anything the strategy does not need.">${esc(s.facts)}</textarea></label><p class="note" style="margin:0">Kept in this browser. The facts go to Claude, on your firm's own account, only when you click Prepare.</p></div>`;
  else if(!m.analysis&&!(m.docs||[]).some(d=>d.text)&&!m.desc)x+=`<div class="rwarn" style="margin:0 0 12px">This matter has no documents or description yet, so Claude would have little to work on. Add the case file first, or use Strategy in the sidebar and type the facts.</div>`;
  x+=`<p class="note" style="margin:10px 0 6px">${esc(STOOLS[s.tool][1])}${m&&m.analysis?' Built from this matter\'s analysis and case file, with the law from your library.':m?' Built from this matter\'s documents, with the law from your library.':' Built from your facts, with the law from your library.'}</p>
- <div class="rbar"><textarea rows="2" data-s="focus" placeholder="Anything to focus on? (optional) e.g. They have raised limitation; the client wants to settle quickly" aria-label="What to focus on">${esc(s.focus)}</textarea><div class="rbtns">${s.busy?`<button type="button" class="btn" data-s="stop">Stop</button>`:`<button type="button" class="btn red" data-s="go"${S?'':' disabled'}>${p?'Prepare again':'Prepare '+STOOLS[s.tool][0].toLowerCase()}</button>`}</div></div>`;
+ ${s.tool==='spar'?`<div class="sptone"><span class="note">How hard should the other side push?</span>${Object.entries(SPT).map(([k,v])=>`<label class="chk"><input type="radio" name="sptone-${h}" data-s="tone" value="${k}"${s.tone===k?' checked':''}> ${v[0]}</label>`).join('')}</div>`:''}
+ <div class="rbar"><textarea rows="${s.tool==='spar'?4:2}" data-s="focus" placeholder="${s.tool==='spar'?'Your submission or argument, as you would put it in court. e.g. My Lord, the defendant has no defence to the claim because…':'Anything to focus on? (optional) e.g. They have raised limitation; the client wants to settle quickly'}" aria-label="${s.tool==='spar'?'Your submission':'What to focus on'}">${esc(s.focus)}</textarea><div class="rbtns">${s.busy?`<button type="button" class="btn" data-s="stop">Stop</button>`:`<button type="button" class="btn red" data-s="go"${S?'':' disabled'}>${s.tool==='spar'?(p?'Start again':'Start sparring'):p?'Prepare again':'Prepare '+STOOLS[s.tool][0].toLowerCase()}</button>`}</div></div>`;
  if(!S)x+=`<p class="note">${HOSTED?errText({code:'no_ai'}):'Strategy needs this page opened on claude.ai while you are signed in.'}</p>`;
  if(p)x+=sHtml(h,p);
+ else if(s.live==null&&s.tool==='spar')x+=`<div class="empty" style="margin-top:14px"><h3>Ready when you are</h3><p>Type your submission above and click Start sparring. Claude answers as counsel for the other side, from ${m?'this matter':'your facts'} and your library, and ends each reply with a challenge for you. Answer it, as many rounds as you like, then click Wrap up for your weak points.</p></div>`;
  else if(s.live==null)x+=`<div class="empty" style="margin-top:14px"><h3>No ${esc(STOOLS[s.tool][0].toLowerCase())} yet</h3><p>Click the red button above. Claude reads ${m?'the matter':'your facts'} and the closest provisions and cases in your library, then writes it up with every point cited. It gives the chances in words only, never as a number.</p></div>`;
  if(m&&s.tool==='opp'&&M.type==='lit')x+=`<details class="sold"${(M.challenge&&(M.challenge.opp||M.challenge.str))?' open':''}><summary>Point by point: challenge my case, or build my strongest case</summary><div data-chal></div></details>`;
  el.innerHTML=x;
  const ph=el.querySelector('[data-chal]');if(ph&&ch){ph.appendChild(ch)}}
 function sRow(p,where){const n=p.turns.filter(t=>t.role==='user').length;return `<div class="rr"><span class="rkind">${new Date(p.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span><div><button type="button" class="rlink" data-sopen="${esc(p.id)}" data-sw="${where}">${esc(sLabel(p))}</button><small>${p.matter?'Matter: '+esc(p.matter.name)+' · ':esc((p.facts||'').slice(0,70))+'… · '}${p.src.length} source${p.src.length===1?'':'s'}${n>1?` · ${n-1} follow-up${n>2?'s':''}`:''}</small></div><button type="button" class="btn ghost sm" data-sdel="${esc(p.id)}" data-sw="${where}" aria-label="Delete">Delete</button></div>`}
 function sHtml(h,p){const s=sst(h),m=sMat(h);const live=s.live!=null&&s.piece[s.tool]===p;const qc=quoteCheck(p);
- let b=`<article class="rnote"><div class="note">${esc(STOOLS[p.kind][0])} · ${new Date(p.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}${p.matter?' · '+esc(p.matter.name):''}</div>${p.focus?`<h3>${esc(p.focus)}</h3>`:''}`;
- p.turns.forEach((t,i)=>{if(t.role==='user'){if(i>0)b+=`<div class="rfq">${esc(t.q)}</div>`}else b+=`<div class="rtext">${sRender(t.text,p)}</div>`});
+ let b=`<article class="rnote"><div class="note">${esc(STOOLS[p.kind][0])} · ${new Date(p.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}${p.matter?' · '+esc(p.matter.name):''}</div>${p.focus&&p.kind!=='spar'?`<h3>${esc(p.focus)}</h3>`:''}${p.kind==='spar'?` · ${esc((SPT[p.tone]||SPT.firm)[0])}`:''}`;
+ const SP=p.kind==='spar';p.turns.forEach((t,i)=>{if(t.role==='user'){if(SP)b+=t.wrap?'<div class="spwrap">Wrap-up</div>':`<div class="rfq spme"><span class="spwho">You</span>${esc(i===0?p.focus:t.q)}</div>`;else if(i>0)b+=`<div class="rfq">${esc(t.q)}</div>`}else b+=`<div class="rtext${SP&&!(p.turns[i-1]&&p.turns[i-1].wrap)?' spthem':''}">${SP&&!(p.turns[i-1]&&p.turns[i-1].wrap)?'<span class="spwho">Counsel for the other side</span>':''}${sRender(t.text,p)}</div>`});
  if(live)b+=`<div class="rtext">${s.live?sRender(s.live,p):'<span class="note">Thinking…</span>'}</div>`;b+='</article>';
  if(!live&&p.steps&&p.steps.length){const can=m&&!m.sample&&p.matter&&p.matter.id===m.id;
   b+=`<div class="card ssteps"><h3 style="margin-top:0">Steps</h3><p class="note" style="margin-top:0">${can?'Add a step to this matter\'s deadlines by choosing its date yourself. LEXORA does not set dates for you.':m&&m.sample?'Sample matter: steps cannot be added to its deadlines.':'Save this to a matter, then open it from the matter\'s Strategy tab to add steps to its deadlines.'}</p>`+
@@ -2850,8 +2920,8 @@ function sHtml(h,p){const s=sst(h),m=sMat(h);const live=s.live!=null&&s.piece[s.
  b+=`<details class="rsrc"><summary>Library sources Claude was given (${p.src.length})</summary><ol>${p.src.map((z,i)=>`<li><button type="button" class="rlink" data-sref="${i+1}">S${i+1}</button> ${esc(z.label)}</li>`).join('')}</ol></details>
  <div class="rwarn" style="margin-top:12px">Preparation for you, not advice to the client. Check every fact against the file and every authority against the official text. Work out time limits with Deadlines or the Limitation calculator.</div>`;
  if(!live){const own=matters.filter(z=>!z.sample);
-  b+=`<div class="rfollow"><textarea rows="2" data-s="fq" placeholder="Ask a follow-up, e.g. What if they raise limitation?" aria-label="Follow-up question"></textarea><button type="button" class="btn red" data-s="follow"${S&&!s.busy?'':' disabled'}>Ask</button></div>
-  <div class="row rsave">${m?(m.sample?'':`<button type="button" class="btn ghost sm" data-s="save">${(m.strategy||[]).some(z=>z.id===p.id)?'Saved to this matter':'Save to this matter'}</button>`):own.length?`<select data-s="mto" aria-label="Matter to save to">${own.map(z=>`<option value="${esc(z.id)}">${esc(z.name)}</option>`).join('')}</select><button type="button" class="btn ghost sm" data-s="saveto">Save to matter</button>`:''}<button type="button" class="btn ghost sm" data-s="word">Download as Word</button><button type="button" class="btn ghost sm" data-s="copy">Copy</button></div>`}
+  b+=p.kind==='spar'?`<div class="rfollow"><textarea rows="3" data-s="fq" placeholder="Your answer to counsel. Press Enter to send, Shift+Enter for a new line." aria-label="Your answer"></textarea><button type="button" class="btn red" data-s="follow"${S&&!s.busy?'':' disabled'}>Reply</button></div><div class="row" style="margin:6px 0 10px"><button type="button" class="btn" data-s="wrap"${S&&!s.busy?'':' disabled'}>Wrap up: show my weak points</button></div>`:`<div class="rfollow"><textarea rows="2" data-s="fq" placeholder="Ask a follow-up, e.g. What if they raise limitation?" aria-label="Follow-up question"></textarea><button type="button" class="btn red" data-s="follow"${S&&!s.busy?'':' disabled'}>Ask</button></div>`;
+  b+=`<div class="row rsave">${m?(m.sample?'':`<button type="button" class="btn ghost sm" data-s="save">${(m.strategy||[]).some(z=>z.id===p.id)?'Saved to this matter':'Save to this matter'}</button>`):own.length?`<select data-s="mto" aria-label="Matter to save to">${own.map(z=>`<option value="${esc(z.id)}">${esc(z.name)}</option>`).join('')}</select><button type="button" class="btn ghost sm" data-s="saveto">Save to matter</button>`:''}<button type="button" class="btn ghost sm" data-s="word">Download as Word</button><button type="button" class="btn ghost sm" data-s="copy">Copy</button></div>`}
  return b}
 function sSet(h,msg){const s=sst(h);s.msg=msg||'';const el=sHost(h);const q=el&&el.querySelector('.rmsg');if(q)q.textContent=s.msg}
 function sAll(){document.querySelectorAll('.shost').forEach(e=>renderStrat(e.dataset.sh))}
@@ -2861,6 +2931,7 @@ function sLive(h,text){const s=sst(h);s.live=text;const b=sHost(h);const a=b&&b.
 async function runStrat(h){const s=sst(h),m=sMat(h),kind=s.tool;
  if(!S){sSet(h,HOSTED?errText({code:'no_ai'}):'Strategy needs this page opened on claude.ai while you are signed in.');return}
  if(!m&&s.facts.trim().length<60){sSet(h,'Set out the facts first, in a few sentences.');return}
+ if(kind==='spar'&&s.focus.trim().length<20){sSet(h,'Type your submission first, as you would put it in court.');return}
  s.busy=true;s.ctl=new AbortController();const prev=s.piece[kind];renderStrat(h);
  try{sSet(h,'Loading your library…');await loadRIX(t=>sSet(h,t));
   const ctx=m?sFacts(m):sTyped(s);const sum=m?((m.analysis&&m.analysis.summary)||m.desc||m.name):s.facts;
@@ -2868,20 +2939,20 @@ async function runStrat(h){const s=sst(h),m=sMat(h),kind=s.tool;
   sSet(h,'Reading the closest sources…');const base=(s.focus+' '+sum).slice(0,400);
   const src=pickSources([base,...ex,ST_Q[kind]+' '+sum.slice(0,200)],'',new Set(),{law:9,case:4,up:4,kn:3,chars:42000});
   const docs=m?sDocs(m,`${s.focus} ${ST_Q[kind]} ${sum.slice(0,300)}`,16000):'';
-  const p={id:rid(),kind,focus:s.focus.trim(),at:Date.now(),matter:m?{id:m.id,name:m.name}:null,facts:m?'':s.facts,side:m?m.side:s.side,court:m?m.court:s.court,area:m?areaOf(m):s.area,ctx,src,steps:[],turns:[{role:'user',q:STOOLS[kind][0],from:0,to:src.length,docs}]};
+  const p={id:rid(),kind,focus:s.focus.trim(),at:Date.now(),matter:m?{id:m.id,name:m.name}:null,facts:m?'':s.facts,side:m?m.side:s.side,court:m?m.court:s.court,area:m?areaOf(m):s.area,ctx,src,steps:[],turns:[{role:'user',q:STOOLS[kind][0],from:0,to:src.length,docs}]};if(kind==='spar')p.tone=s.tone||'firm';
   s.piece[kind]=p;s.live='';renderStrat(h);sSet(h,`Claude is reading ${m?'the matter':'your facts'} and ${src.length} library source${src.length===1?'':'s'}. This can take a minute or two…`);
   const {text}=await S(sMsgs(p),{signal:s.ctl.signal,modelTier:'complex',onText:({text})=>sLive(h,text)});
   p.turns.push({role:'assistant',text});p.steps=kind==='options'?sSteps(text):[];s.live=null;await sStore(p);sSet(h,'Done. Click S1, S2… to read the law relied on, and D01… to open a document.')}
  catch(e){s.live=null;if(s.piece[kind]&&s.piece[kind].turns.length===1)s.piece[kind]=prev||null;sSet(h,errText(e))}
  finally{s.busy=false;s.ctl=null;renderStrat(h)}}
-async function runSFollow(h){const s=sst(h),p=s.piece[s.tool],el=sHost(h);const ta=el.querySelector('[data-s="fq"]');const fq=(ta&&ta.value||'').trim();if(!p||!fq)return;if(!S){sSet(h,errText({code:'no_ai'}));return}
+async function runSFollow(h,wrap){const s=sst(h),p=s.piece[s.tool],el=sHost(h);const ta=el.querySelector('[data-s="fq"]');const fq=wrap?'Wrap up: my weak points':(ta&&ta.value||'').trim();if(!p||!fq)return;if(!S){sSet(h,errText({code:'no_ai'}));return}
  s.busy=true;s.ctl=new AbortController();let failed=false;
  try{await loadRIX(t=>sSet(h,t));const have=new Set(p.src.map(z=>z.key));const from=p.src.length;
-  const add=pickSources([fq,fq+' '+(p.focus||STOOLS[p.kind][0])],'',have,{law:5,case:2,up:2,kn:1,chars:18000});p.src.push(...add);
+  const add=wrap?[]:pickSources([fq,fq+' '+(p.focus||STOOLS[p.kind][0])],'',have,{law:5,case:2,up:2,kn:1,chars:18000});p.src.push(...add);
   const m=p.matter&&M&&p.matter.id===M.id?M:null;const docs=m?sDocs(m,fq,6000):'';
-  p.turns.push({role:'user',q:fq,from,to:p.src.length,docs});s.live='';renderStrat(h);sSet(h,'Claude is answering your follow-up…');
+  const docs2=wrap?'':docs;p.turns.push(Object.assign({role:'user',q:fq,from,to:p.src.length,docs:docs2},wrap?{wrap:true}:{}));s.live='';renderStrat(h);sSet(h,wrap?'Claude is listing your weak points…':p.kind==='spar'?'Counsel for the other side is replying…':'Claude is answering your follow-up…');
   const {text}=await S(sMsgs(p),{signal:s.ctl.signal,modelTier:'complex',onText:({text})=>sLive(h,text)});
-  p.turns.push({role:'assistant',text});s.live=null;await sStore(p);sSet(h,add.length?`Answered, using ${add.length} more source${add.length===1?'':'s'}.`:'Answered.')}
+  p.turns.push({role:'assistant',text});s.live=null;await sStore(p);sSet(h,wrap?'Done. Your weak points are below. You can keep sparring, or save this to the matter.':add.length?`Answered, using ${add.length} more source${add.length===1?'':'s'}.`:'Answered.')}
  catch(e){failed=true;s.live=null;if(p.turns[p.turns.length-1].role==='user'){const t=p.turns.pop();p.src.length=t.from}sSet(h,errText(e))}
  finally{s.busy=false;s.ctl=null;renderStrat(h);const t2=sHost(h).querySelector('[data-s="fq"]');if(t2&&failed)t2.value=fq}}
 // keep every copy (history and any matter it was saved to) in step
@@ -2901,12 +2972,12 @@ function sMatter(){const s=sst('matter');if(M&&s.mid!==M.id){if(s.ctl)s.ctl.abor
 function openStrat(){$('#stm').classList.add('on');renderStrat('gen');const t=sHost('gen').querySelector('[data-s="facts"]');if(t)t.focus();if(S||RIX)loadRIX().catch(()=>{})}
 function sWire(el){const h=el.dataset.sh;
  el.addEventListener('input',e=>{const t=e.target,k=t.dataset.s;if(['facts','side','court','focus'].includes(k))sst(h)[k]=t.value});
- el.addEventListener('change',e=>{const t=e.target;if(t.dataset.s==='area')sst(h).area=t.value});
+ el.addEventListener('change',e=>{const t=e.target;if(t.dataset.s==='area')sst(h).area=t.value;if(t.dataset.s==='tone')sst(h).tone=t.value});
  el.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&!e.shiftKey&&t.dataset.s==='fq'){e.preventDefault();if(!sst(h).busy)runSFollow(h)}});
  el.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.closest('#chal'))return;const s=sst(h),r=b.dataset.s;
   if(b.dataset.st){const k=b.dataset.st;if(k.startsWith('t:')){s.tab='tool';s.tool=k.slice(2)}else s.tab=k;renderStrat(h);return}
-  if(r==='go'&&!s.busy)runStrat(h);if(r==='stop'&&s.ctl)s.ctl.abort();if(r==='follow'&&!s.busy)runSFollow(h);
-  if(b.dataset.sopen){const p=sFind(b.dataset.sopen,b.dataset.sw,h);if(p){s.tool=p.kind;s.tab='tool';s.piece[p.kind]=p;s.focus=p.focus||'';if(!p.matter){s.facts=p.facts||'';s.side=p.side||'';s.court=p.court||'';s.area=p.area||s.area}renderStrat(h)}return}
+  if(r==='go'&&!s.busy)runStrat(h);if(r==='stop'&&s.ctl)s.ctl.abort();if(r==='follow'&&!s.busy)runSFollow(h);if(r==='wrap'&&!s.busy)runSFollow(h,true);
+  if(b.dataset.sopen){const p=sFind(b.dataset.sopen,b.dataset.sw,h);if(p){s.tool=p.kind;s.tab='tool';s.piece[p.kind]=p;s.focus=p.focus||'';if(p.tone)s.tone=p.tone;if(!p.matter){s.facts=p.facts||'';s.side=p.side||'';s.court=p.court||'';s.area=p.area||s.area}renderStrat(h)}return}
   if(b.dataset.sdel){if(confirm(b.dataset.sw==='saved'?'Remove this from the matter? It stays in your history on this computer.':'Delete this from your history? Copies saved to a matter stay there.'))sDel(b.dataset.sdel,b.dataset.sw,h);return}
   const p=s.piece[s.tool];if(!p)return;
   if(b.dataset.sref)openNoteSrc({...p,q:p.focus||sClean(p.turns[1]&&p.turns[1].text||'').slice(0,200)},+b.dataset.sref);
@@ -3375,7 +3446,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-citcase]')
 $('#resb').addEventListener('click',openRes);$('#cmpb').addEventListener('click',openCmp);$('#cmpx').addEventListener('click',()=>$('#cmpm').classList.remove('on'));$('#resx').addEventListener('click',()=>$('#resm').classList.remove('on'));
 $('#resm').addEventListener('click',e=>{if(e.target.id==='resm')$('#resm').classList.remove('on')});
 let escDr=false;addEventListener('keydown',e=>{if(e.key==='Escape')escDr=dr.classList.contains('on')},true);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#cmpm').classList.remove('on');$('#bkm').classList.remove('on');$('#cfm').classList.remove('on');$('#dym').classList.remove('on');$('#stm').classList.remove('on');$('#knm').classList.remove('on')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#cmpm').classList.remove('on');$('#bkm').classList.remove('on');$('#cfm').classList.remove('on');$('#dym').classList.remove('on');$('#ocm').classList.remove('on');$('#stm').classList.remove('on');$('#knm').classList.remove('on')}});
 knWire();$('#knbtn').addEventListener('click',openKn);$('#knx').addEventListener('click',()=>$('#knm').classList.remove('on'));$('#knm').addEventListener('click',e=>{if(e.target.id==='knm')$('#knm').classList.remove('on')});
 document.querySelectorAll('.shost').forEach(sWire);sLoaded.then(sAll);
 $('#stb').addEventListener('click',openStrat);$('#stx').addEventListener('click',()=>$('#stm').classList.remove('on'));
