@@ -213,6 +213,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .wnew{font-size:12px;font-weight:700;color:#c8102e}.wsum{margin:8px 0;font-size:14.5px;line-height:1.55}.wsum p{margin:0 0 6px}.wsum ul{margin:0 0 6px;padding-left:20px}
 .whit{background:#fff4d6;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px}.whit button,.wlaw button{background:none;border:0;padding:0;font:inherit;color:#1a4fa0;text-decoration:underline;cursor:pointer}
 .wbadge.wamb{background:#f2b705;color:#3a2a00;margin-left:4px}.wck,.whit button.wck{background:none;border:1px solid #c9a227;border-radius:6px;padding:1px 7px;font:inherit;font-size:12.5px;color:#5a4300;cursor:pointer;margin-left:4px;white-space:nowrap}.wck:hover,.whit button.wck:hover{background:#fff4d6}
+.plslots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}@media(max-width:800px){.plslots{grid-template-columns:1fr}}.plslot{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-width:0;overflow-wrap:anywhere}.plslot select{max-width:100%;font:inherit;font-size:14px;padding:5px 6px;border:1px solid var(--line);border-radius:8px}.plslot textarea{width:100%;margin-top:6px;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px}
+.plbar{gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.plbar select{font:inherit;font-size:14px;padding:5px 6px;border:1px solid var(--line);border-radius:8px;max-width:100%}
+.plchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.plst{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600}
+.pl-ok{background:#e3f4ea;color:#0a5a2a}.pl-no{background:#fdecea;color:#a3160b}.pl-mid{background:#fff3cd;color:#5a4300}.pl-warn{background:#ffe2c2;color:#7a3b00}
+.plt{width:100%;border-collapse:collapse;font-size:14.5px}.plt th,.plt td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top;text-align:left}.plt td:first-child{white-space:nowrap}.plsel{font:inherit;font-size:13.5px;font-weight:600;border:0;border-radius:8px;padding:4px 6px;max-width:100%}
+.plh{margin:22px 0 8px}.pli li,.plg li,.plm li{margin-bottom:10px;overflow-wrap:anywhere}.plb{font-size:14px;margin-top:2px}.plsrc{font-size:12.5px}.plx{overflow-wrap:anywhere}
 .occard{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap}.occard>div{min-width:0;flex:1 1 280px;overflow-wrap:anywhere}
 .occ{margin-bottom:14px;overflow-wrap:anywhere}.ochd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}.occt{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0;font-size:14.5px}
 .ocst{margin:8px 0}.ocst summary{cursor:pointer}.ocst textarea,.oclog input,.oclog select{font:inherit;font-size:15px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}.ocst textarea{width:100%;margin-top:6px}
@@ -290,7 +296,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#e8251a"/><path d="M9 7v16h12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="10" r="2.6" fill="#fff"/></svg><div>LEXORA<small id="sub">Litigation</small></div></div>
   <div class="mpick"><label for="msel">Matter</label><select id="msel"></select><button id="newm" type="button">New matter</button></div>
   <nav id="nav"></nav>
-  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="dyb">Court diary<b id="dyn" class="wbadge" hidden></b><b id="dyna" class="wbadge wamb" hidden></b></button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="cfb" data-cfopen="new">Conflict check</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
+  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="dyb">Court diary<b id="dyn" class="wbadge" hidden></b><b id="dyna" class="wbadge wamb" hidden></b></button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="plb">Pleadings check</button><button type="button" id="cfb" data-cfopen="new">Conflict check</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
   <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm's own API key, only when you analyse or ask.</span> Always check findings against the source.</div>
 </aside>
 <main>
@@ -410,6 +416,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <p class="lede">Every date this matter is in court: what it is for, what happened and the next date. Deadlines from the Deadlines page are shown here too.</p>
     <div id="dyv"></div>
   </section>
+  <section class="view" id="v-pleadings">
+    <h2>Pleadings</h2>
+    <p class="lede">Line up the statement of claim with the defence: what is admitted, denied, not admitted or not answered. Then see the draft issues for trial, who bears the burden on each, and the gaps to deal with.</p>
+    <div class="plhost" data-ph="matter"></div>
+  </section>
 
   <section class="view" id="v-drafts">
     <h2>Drafting</h2>
@@ -471,6 +482,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="modal" id="bkm" role="dialog" aria-modal="true" aria-labelledby="bkh"><form id="bkf" style="width:min(680px,100%)" onsubmit="return false">
   <div class="rhead"><div><h2 id="bkh" style="margin:0">Back up or move matters</h2><p class="note" style="margin:4px 0 0">Your matters live only in this browser. Save them to a locked file to keep a copy, or to open them on another computer or hand a matter to a colleague.</p></div><button type="button" class="x" id="bkx" aria-label="Close">×</button></div>
   <div id="bkw"></div>
+</form></div>
+<div class="modal" id="plm" role="dialog" aria-modal="true" aria-labelledby="plh"><form id="plff" style="width:min(1000px,100%)" onsubmit="return false">
+  <div class="rhead"><div><h2 id="plh" style="margin:0">Pleadings check</h2><p class="note" style="margin:4px 0 0">Upload or paste the claim and the defence. To keep the result with a matter, use the matter's Pleadings tab.</p></div><button type="button" class="x" id="plx" aria-label="Close">×</button></div>
+  <div class="plhost" data-ph="gen"></div>
 </form></div>
 <div class="modal" id="ocm" role="dialog" aria-modal="true" aria-labelledby="och"><form id="ocff" style="width:min(820px,100%)" onsubmit="return false">
   <div class="rhead"><div><h2 id="och" style="margin:0">Counsel on the other side</h2></div><button type="button" class="x" id="ocx" aria-label="Close">×</button></div>
@@ -609,7 +624,7 @@ const SAMPLES=[{"id": "sample", "type": "lit", "cross": {"D31": {"witness": "Kof
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VIEWS_LIT=[['overview','Overview'],['documents','Case file'],['compare','Compare versions'],['deadlines','Deadlines'],['diary','Court diary'],['chronology','Chronology'],['evidence','Evidence matrix'],['contradictions','Inconsistencies'],['cross','Cross-examination'],['ask','Ask your case'],['research','Ghana law research'],['strategy','Strategy'],['drafts','Drafting']];
+const VIEWS_LIT=[['overview','Overview'],['documents','Case file'],['compare','Compare versions'],['pleadings','Pleadings'],['deadlines','Deadlines'],['diary','Court diary'],['chronology','Chronology'],['evidence','Evidence matrix'],['contradictions','Inconsistencies'],['cross','Cross-examination'],['ask','Ask your case'],['research','Ghana law research'],['strategy','Strategy'],['drafts','Drafting']];
 const VIEWS_TITLE=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['deadlines','Deadlines'],['diary','Court diary'],['report','Title report'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const VIEWS_ADV=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['risks','Issues and risks'],['check','Compliance checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deadlines','Deadlines'],['diary','Court diary'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const views=()=>!M?VIEWS_LIT:M.type==='title'?VIEWS_TITLE:M.type==='adv'?VIEWS_ADV:VIEWS_LIT;
@@ -1083,7 +1098,7 @@ function render(){if(!M)return;
  $('#mcrumb').innerHTML=[M.kindLabel||AR(M).n,M.location,M.court,'Acting for the '+M.side.toLowerCase(),M.desc].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
  $('#sub').textContent=AR(M).s;cloudStatus();updNav();
  fillMsel();
- if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();addCfCard();addDyCard();addOcCard();dyRender();dyBadge();rMatter();sMatter();cMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
+ if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();addCfCard();addDyCard();addOcCard();dyRender();if(M.type==='lit')plRender('matter');dyBadge();rMatter();sMatter();cMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
 function fillMsel(){const al=watchAlerts();$('#msel').innerHTML=matters.map(m=>{const n=al.get(m.id);return`<option value="${esc(m.id)}"${m===M?' selected':''}>${esc(m.name)}${n?` · ${n} update${n===1?'':'s'} to check`:''}</option>`}).join('')}
 function needAnalysis(what){return `<div class="empty"><h3>No ${what} yet</h3><p>${M.docs.length?'Run "Analyse case file" to build it from your documents.':'Start by adding the documents for this matter.'}</p><a class="btn red" href="#documents" style="display:inline-flex;align-items:center;text-decoration:none">${M.docs.length?'Go to case file':'Add documents'}</a></div>`}
 function renderOverview(){const a=M.analysis,v=$('#v-overview');
@@ -1427,7 +1442,7 @@ function bkApply(){const P=BK.pending;if(!P)return;let first=null,n=0;const now=
  pick(first);BK.msgO=`${n} matter${n===1?'':'s'} added to this computer.`;bkRender();watchState()}
 function openBk(){BK.msgS='';BK.msgO='';BK.pending=null;$('#bkm').classList.add('on');bkRender()}
 $('#bkw').addEventListener('click',e=>{const t=e.target;if(t.id==='bksave')bkSaveRun(t);else if(t.id==='bkopen')bkOpenRun(t);else if(t.id==='bkapply')bkApply();else if(t.id==='bkcancel'){BK.pending=null;bkRender()}});
-$('#bkb').addEventListener('click',openBk);$('#dyb').addEventListener('click',openDy);$('#dyx').addEventListener('click',()=>$('#dym').classList.remove('on'));$('#ocx').addEventListener('click',()=>$('#ocm').classList.remove('on'));$('#cfx').addEventListener('click',()=>$('#cfm').classList.remove('on'));$('#bkx').addEventListener('click',()=>$('#bkm').classList.remove('on'));
+$('#bkb').addEventListener('click',openBk);$('#dyb').addEventListener('click',openDy);$('#dyx').addEventListener('click',()=>$('#dym').classList.remove('on'));$('#ocx').addEventListener('click',()=>$('#ocm').classList.remove('on'));$('#plb').addEventListener('click',openPl);$('#plx').addEventListener('click',()=>$('#plm').classList.remove('on'));$('#cfx').addEventListener('click',()=>$('#cfm').classList.remove('on'));$('#bkx').addEventListener('click',()=>$('#bkm').classList.remove('on'));
 
 /* ---------- Conflict check ---------- */
 // Names only. Each matter keeps its parties; a firm may also keep a shared names list in its own drive
@@ -1704,6 +1719,156 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches)re
 function ocSubmit(f){if(!M||M.sample)return;const fd=Object.fromEntries(['name','firm','forwho','phone','email','addr'].map(k=>[k,String(f.querySelector(`[name=${k}]`).value||'').trim().slice(0,300)]));if(!fd.name){$('#ocst').textContent='Enter counsel\'s name.';f.querySelector('[name=name]').focus();return}
  if(f.dataset.ocf==='new'){ocOf(M).push(Object.assign({id:rid(),log:[],style:'',created:Date.now()},fd));OCS.add=false;const n=ocElse({name:fd.name},M).length;ocAfter(n?`Added. ${fd.name} is also on the other side in ${n} other matter${n===1?'':'s'}: see below.`:'Added.')}
  else{const c=(M.opc||[]).find(z=>z.id===f.dataset.ocf);if(c)Object.assign(c,fd);OCS.edit=null;ocAfter('Saved.')}}
+
+/* ---------- Pleadings: claim against defence, issues for trial, burden of proof ---------- */
+// Quick check without AI: paragraphs and the words admit / deny / not admit. Claude can then refine it.
+// Law comes only from the library: the Evidence Act (NRCD 323) and Order 11 of the High Court rules, read at run time.
+const PLST={admitted:['Admitted','ok'],partly:['Partly admitted','mid'],denied:['Denied','no'],not_admitted:['Not admitted','no'],answered:['Answered with their own version','mid'],general:['General denial only','warn'],not_answered:['Not answered','warn']};
+const PLSLOT={claim:'Statement of claim (or writ with it)',def:'Statement of defence (and any counterclaim)',reply:'Reply (and defence to counterclaim), if any'};
+const PLR={r26:{dmg:'13(5)',gen:'13(3) and (4)'},ci47:{dmg:'13(4)',gen:'13(3)'}};
+const PLS={};const plst=h=>PLS[h]||(PLS[h]={slots:{},paste:'',fix:{},ai:null,busy:'',msg:'',rules:'r26',mid:null,law:null});
+const plHost=h=>document.querySelector(`.plhost[data-ph="${h}"]`);
+function plParas(text,kind){let t=String(text||'').replace(/\r/g,'');
+ const hd=kind==='claim'?/^[ \t]*(?:the\s+)?statement\s+of\s+claim[ \t]*:?[ \t]*$/im:kind==='def'?/^[ \t]*(?:the\s+)?(?:statement\s+of\s+)?defen[cs]e(?:\s+(?:and|&)\s+counter[\s-]?claim)?[ \t]*:?[ \t]*$/im:/^[ \t]*reply(?:\s+(?:and|&)\s+defen[cs]e\s+to\s+counter[\s-]?claim)?[ \t]*:?[ \t]*$/im;const hm=t.match(hd);if(hm)t=t.slice(hm.index+hm[0].length);
+ const out=[];let cur=null,cc=false,rel='';const lines=t.split('\n');
+ for(let i=0;i<lines.length;i++){const l=lines[i];
+  if(kind==='claim'&&/^\s*(WHEREFORE|AND\s+THE\s+PLAINTIFF\s+CLAIMS|RELIEFS?\b)/i.test(l)){rel=lines.slice(i).join('\n').slice(0,3000);break}
+  if(kind!=='claim'&&/^\s*COUNTER[\s-]?CLAIM\b/i.test(l)){cc=true;cur=null;continue}
+  const x=l.match(/^\s*(\d{1,3})\s*[.)]\s+(.*)$/);
+  if(x){const n=+x[1];if(out.length&&n<out[out.length-1].n&&n===1&&kind==='claim'){rel=lines.slice(i).join('\n').slice(0,3000);break}cur={n,t:x[2].trim(),cc};out.push(cur)}
+  else if(cur&&l.trim())cur.t+=' '+l.trim()}
+ out.forEach(p=>p.t=p.t.replace(/\s+/g,' ').trim().slice(0,4000));return{paras:out,rel}}
+function plRefs(t,rep){const out=new Set();const rx=/\bpara(?:graph)?s?\.?\s*((?:\d{1,3}(?:\s*\([a-z0-9]{1,4}\))?(?:\s*(?:,|and|&|to|through|–|-)\s*)?)+)([^.;]{0,40})/gi;let m;
+ while((m=rx.exec(t))){if(rep?/^\s*(above|hereof|herein|of\s+(this|the)\s+reply|of\s+the\s+(writ|statement\s+of\s+claim))/i.test(m[2]):/^\s*(above|hereof|herein|of\s+(this|the)\s+(statement\s+of\s+)?defen|of\s+the\s+reply)/i.test(m[2]))continue;
+  const s=m[1].replace(/\([a-z0-9]{1,4}\)/gi,'');const parts=s.split(/\s*(?:,|and|&)\s*/);for(const p of parts){const r=p.match(/(\d{1,3})\s*(?:to|through|–|-)\s*(\d{1,3})/);if(r){const a=+r[1],b=+r[2];if(b>=a&&b-a<60)for(let k=a;k<=b;k++)out.add(k)}else{const n=p.match(/\d{1,3}/);if(n)out.add(+n[0])}}}
+ return[...out]}
+function plKind(t){const s=' '+t.toLowerCase()+' ';
+ const gen=/(save|except)[^.]{0,120}(admitted)[^.]{0,200}\bden(y|ies)\b/.test(s)||/den(y|ies) each and every/.test(s);
+ const na=/(does not admit|do not admit|not admitted|no admission|makes no admission|no knowledge|not in a position to admit|strict proof|put[s]? the plaintiffs? to proof)/.test(s);
+ const dn=/\b(den(y|ies|ied)|false|untrue|not true|disputes?)\b/.test(s);
+ const ad=/\badmit(s|ted)?\b/.test(s.replace(/(does not admit|do not admit|not admitted|not in a position to admit|no admission|makes no admission|expressly admitted|hereinafter admitted|specifically admitted)/g,''));
+ return{gen,st:ad&&(dn||na)?'partly':dn?'denied':na?'not_admitted':ad?'admitted':'answered'}}
+const plDmg=t=>/damage|loss|gh₵|ghs|gh¢|cedis|¢|sum of|amount|interest|compensation|costs/i.test(t);
+const plCrime=t=>/fraud|forg|stole|theft|steal|criminal|conspir|dishonest/i.test(t);
+function plWhether(t){let s=t.split(/(?<=[.;])\s/)[0].replace(/[.;:]\s*$/,'');s=s.replace(/^(the\s+)?(plaintiffs?|defendants?)\s+(further\s+)?(avers?|says?|states?|contends?|pleads?)\s+that\s+/i,'');s=s.length>230?s.slice(0,227)+'…':s;return'Whether '+s.charAt(0).toLowerCase()+s.slice(1)}
+// quick check (no AI)
+function plQuick(s){const C=plParas(s.slots.claim&&s.slots.claim.text,'claim'),D=plParas(s.slots.def&&s.slots.def.text,'def'),R=s.slots.reply?plParas(s.slots.reply.text,'reply'):null;
+ const cl=C.paras.filter(p=>!p.cc),dp=D.paras.filter(p=>!p.cc),ccp=D.paras.filter(p=>p.cc),nums=new Set(cl.map(p=>p.n));
+ const byC={},genAt=[],newM=[];
+ for(const p of dp){const k=plKind(p.t),refs=plRefs(p.t).filter(n=>nums.has(n));if(k.gen)genAt.push(p.n);
+  if(refs.length)refs.forEach(n=>(byC[n]=byC[n]||[]).push({d:p.n,st:k.gen&&!/\bparagraph/i.test(p.t)?'general':k.st}));else if(!k.gen)newM.push(p)}
+ const rrefs={};if(R)for(const p of R.paras){const k=plKind(p.t);plRefs(p.t,1).forEach(n=>rrefs[n]=k.st)}
+ const rows=cl.map(p=>{const a=byC[p.n]||[],sts=[...new Set(a.map(x=>x.st))];let st=!a.length?(genAt.length?'general':'not_answered'):sts.length===1?sts[0]:sts.includes('admitted')||sts.includes('partly')?'partly':sts.includes('denied')?'denied':sts.includes('not_admitted')?'not_admitted':sts[0];
+  return{c:p.n,t:p.t,d:a.map(x=>x.d),st,dmg:plDmg(p.t),note:''}});
+ const jumps=[];for(let i=1;i<cl.length;i++)if(cl[i].n!==cl[i-1].n+1)jumps.push([cl[i-1].n,cl[i].n]);
+ return{rows,rel:C.rel,defm:newM.map(p=>({d:p.n,t:p.t,reply:R?(rrefs[p.n]||'not_answered'):'joinder'})),cc:ccp.map(p=>({d:p.n,t:p.t,reply:R?(rrefs[p.n]||'not_answered'):'none'})),genAt,jumps,nC:cl.length,nD:D.paras.length,hasReply:!!R}}
+const plStatus=(s,r)=>s.fix[r.c]||r.st;
+function plDerive(s,q){const L=s.law||{},E=L.ev||{},RL=L.r||{},rs=PLR[s.rules]||PLR.r26,cite=k=>L.idx&&L.idx[k]?[L.idx[k]]:[];const issues=[],gaps=[];
+ for(const r of q.rows){const st=plStatus(s,r);if(['denied','not_admitted','partly','answered','general'].includes(st)||(st==='not_answered'&&r.dmg))issues.push({issue:plWhether(r.t),from:`Statement of claim ¶${r.c}`,who:'The plaintiff',standard:plCrime(r.t)?'Preponderance of the probabilities, but if this alleges a crime directly in issue, proof beyond reasonable doubt (s. 13(1))':'Preponderance of the probabilities',cite:[...cite('e14'),...cite('e12'),...(plCrime(r.t)?cite('e13'):[])]});
+  if(st==='not_answered')gaps.push(r.dmg?{point:`¶${r.c} of the claim (about loss or damages) is not answered.`,step:`An allegation of damage, or of its extent or amount, is treated as traversed unless specifically admitted (rule ${rs.dmg}). Be ready to prove it.`,cite:cite('r13')}:{point:`¶${r.c} of the claim is not traversed in the defence.`,step:'An allegation of fact that is not traversed is deemed admitted (rule 13(1)). If you act for the plaintiff, rely on it; if for the defendant, consider applying to amend the defence.',cite:cite('r13')});
+  if(st==='general')gaps.push({point:`¶${r.c} of the claim is covered only by the general denial${q.genAt.length?' in ¶'+q.genAt.join(', ')+' of the defence':''}.`,step:`Rule ${rs.gen} requires a specific traverse of each allegation the defendant does not admit. Check whether the general words are enough here.`,cite:cite('r13')})}
+ for(const m of q.defm){issues.push({issue:plWhether(m.t),from:`Defence ¶${m.d}`,who:'The defendant',standard:plCrime(m.t)?'Preponderance of the probabilities, but if this alleges a crime directly in issue, proof beyond reasonable doubt (s. 13(1))':'Preponderance of the probabilities',cite:[...cite('e14'),...cite('e12')]});}
+ if(q.defm.length&&!q.hasReply)gaps.push({point:`The defence raises ${q.defm.length} matter${q.defm.length===1?'':'s'} of its own (¶${q.defm.map(m=>m.d).join(', ')}) and there is no reply.`,step:'With no reply, there is a joinder of issue on the defence, which operates as a denial of its material allegations (rule 14). File a reply if the plaintiff needs to plead new facts in answer.',cite:cite('r14')});
+ for(const m of q.cc)issues.push({issue:plWhether(m.t),from:`Counterclaim ¶${m.d}`,who:'The defendant, as counterclaimant',standard:'Preponderance of the probabilities',cite:[...cite('e14'),...cite('e12')]});
+ if(q.cc.length&&!q.hasReply)gaps.push({point:`There is a counterclaim (¶${q.cc.map(m=>m.d).join(', ')}) but no defence to counterclaim has been added.`,step:'There is no joinder of issue on a counterclaim, so it must be answered by a defence to counterclaim. Check whether one has been filed.',cite:cite('r14')});
+ for(const [a,b] of q.jumps)gaps.push({point:`The claim's paragraph numbers jump from ${a} to ${b}.`,step:'Check that LEXORA read the whole statement of claim (a page may be missing or unreadable).',cite:[]});
+ return{issues:issues.slice(0,40),gaps}}
+// the law, from the library
+async function plLaw(rules){const fa=re=>LAW.acts.findIndex(a=>re.test(a[0]));const src=[],idx={};
+ const add=(k,ai,ref,title,text)=>{if(!text)return;idx[k]=src.length+1;src.push({k:'law',ai,ref,title,label:`${LAW.acts[ai][0]} | ${title}`,cite:`${LAW.acts[ai][0]}, ${title}`,text:String(text).replace(/\s+/g,' ').slice(0,2600)})};
+ try{const ea=fa(/^Evidence Act, 1975/);if(ea>=0){const E=await actText(ea);[['e10','s. 10'],['e11','s. 11'],['e12','s. 12'],['e13','s. 13'],['e14','s. 14'],['e15','s. 15'],['e17','s. 17']].forEach(([k,r])=>add(k,ea,r,r,E[r]))}}catch(e){}
+ try{if(rules==='ci47'){const ai=fa(/\(C\.I\. 47\)/);if(ai>=0){const T=await actText(ai);add('r13',ai,'Order 11 r. 13','Order 11 r. 13',T['Order 11 r. 13']);add('r14',ai,'Order 11 r. 14','Order 11 r. 14',T['Order 11 r. 14'])}}
+  else{const ai=fa(/Rules, 2026/);if(ai>=0){const T=await actText(ai);for(let [key,v] of Object.entries(T)){v=String(v).replace(/\s+/g,' ');const i=v.indexOf('Admissions and denials 13.');if(i<0)continue;const j=v.indexOf('Denial by joinder of issue 14.',i);add('r13',ai,key,'Order 11 r. 13',v.slice(i,j>0?j:i+2000));if(j>0){const k=v.slice(j).search(/\s[A-Z][a-z]+(?: [a-z]+){0,5} 15\./);add('r14',ai,key,'Order 11 r. 14',v.slice(j,k>0?j+k:j+1500))}break}}}}catch(e){}
+ return{src,idx}}
+// Claude refines the check
+async function plAI(h){const s=plst(h);if(!S){s.msg=HOSTED?errText({code:'no_ai'}):'Claude needs this page opened on claude.ai while you are signed in.';plRender(h);return}
+ const q=plQuick(s);if(!q.rows.length){s.msg='No numbered paragraphs were found in the statement of claim.';plRender(h);return}
+ s.busy='Loading the law…';plRender(h);
+ try{if(!s.law)s.law=await plLaw(s.rules);let src=s.law.src.slice();
+  try{await loadRIX(t=>{s.busy=t;const st=plHost(h)&&plHost(h).querySelector('[role=status]');if(st)st.textContent=t});   src=src.concat(pickSources(['further and better particulars of a pleading','notice to admit facts','application for directions issues for trial','admissions in pleadings judgment on admissions','amendment of pleadings'],'',new Set(),{law:6,case:3,up:2,kn:1,chars:16000}).filter(z=>!(z.k==='law'&&src.some(y=>y.ai===z.ai&&y.ref===z.ref))))}catch(e){}
+  s.busy='Claude is reading the pleadings. This can take a minute or two…';plRender(h);
+  const C=plParas(s.slots.claim.text,'claim'),D=plParas(s.slots.def.text,'def'),Rp=s.slots.reply?plParas(s.slots.reply.text,'reply'):null;
+  const P=`You are LEXORA's pleadings assistant, working for a lawyer in Ghana. Compare the statement of claim with the defence${Rp?' and the reply':''}, paragraph by paragraph.
+Rules: use only the pleadings below for facts, and only the numbered library sources (S1, S2…) for law; cite them as "S2". Never rely on a rule, section or case that is not among the sources. Do not guess time limits. The rules of court for this matter: ${RULESETS[s.rules]}.
+For every numbered paragraph of the statement of claim, say how the defence answers it: "admitted", "partly" (partly admitted), "denied", "not_admitted" (non-admission or no knowledge), "answered" (the defence gives its own version without a clear admission or denial), "general" (only a general denial covers it) or "not_answered". Give the defence paragraph numbers that answer it.
+List the matters the defence raises of its own (and any counterclaim), and how the reply deals with them.
+Then propose the issues for trial in the usual form ("Whether…"), merging paragraphs that raise the same question and leaving out admitted facts. For each issue, say who bears the burden of persuasion and the standard, citing the Evidence Act sources. Then list the gaps (points not traversed, bare or general denials, missing particulars, inconsistencies) and a next step for each, citing the source for the step where there is one; where no source supports a step, say "check the rules" and cite nothing.
+Reply with only JSON: {"rows":[{"c":5,"status":"denied","d":[3],"note":"short note, or empty"}],"defence_matters":[{"d":9,"point":"what the defence alleges","reply":"admitted|denied|joinder|not_answered"}],"issues":[{"issue":"Whether …","from":"SoC ¶5; Defence ¶3","who":"The plaintiff","standard":"Preponderance of the probabilities","why":"one line","cite":["S5","S3"]}],"gaps":[{"point":"…","step":"…","cite":["S8"]}]}
+
+=== Statement of claim (confidential) ===
+${C.paras.filter(p=>!p.cc).map(p=>p.n+'. '+p.t).join('\n')}${C.rel?'\n\nReliefs claimed:\n'+C.rel:''}
+
+=== Defence${D.paras.some(p=>p.cc)?' and counterclaim':''} (confidential) ===
+${D.paras.map(p=>(p.cc?'[Counterclaim] ':'')+p.n+'. '+p.t).join('\n')}
+${Rp?`\n=== Reply (confidential) ===\n${Rp.paras.map(p=>p.n+'. '+p.t).join('\n')}`:'\n(There is no reply.)'}
+
+=== What LEXORA's quick check found (may be wrong) ===
+${q.rows.map(r=>`¶${r.c}: ${r.st}${r.d.length?' (defence ¶'+r.d.join(', ')+')':''}`).join('; ')}
+
+=== Library sources ===
+${srcBlock(src,0)}`;
+  const r=await S.json(P,{modelTier:'complex'});const N=src.length,okC=c=>(c||[]).map(x=>String(x).replace(/\D/g,'')).filter(x=>+x>=1&&+x<=N).map(x=>+x);const nums=new Set(q.rows.map(x=>x.c));
+  s.ai={at:Date.now(),src,rows:(r.rows||[]).filter(x=>nums.has(+x.c)&&PLST[x.status]).map(x=>({c:+x.c,st:x.status,d:(x.d||[]).map(Number).filter(n=>n>0),note:String(x.note||'').slice(0,400)})),
+   defm:(r.defence_matters||[]).slice(0,30).map(x=>({d:+x.d||0,point:String(x.point||''),reply:String(x.reply||'')})),
+   issues:(r.issues||[]).slice(0,40).filter(x=>x&&x.issue).map(x=>({issue:String(x.issue),from:String(x.from||''),who:String(x.who||''),standard:String(x.standard||''),why:String(x.why||''),cite:okC(x.cite)})),
+   gaps:(r.gaps||[]).slice(0,30).filter(x=>x&&x.point).map(x=>({point:String(x.point),step:String(x.step||''),cite:okC(x.cite)}))};
+  s.fix={};s.msg='Checked by Claude. Every row can still be corrected: Claude can be wrong.';plSave(h)}
+ catch(e){s.msg=errText(e)}s.busy='';plRender(h)}
+function plView(s){const q=plQuick(s);if(s.ai){const A=new Map(s.ai.rows.map(r=>[r.c,r]));q.rows=q.rows.map(r=>{const a=A.get(r.c);return a?{...r,st:a.st,d:a.d.length?a.d:r.d,note:a.note}:r})}
+ const d=s.ai?{issues:s.ai.issues,gaps:s.ai.gaps}:plDerive(s,q);return{q,d,src:s.ai?s.ai.src:(s.law?s.law.src:[])}}
+function plSave(h){if(h!=='matter'||!M||M.sample)return;const s=plst(h);M.plead={slots:s.slots,fix:s.fix,ai:s.ai,rules:s.rules,at:Date.now()};save()}
+const plCite=(c,src)=>(c||[]).filter(i=>src[i-1]).map(i=>`<button type="button" class="rlink plsrc" data-plsrc="${i}" title="${esc(src[i-1].label)}">S${i}</button>`).join(' ');
+function plGuess(m,re){return(m.docs||[]).find(d=>d.text&&re.test((d.title||'')+' '+(d.name||'')+' '+(d.kind||'')))}
+function plRender(h){const el=plHost(h);if(!el)return;const s=plst(h),m=h==='matter'?M:null;
+ if(m&&s.mid!==m.id){Object.assign(s,{mid:m.id,slots:{},fix:{},ai:null,msg:'',busy:'',law:null,paste:''});const P=m.plead;if(P){s.slots=P.slots||{};s.fix=P.fix||{};s.ai=P.ai||null;s.rules=P.rules||'r26'}else{s.rules=(m.dl&&m.dl.rules)||'r26';
+   const g=[['claim',/statement of claim|\bwrit\b/i],['def',/defen[cs]e/i],['reply',/\breply\b/i]];for(const [k,re] of g){const d=plGuess(m,re);if(d&&!Object.values(s.slots).some(x=>x&&x.doc===d.id))s.slots[k]={name:d.title||d.name,text:d.text,doc:d.id}}}}
+ const docs=m?(m.docs||[]).filter(d=>d.text):[];
+ let x=`<div class="plslots">${Object.entries(PLSLOT).map(([k,l])=>{const v=s.slots[k];return`<div class="plslot"><b>${l}</b><div class="note">${v?`${esc(v.name)} · ${Math.round(v.text.length/100)/10}k characters`:'Not chosen yet'}</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${docs.length?`<select data-pldoc="${k}" aria-label="Choose from the case file"><option value="">From the case file…</option>${docs.map(d=>`<option value="${esc(d.id)}"${v&&v.doc===d.id?' selected':''}>${esc(d.id+' '+(d.title||d.name))}</option>`).join('')}</select>`:''}<label class="btn ghost sm" style="cursor:pointer">Upload<input type="file" data-plfile="${k}" accept=".pdf,.docx,.txt,.md,.rtf,image/*" hidden></label><button type="button" class="btn ghost sm" data-plpaste="${k}">Paste</button>${v?`<button type="button" class="btn ghost sm" data-plclear="${k}">Clear</button>`:''}</div>${s.paste===k?`<textarea rows="6" data-plpt="${k}" placeholder="Paste the text here, with its paragraph numbers"></textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-plpok="${k}">Use this text</button></div>`:''}</div>`}).join('')}</div>
+ <div class="row plbar"><label class="f inl">Rules<select data-plrules>${Object.entries(RULESETS).map(([k,v])=>`<option value="${k}"${s.rules===k?' selected':''}>${esc(v)}</option>`).join('')}</select></label>${S?`<button type="button" class="btn red" data-plai${s.busy||!(s.slots.claim&&s.slots.def)?' disabled':''}>${s.ai?'Ask Claude to check again':'Ask Claude to check it'}</button>`:''}<span class="note" role="status">${esc(s.busy||s.msg)}</span></div>`;
+ if(!(s.slots.claim&&s.slots.def)){x+=`<p class="note">Choose the statement of claim and the defence. LEXORA lines them up paragraph by paragraph straight away${S?', and Claude can then check the result':''}.</p>`;el.innerHTML=x;return}
+ const {q,d,src}=plView(s);if(!s.law&&!s.lawP){s.lawP=plLaw(s.rules).then(L=>{s.law=L;s.lawP=null;plRender(h)})}
+ if(!q.rows.length){x+=`<div class="rwarn">No numbered paragraphs were found in the statement of claim. Check that you chose the right document, or paste the text with its paragraph numbers.</div>`;el.innerHTML=x;return}
+ const cnt={};q.rows.forEach(r=>{const st=plStatus(s,r);cnt[st]=(cnt[st]||0)+1});const nfix=Object.keys(s.fix).length;
+ x+=`<p class="note">${s.ai?`Checked by Claude on ${esc(new Date(s.ai.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}.`:'Quick check by LEXORA: matched by paragraph numbers and words such as admit, deny and not admitted. Read every row.'}${nfix?` You corrected ${nfix} row${nfix===1?'':'s'}.${s.ai?' The issues below were not updated for your corrections: ask Claude to check again if they matter.':''}`:''}</p>
+ <div class="plchips">${Object.entries(PLST).filter(([k])=>cnt[k]).map(([k,v])=>`<span class="plst pl-${v[1]}">${v[0]}: ${cnt[k]}</span>`).join('')}</div>
+ <h3 class="plh">Claim and defence, paragraph by paragraph</h3><table class="plt stack"><thead><tr><th>Claim</th><th>What the claim says</th><th>The defence's answer</th></tr></thead><tbody>${q.rows.map(r=>{const st=plStatus(s,r);return`<tr><td><b>¶${r.c}</b></td><td><span class="plx">${esc(r.t.length>260?r.t.slice(0,257)+'…':r.t)}</span></td><td><select data-plfix="${r.c}" class="plsel pl-${PLST[st][1]}" aria-label="Answer to paragraph ${r.c}">${Object.entries(PLST).map(([k,v])=>`<option value="${k}"${k===st?' selected':''}>${v[0]}</option>`).join('')}</select><div class="note">${r.d.length?'Defence ¶'+r.d.join(', '):'No paragraph of the defence refers to it'}${r.dmg?' · about loss or damages':''}</div>${r.note?`<div class="note">${esc(r.note)}</div>`:''}</td></tr>`}).join('')}</tbody></table>`;
+ const dm=s.ai?s.ai.defm:q.defm.map(m=>({d:m.d,point:m.t,reply:m.reply}));
+ if(dm.length||q.cc.length)x+=`<h3 class="plh">Matters the defence raises${q.cc.length?' and the counterclaim':''}</h3><ul class="plm">${dm.map(m=>`<li><b>Defence ¶${m.d}</b> ${esc(m.point.length>260?m.point.slice(0,257)+'…':m.point)} <span class="note">· ${m.reply==='joinder'?'no reply: joinder of issue':m.reply==='admitted'?'admitted in the reply':m.reply==='denied'?'denied in the reply':m.reply==='not_answered'?'not answered in the reply':esc(m.reply)}</span></li>`).join('')}${s.ai?'':q.cc.map(m=>`<li><b>Counterclaim ¶${m.d}</b> ${esc(m.t.length>260?m.t.slice(0,257)+'…':m.t)}</li>`).join('')}</ul>`;
+ x+=`<h3 class="plh">Draft issues for trial</h3>${d.issues.length?`<ol class="pli">${d.issues.map(i=>`<li><b>${esc(i.issue)}</b><div class="note">${esc(i.from)}</div><div class="plb">Burden: <b>${esc(i.who||'—')}</b> · Standard: ${esc(i.standard||'—')} ${plCite(i.cite,src)}</div>${i.why?`<div class="note">${esc(i.why)}</div>`:''}</li>`).join('')}</ol>
+ <div class="row" style="gap:8px;flex-wrap:wrap">${m&&!m.sample?'<button type="button" class="btn ghost sm" data-pldraft>Open the issues in Drafting</button>':''}<button type="button" class="btn ghost sm" data-plcopy>Copy the issues</button></div>`:'<p class="note">No issues found: every paragraph of the claim appears to be admitted. Check the table.</p>'}`;
+ x+=`<h3 class="plh">Gaps and next steps</h3>${d.gaps.length?`<ul class="plg">${d.gaps.map(g=>`<li><b>${esc(g.point)}</b> ${esc(g.step)} ${plCite(g.cite,src)}</li>`).join('')}</ul>`:'<p class="note">None found.</p>'}`;
+ x+=`<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" data-plword>Download as Word</button></div>
+ ${src.length?`<details class="rsrc"><summary>Law relied on (${src.length})</summary><ol>${src.map((z,i)=>`<li><button type="button" class="rlink" data-plsrc="${i+1}">S${i+1}</button> ${esc(z.label)}</li>`).join('')}</ol></details>`:''}
+ <div class="rwarn" style="margin-top:12px">A working aid for the lawyer. Check every row against the pleadings and every rule against the official text. The court settles the issues at the directions stage.</div>`;
+ el.innerHTML=x}
+function plIssuesText(s,m){const {d,src}=plView(s);const ct=c=>(c||[]).filter(i=>src[i-1]).map(i=>src[i-1].cite).join('; ');
+ return['# ISSUES FOR TRIAL','^ '+(m?m.name:'Proposed issues'),'',...d.issues.map((i,k)=>`${k+1}. ${i.issue}${/[?.]$/.test(i.issue)?'':'.'}`),`${d.issues.length+1}. Any other issues arising from the pleadings.`,'','## Burden of proof (for the lawyer, not for filing)',...d.issues.map((i,k)=>`Issue ${k+1}: ${i.who||'—'}. Standard: ${i.standard||'—'}.${ct(i.cite)?' ('+ct(i.cite)+')':''}`)].join('\n')}
+function plWord(h,btn){const s=plst(h),m=h==='matter'?M:null,{q,d,src}=plView(s);const ct=c=>(c||[]).filter(i=>src[i-1]).map(i=>src[i-1].cite).join('; ');
+ const L=['# PLEADINGS ANALYSIS','^ '+(m?m.name:''),`^ ${s.slots.claim.name} against ${s.slots.def.name}${s.slots.reply?' and '+s.slots.reply.name:''}`,`^ Prepared with LEXORA on ${fmtD(todayS(),true)}. ${s.ai?'Checked by Claude':'Quick check'}; corrected by the lawyer where marked. Privileged and confidential.`,'','## Claim and defence, paragraph by paragraph'];
+ for(const r of q.rows){const st=plStatus(s,r);L.push(`**Paragraph ${r.c}: ${PLST[st][0]}**${s.fix[r.c]?' (corrected by the lawyer)':''}${r.d.length?'. Defence ¶'+r.d.join(', '):''}`,r.t.slice(0,1200)+(r.note?' Note: '+r.note:''),'')}
+ L.push('## Draft issues for trial');d.issues.forEach((i,k)=>L.push(`${k+1}. **${i.issue}** (${i.from}). Burden: ${i.who||'—'}. Standard: ${i.standard||'—'}.${ct(i.cite)?' Source: '+ct(i.cite)+'.':''}${i.why?' '+i.why:''}`));
+ L.push('','## Gaps and next steps');d.gaps.forEach(g=>L.push(`- **${g.point}** ${g.step}${ct(g.cite)?' Source: '+ct(g.cite)+'.':''}`));if(!d.gaps.length)L.push('None found.');
+ if(src.length){L.push('','## Law relied on');src.forEach((z,i)=>L.push(`S${i+1}. ${z.label}`))}
+ L.push('','A working aid for the lawyer. Check every row against the pleadings and every rule against the official text.');
+ saveWord(wordFile(L.join('\n'),{plain:true}),('Pleadings analysis'+(m?' - '+m.name:'')).replace(/[^\w ,()&-]/g,'').trim().slice(0,90)+'.docx',btn)}
+function openPl(){$('#plm').classList.add('on');plRender('gen')}
+async function plFile(h,k,f){const s=plst(h);if(!f)return;s.busy='Reading '+f.name+'…';plRender(h);
+ try{const r=await readAnyFile(f,(a,z,n)=>{s.busy=progMsg(a,z,n);const st=plHost(h)&&plHost(h).querySelector('[role=status]');if(st)st.textContent=s.busy});if(!String(r.text||'').trim())throw new Error('No text could be read from it.');s.slots[k]={name:f.name,text:r.text};s.ai=null;s.fix={};s.msg='';plSave(h)}
+ catch(e){s.msg=(e&&e.code?errText(e):(e.message||String(e)))}s.busy='';plRender(h)}
+document.addEventListener('change',e=>{const t=e.target,host=t.closest&&t.closest('.plhost');if(!host)return;const h=host.dataset.ph,s=plst(h);
+ if(t.dataset.pldoc!==undefined){const k=t.dataset.pldoc,d=(M&&M.docs||[]).find(x=>x.id===t.value);if(d)s.slots[k]={name:d.title||d.name,text:d.text,doc:d.id};else delete s.slots[k];s.ai=null;s.fix={};plSave(h);plRender(h)}
+ else if(t.dataset.plfile!==undefined)plFile(h,t.dataset.plfile,t.files[0]);
+ else if(t.dataset.plrules!==undefined){s.rules=t.value;s.law=null;s.ai=null;plSave(h);plRender(h)}
+ else if(t.dataset.plfix!==undefined){const r=plQuick(s).rows.find(x=>x.c===+t.dataset.plfix),base=s.ai?(s.ai.rows.find(x=>x.c===+t.dataset.plfix)||r).st:r.st;if(t.value===base)delete s.fix[t.dataset.plfix];else s.fix[t.dataset.plfix]=t.value;plSave(h);plRender(h)}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const host=b.closest('.plhost');if(!host)return;const h=host.dataset.ph,s=plst(h),ds=b.dataset;
+ if(ds.plpaste!==undefined){s.paste=s.paste===ds.plpaste?'':ds.plpaste;plRender(h)}
+ else if(ds.plpok!==undefined){const ta=host.querySelector(`[data-plpt="${ds.plpok}"]`),v=ta&&ta.value.trim();if(!v)return;s.slots[ds.plpok]={name:'Pasted text',text:v};s.paste='';s.ai=null;s.fix={};plSave(h);plRender(h)}
+ else if(ds.plclear!==undefined){delete s.slots[ds.plclear];s.ai=null;s.fix={};plSave(h);plRender(h)}
+ else if(ds.plai!==undefined)plAI(h);
+ else if(ds.plsrc){const {src}=plView(s);const z=src[+ds.plsrc-1];if(z)openNoteSrc({src,q:'burden admitted traversed'},+ds.plsrc)}
+ else if(ds.plword!==undefined)plWord(h,b);
+ else if(ds.plcopy!==undefined){navigator.clipboard.writeText(plIssuesText(s,h==='matter'?M:null).replace(/^[#^]+\s/gm,'')).then(()=>flashBtn(b,'Copied'),()=>flashBtn(b,'Copy failed'))}
+ else if(ds.pldraft!==undefined&&M&&!M.sample){const d={id:'r'+Date.now(),type:'other',title:'Issues for trial: '+M.name,instr:'Issues for trial, from LEXORA\'s pleadings check',prec:'',precName:'',text:plIssuesText(s,M),notes:'Proposed from the pleadings check. Edit before filing; the burden section is for the lawyer only.',hist:[],at:new Date().toLocaleString()};drafts().unshift(d);DR.cur=d;DR.stage='edit';DR.tab='preview';save();renderDrafts();location.hash='drafts'}});
 
 /* ---------- TitleTrace (land title investigation) ---------- */
 const TKINDS=['Indenture','Lease','Deed of assignment','Site plan','Search report','Land certificate','Consent','Receipt','Statutory declaration','Power of attorney','Court process','Correspondence','Other'];
@@ -3446,7 +3611,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-citcase]')
 $('#resb').addEventListener('click',openRes);$('#cmpb').addEventListener('click',openCmp);$('#cmpx').addEventListener('click',()=>$('#cmpm').classList.remove('on'));$('#resx').addEventListener('click',()=>$('#resm').classList.remove('on'));
 $('#resm').addEventListener('click',e=>{if(e.target.id==='resm')$('#resm').classList.remove('on')});
 let escDr=false;addEventListener('keydown',e=>{if(e.key==='Escape')escDr=dr.classList.contains('on')},true);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#cmpm').classList.remove('on');$('#bkm').classList.remove('on');$('#cfm').classList.remove('on');$('#dym').classList.remove('on');$('#ocm').classList.remove('on');$('#stm').classList.remove('on');$('#knm').classList.remove('on')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#cmpm').classList.remove('on');$('#bkm').classList.remove('on');$('#cfm').classList.remove('on');$('#dym').classList.remove('on');$('#ocm').classList.remove('on');$('#plm').classList.remove('on');$('#stm').classList.remove('on');$('#knm').classList.remove('on')}});
 knWire();$('#knbtn').addEventListener('click',openKn);$('#knx').addEventListener('click',()=>$('#knm').classList.remove('on'));$('#knm').addEventListener('click',e=>{if(e.target.id==='knm')$('#knm').classList.remove('on')});
 document.querySelectorAll('.shost').forEach(sWire);sLoaded.then(sAll);
 $('#stb').addEventListener('click',openStrat);$('#stx').addEventListener('click',()=>$('#stm').classList.remove('on'));
