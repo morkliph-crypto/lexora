@@ -185,6 +185,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .sidelinks{display:flex;flex-direction:column;gap:2px;margin-top:10px}
 .sidelinks button{background:none;border:0;color:#aeb7bf;font:inherit;font-size:14px;text-align:left;padding:8px 12px;border-radius:8px;cursor:pointer;min-height:36px}
 .sidelinks button:hover,.sidelinks button:focus-visible{background:#1d2024;color:#fff}
+@media(max-width:860px){.sidelinks{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;margin:0;gap:4px;scrollbar-width:thin}.sidelinks button{flex:none;white-space:nowrap;text-align:center;padding:6px 10px;min-height:34px}}
 .wel{width:min(680px,100%)!important;gap:0!important}
 .wel .kick{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin:0 0 6px}
 .wel h2{font-size:30px;line-height:1.15;margin:0 0 10px}
@@ -219,6 +220,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .pl-ok{background:#e3f4ea;color:#0a5a2a}.pl-no{background:#fdecea;color:#a3160b}.pl-mid{background:#fff3cd;color:#5a4300}.pl-warn{background:#ffe2c2;color:#7a3b00}
 .plt{width:100%;border-collapse:collapse;font-size:14.5px}.plt th,.plt td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top;text-align:left}.plt td:first-child{white-space:nowrap}.plsel{font:inherit;font-size:13.5px;font-weight:600;border:0;border-radius:8px;padding:4px 6px;max-width:100%}
 .plh{margin:22px 0 8px}.pli li,.plg li,.plm li{margin-bottom:10px;overflow-wrap:anywhere}.plb{font-size:14px;margin-top:2px}.plsrc{font-size:12.5px}
+.cogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 14px}.cogrid .chk{align-self:center}
+#cov .card{margin-bottom:18px}#cov input:not([type=checkbox]),#cov select{max-width:100%;box-sizing:border-box}
+.codir{gap:8px;flex-wrap:wrap;margin:6px 0;align-items:center}.codir [data-cod=name]{flex:1 1 200px}.codir input{font:inherit;font-size:15px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
+.coev{display:flex;gap:8px;flex-wrap:wrap}.coev select{flex:1 1 280px;min-width:0}.coev input{flex:1 1 160px;min-width:0}.coev select,.coev input{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
+.coevl{padding-left:18px}.coevl li{margin:6px 0}.cowarn{color:var(--red);font-size:14px}.cot small{display:block}
+.cocard{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.cocard>div{min-width:0;flex:1 1 280px}
 .rdbar{gap:8px;flex-wrap:wrap;margin-bottom:8px}.rdc{margin:16px 0}.rdch{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rdch .rdname{flex:1 1 260px;font-weight:600;font-size:17px}
 #rdv input:not([type=checkbox]),#rdv select,#rdv textarea{font:inherit;font-size:15px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;max-width:100%;box-sizing:border-box}
 .rdbs{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:flex-end;margin:10px 0}.rdbs label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);flex:1 1 220px}
@@ -307,7 +314,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#e8251a"/><path d="M9 7v16h12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="10" r="2.6" fill="#fff"/></svg><div>LEXORA<small id="sub">Litigation</small></div></div>
   <div class="mpick"><label for="msel">Matter</label><select id="msel"></select><button id="newm" type="button">New matter</button></div>
   <nav id="nav"></nav>
-  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="dyb">Court diary<b id="dyn" class="wbadge" hidden></b><b id="dyna" class="wbadge wamb" hidden></b></button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="plb">Pleadings check</button><button type="button" id="cfb" data-cfopen="new">Conflict check</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
+  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="dyb">Court diary<b id="dyn" class="wbadge" hidden></b><b id="dyna" class="wbadge wamb" hidden></b></button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="plb">Pleadings check</button><button type="button" id="cob">Company filings<b id="cobn" class="wbadge" hidden></b></button><button type="button" id="cfb" data-cfopen="new">Conflict check</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
   <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm's own API key, only when you analyse or ask.</span> Always check findings against the source.</div>
 </aside>
 <main>
@@ -432,6 +439,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <p class="lede">Line up the statement of claim with the defence: what is admitted, denied, not admitted or not answered. Then see the draft issues for trial, who bears the burden on each, and the gaps to deal with.</p>
     <div class="plhost" data-ph="matter"></div>
   </section>
+  <section class="view" id="v-company">
+    <h2>Company and filings</h2>
+    <p class="lede">The company's details and filing history, and a calendar of what is due under the Companies Act, 2019 (Act 992).</p>
+    <div id="cov"></div>
+  </section>
   <section class="view" id="v-readiness">
     <h2>Readiness</h2>
     <p class="lede">For each claim, what must be proved, the evidence in the file on each point, and what is still missing. Then the practical steps before trial, and the tasks to close the gaps.</p>
@@ -502,6 +514,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="modal" id="plm" role="dialog" aria-modal="true" aria-labelledby="plh"><form id="plff" style="width:min(1000px,100%)" onsubmit="return false">
   <div class="rhead"><div><h2 id="plh" style="margin:0">Pleadings check</h2><p class="note" style="margin:4px 0 0">Upload or paste the claim and the defence. To keep the result with a matter, use the matter's Pleadings tab.</p></div><button type="button" class="x" id="plx" aria-label="Close">×</button></div>
   <div class="plhost" data-ph="gen"></div>
+</form></div>
+<div class="modal" id="com" role="dialog" aria-modal="true" aria-labelledby="coh"><form style="width:min(900px,100%)" onsubmit="return false">
+  <div class="rhead"><div><h2 id="coh" style="margin:0">Company filings</h2><p class="note" style="margin:4px 0 0">What is due for every company file the firm keeps in LEXORA on this computer, soonest first.</p></div><button type="button" class="x" id="cox" aria-label="Close">×</button></div>
+  <div id="coaw"></div>
 </form></div>
 <div class="modal" id="ocm" role="dialog" aria-modal="true" aria-labelledby="och"><form id="ocff" style="width:min(820px,100%)" onsubmit="return false">
   <div class="rhead"><div><h2 id="och" style="margin:0">Counsel on the other side</h2></div><button type="button" class="x" id="ocx" aria-label="Close">×</button></div>
@@ -617,7 +633,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
  </form></div>
 <div class="modal" id="modal"><form id="mform">
   <h2>New matter</h2>
-  <label class="f">Area of practice<select id="f-type"><optgroup label="Disputes and litigation"><option value="civil">Civil litigation</option><option value="criminal">Criminal (prosecution or defence)</option><option value="family">Family and succession</option><option value="employment">Employment and labour dispute</option></optgroup><optgroup label="Property"><option value="land">Land title investigation (TitleTrace)</option></optgroup><optgroup label="Advisory and transactions"><option value="corporate">Corporate and commercial</option><option value="intl">International law</option><option value="advisory">General advisory (any other area)</option></optgroup></select></label>
+  <label class="f">Area of practice<select id="f-type"><optgroup label="Disputes and litigation"><option value="civil">Civil litigation</option><option value="criminal">Criminal (prosecution or defence)</option><option value="family">Family and succession</option><option value="employment">Employment and labour dispute</option></optgroup><optgroup label="Property"><option value="land">Land title investigation (TitleTrace)</option></optgroup><optgroup label="Advisory and transactions"><option value="corporate">Corporate and commercial</option><option value="company">Company file (secretarial and compliance)</option><option value="intl">International law</option><option value="advisory">General advisory (any other area)</option></optgroup></select></label>
   <label class="f">Matter name<input id="f-name" required placeholder="e.g. Mensah v Osei"></label>
   <label class="f"><span id="f-court-l">Court</span><input id="f-court" placeholder="e.g. High Court (Land Division), Accra"></label>
   <label class="f">We act for<select id="f-side"></select></label>
@@ -643,7 +659,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const VIEWS_LIT=[['overview','Overview'],['documents','Case file'],['compare','Compare versions'],['pleadings','Pleadings'],['readiness','Readiness'],['deadlines','Deadlines'],['diary','Court diary'],['chronology','Chronology'],['evidence','Evidence matrix'],['contradictions','Inconsistencies'],['cross','Cross-examination'],['ask','Ask your case'],['research','Ghana law research'],['strategy','Strategy'],['drafts','Drafting']];
 const VIEWS_TITLE=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['deadlines','Deadlines'],['diary','Court diary'],['report','Title report'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const VIEWS_ADV=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['risks','Issues and risks'],['check','Compliance checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deadlines','Deadlines'],['diary','Court diary'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
-const views=()=>!M?VIEWS_LIT:M.type==='title'?VIEWS_TITLE:M.type==='adv'?VIEWS_ADV:VIEWS_LIT;
+const VIEWS_CO=[['overview','Overview'],['company','Company and filings'],['documents','Documents'],['compare','Compare versions'],['check','Compliance checklist'],['deadlines','Deadlines'],['risks','Issues and risks'],['chronology','Key dates'],['contradictions','Inconsistencies'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
+const views=()=>!M?VIEWS_LIT:M.type==='title'?VIEWS_TITLE:M.type==='adv'?(M.co?VIEWS_CO:VIEWS_ADV):VIEWS_LIT;
 const AREAS={
  civil:{ty:'lit',n:'Civil litigation',s:'Litigation',sides:['Plaintiff','Defendant','Applicant','Respondent','Petitioner','Appellant'],court:'e.g. High Court (Land Division), Accra',name:'e.g. Mensah v Osei',desc:'e.g. Claim for balance of price under a supply contract'},
  criminal:{ty:'lit',n:'Criminal',s:'Criminal',sides:['Accused (defence)','Prosecution','Complainant (watching brief)','Appellant','Respondent'],court:'e.g. Circuit Court, Accra',name:'e.g. The Republic v Mensah',desc:'e.g. Defending A1 on charges of fraud by false pretences',
@@ -656,6 +673,9 @@ const AREAS={
  corporate:{ty:'adv',n:'Corporate and commercial',s:'Corporate',sides:['Company','Investor','Buyer','Seller','Director(s)','Shareholder(s)','Lender','Borrower'],court:'e.g. Acme Ghana Ltd: Series A investment',name:'e.g. Acme Ghana Ltd: share subscription',desc:'e.g. Advising the investor on a 30% share subscription',
   g:'This is a corporate or commercial matter (advice or a transaction). Focus on corporate authority and approvals, the constitution, shareholding and share transfers, directors\' duties and conflicts, regulatory licences and filings, tax, contractual risks, conditions precedent, and what must be done to complete the transaction or comply.',
   check:['Search the company at the Office of the Registrar of Companies (directors, shareholders, charges, filings)','Obtain the constitution and confirm it permits the transaction','Board resolution approving the transaction','Shareholder approval, where the constitution or the law requires it','Directors\' interests and conflicts disclosed','Regulatory licences, permits and sector approvals in place','Tax filings and clearance up to date','Consents needed from lenders, landlords or other counterparties','Searches for charges over the company\'s assets','Who signs, and how each document is executed','Filings to make after completion']},
+ company:{ty:'adv',co:1,n:'Company file (secretarial and compliance)',s:'Corporate',sides:['The company','The board of directors','Shareholders','Company secretary'],court:'e.g. Acme Ghana Ltd',name:'e.g. Acme Ghana Ltd: company secretarial',desc:'e.g. Annual filings and company secretarial work for the company',
+  g:'This is a company secretarial and compliance file. Focus on the company\'s filings with the Registrar of Companies, its registers, meetings and resolutions, directors and secretary, auditors, and what is due or overdue.',
+  check:['Certificate of incorporation and constitution on file','Register of members and beneficial owners kept and up to date','Register of directors and company secretary up to date','Minute books for board and general meetings up to date','Auditor\'s written consent to act on file','Directors\' statutory declarations on file','Copies of every filing made with the Registrar, with dates']},
  intl:{ty:'adv',n:'International law',s:'International',sides:['Client','State or government','Ministry or public body','International organisation','Company','Individual'],court:'e.g. ECOWAS Court, or a treaty negotiation',name:'e.g. Advice on a bilateral investment treaty claim',desc:'e.g. Whether the investor can bring a treaty claim against the State',
   g:'This is an international law matter. Identify the questions the client needs answered, the treaties or other instruments in the documents, the states and bodies involved, the forum and its jurisdiction, any time limits, how the instrument applies in Ghana, and the practical and legal risks. Rely on the documents and the library list only; flag anything else to be checked.',
   check:['Identify each treaty or instrument that applies','Confirm Ghana (and any other state involved) is a party, and any reservations','Check how Ghana has given effect to it in domestic law','Confirm the forum and whether it has jurisdiction','Check time limits for any claim, notice or communication','Identify the ministry, agency or organisation to deal with','Record the client\'s instructions and objectives in writing']},
@@ -1114,7 +1134,7 @@ function render(){if(!M)return;
  $('#mcrumb').innerHTML=[M.kindLabel||AR(M).n,M.location,M.court,'Acting for the '+M.side.toLowerCase(),M.desc].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
  $('#sub').textContent=AR(M).s;cloudStatus();updNav();
  fillMsel();
- if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();addCfCard();addDyCard();addOcCard();addRdCard();dyRender();if(M.type==='lit'){plRender('matter');rdRender()}dyBadge();rMatter();sMatter();cMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
+ if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();addCfCard();addDyCard();addOcCard();addRdCard();addCoCard();coRender();coBadge();dyRender();if(M.type==='lit'){plRender('matter');rdRender()}dyBadge();rMatter();sMatter();cMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
 function fillMsel(){const al=watchAlerts();$('#msel').innerHTML=matters.map(m=>{const n=al.get(m.id);return`<option value="${esc(m.id)}"${m===M?' selected':''}>${esc(m.name)}${n?` · ${n} update${n===1?'':'s'} to check`:''}</option>`}).join('')}
 function needAnalysis(what){return `<div class="empty"><h3>No ${what} yet</h3><p>${M.docs.length?'Run "Analyse case file" to build it from your documents.':'Start by adding the documents for this matter.'}</p><a class="btn red" href="#documents" style="display:inline-flex;align-items:center;text-decoration:none">${M.docs.length?'Go to case file':'Add documents'}</a></div>`}
 function renderOverview(){const a=M.analysis,v=$('#v-overview');
@@ -1458,7 +1478,7 @@ function bkApply(){const P=BK.pending;if(!P)return;let first=null,n=0;const now=
  pick(first);BK.msgO=`${n} matter${n===1?'':'s'} added to this computer.`;bkRender();watchState()}
 function openBk(){BK.msgS='';BK.msgO='';BK.pending=null;$('#bkm').classList.add('on');bkRender()}
 $('#bkw').addEventListener('click',e=>{const t=e.target;if(t.id==='bksave')bkSaveRun(t);else if(t.id==='bkopen')bkOpenRun(t);else if(t.id==='bkapply')bkApply();else if(t.id==='bkcancel'){BK.pending=null;bkRender()}});
-$('#bkb').addEventListener('click',openBk);$('#dyb').addEventListener('click',openDy);$('#dyx').addEventListener('click',()=>$('#dym').classList.remove('on'));$('#ocx').addEventListener('click',()=>$('#ocm').classList.remove('on'));$('#plb').addEventListener('click',openPl);$('#plx').addEventListener('click',()=>$('#plm').classList.remove('on'));$('#cfx').addEventListener('click',()=>$('#cfm').classList.remove('on'));$('#bkx').addEventListener('click',()=>$('#bkm').classList.remove('on'));
+$('#bkb').addEventListener('click',openBk);$('#dyb').addEventListener('click',openDy);$('#dyx').addEventListener('click',()=>$('#dym').classList.remove('on'));$('#ocx').addEventListener('click',()=>$('#ocm').classList.remove('on'));$('#plb').addEventListener('click',openPl);$('#cob').addEventListener('click',()=>{$('#com').classList.add('on');coAllRender()});$('#cox').addEventListener('click',()=>$('#com').classList.remove('on'));$('#plx').addEventListener('click',()=>$('#plm').classList.remove('on'));$('#cfx').addEventListener('click',()=>$('#cfm').classList.remove('on'));$('#bkx').addEventListener('click',()=>$('#bkm').classList.remove('on'));
 
 /* ---------- Conflict check ---------- */
 // Names only. Each matter keeps its parties; a firm may also keep a shared names list in its own drive
@@ -1989,6 +2009,115 @@ function rdWord(btn){const r=M.ready,src=r.src||[],c=rdCount(M);const ct=a=>(a||
  if(src.length){L.push('','## Law relied on');src.forEach((z,i)=>L.push(`S${i+1}. ${z.label}`))}
  L.push('','A working aid for the lawyer. Check every element against the pleadings and the law, and every piece of evidence against the file.');
  saveWord(wordFile(L.join('\n'),{plain:true}),('Trial readiness - '+M.name).replace(/[^\w ,()&-]/g,'').trim().slice(0,90)+'.docx',btn)}
+/* ---------- company file: details, filing history and a compliance calendar from the Companies Act, 2019 (Act 992) ---------- */
+const COKIND={private:'Private company',public:'Public company',guarantee:'Company limited by guarantee',external:'External company'};
+// changes that start a clock: [label, days or months, filing, section, which kinds]
+const COEV={
+ dir:{l:'Change among the directors or the company secretary, or in their particulars',d:28,f:'Notify the Registrar of the change',s:'s. 216',k:'pgu'},
+ office:{l:'Change of registered office, post office box, digital address or email',d:28,f:'Give notice of the change to the Registrar',s:'s. 123',k:'pgu'},
+ specres:{l:'Special resolution passed',d:28,f:'Send a certified true copy of the special resolution to the Registrar',s:'s. 165',k:'pgu'},
+ objects:{l:'Change of business or objects (by special resolution)',d:28,f:'Give notice to holders of debentures secured by a floating charge, and their trustees',s:'s. 20',k:'pgu',also:'specres'},
+ auditor:{l:'Change of auditors',d:14,f:'Give notice of the change to the Registrar',s:'s. 139',k:'pgu'},
+ shares:{l:'Shares issued, or a share transfer registered',m:2,f:'Deliver the share certificate to the registered holder',s:'s. 55',k:'pgu'},
+ debs:{l:'Debentures allotted, or a debenture transfer registered',m:2,f:'Deliver the debenture or certificate to the registered holder',s:'s. 85',k:'pgu'},
+ bo:{l:'Change in a beneficial owner\'s particulars',d:28,f:'The member updates the company with the new particulars',s:'s. 35',k:'pgu'},
+ pubinc:{l:'Public company incorporated, or converted from a private company',d:28,f:'Deliver a statement in lieu of prospectus to the Registrar (check whether s. 303 applies)',s:'s. 303',k:'u'},
+ extest:{l:'Place of business established in Ghana',m:1,f:'Deliver the incorporation documents and particulars to the Registrar',s:'s. 330',k:'e'},
+ extalt:{l:'Alteration to the certificate of incorporation or constitution documents',m:2,f:'Give notice of the alteration to the Registrar',s:'s. 331',k:'e'},
+ extcease:{l:'Ceased to have a place of business in Ghana',d:28,f:'Give notice of the cessation to the Registrar',s:'s. 340',k:'e'}};
+const coK=c=>({private:'p',guarantee:'g',public:'u',external:'e'})[c.kind]||'p';
+var COS={add:false,msg:''};let coT=null,COLAW=null;
+function coNew(name){return{name:name||'',regno:'',kind:'private',inc:'',fye:'',office:'',secretary:'',auditor:'',audAt:'',directors:[],lastFS:'',lastAGM:'',agmOff:'',lastAR:'',arDue:'',events:[],done:{}}}
+function coAgmDue(c){return c.lastAGM?coMin(coAddM(c.lastAGM,15),coEndNext(c.lastAGM)):c.inc?coAddM(c.inc,18):''}
+function coAddM(s,n){const d=toD(s);if(!d)return'';const y=d.getUTCFullYear(),m=d.getUTCMonth()+n,day=d.getUTCDate();const Y=y+Math.floor(m/12),Mo=((m%12)+12)%12;return toS(new Date(Date.UTC(Y,Mo,Math.min(day,dim(Y,Mo)))))}
+const coMin=(a,b)=>!a?b:!b?a:a<b?a:b;const coEndNext=s=>(+s.slice(0,4)+1)+'-12-31';
+const coAct='Companies Act, 2019 (Act 992)';
+// every obligation LEXORA can date for this company
+function coObl(m){const c=m.co;if(!c)return[];const out=[],k=coK(c),dn=c.done||{},T=todayS();
+ const add=(key,title,date,sec,note,src)=>out.push({key:'c:'+key,title,date,basis:src==='you'?'Your date (the Act fixes none). '+note:`${coAct}, ${sec}`,sec,kind:'co',src:src||'act',done:!!dn[key],note:src==='you'?'':note||''});
+ if(k==='e'){if(c.lastFS)add('efs:'+c.lastFS,'Deliver the financial statements to the Registrar',coAddM(c.lastFS,15),'s. 334','Once in every year, at intervals of not more than fifteen months.')}
+ else{
+  // financial statements to members: s. 128(1)
+  let fs='';if(c.lastFS)fs=coMin(coAddM(c.lastFS,15),coEndNext(c.lastFS));else if(c.inc)fs=coAddM(c.inc,18);
+  if(fs)add('fs:'+fs,c.lastFS?'Send the financial statements and the directors\' and auditors\' reports to members and debenture holders':'Send the first financial statements and reports to members and debenture holders',fs,'s. 128',c.lastFS?'At least once in every calendar year, at intervals of not more than fifteen months. The Registrar may extend the period (s. 128(4)).':'Not later than eighteen months after incorporation. The Registrar may extend the period (s. 128(4)).');
+  // annual general meeting: s. 157
+  {const agm0=coAgmDue(c),off=agm0&&c.agmOff===agm0.slice(0,4),agm=off?(+agm0.slice(0,4)+1)+'-12-31':agm0;
+   if(off)add('agm:'+agm,'Hold the annual general meeting',agm,'s. 157',`The AGM for ${agm0.slice(0,4)} was dispensed with in writing (s. 157(5)). An AGM is needed in each year (s. 157(1)); agree the date with the client.`);
+   const early=c.lastFS&&(!c.lastAGM||c.lastFS>c.lastAGM)?addD(c.lastFS,21):'';
+   if(agm&&!off)add('agm:'+agm,c.lastAGM?'Hold the annual general meeting':'Hold the first annual general meeting',agm,'s. 157',(c.lastAGM?'In each year, with not more than fifteen months between one AGM and the next.':'Held within eighteen months of incorporation, no AGM is needed in the year of incorporation or the next (s. 157(3)).')+(early?` Not earlier than ${fmtD(early)}, 21 days after the financial statements were sent (s. 157(4)).`:' Not earlier than 21 days after the financial statements are sent (s. 157(4)).')+' The members and auditors may agree in writing to dispense with it (s. 157(5)).')}
+  // annual return: s. 126
+  const arNote=k==='u'?' A public company sends certified copies of the financial statements and reports with it (s. 323).':' A private company sends the certifications in s. 298 with it.';
+  if(c.lastFS&&(!c.lastAR||c.lastAR<c.lastFS))add('ar:'+addD(c.lastFS,36),'File the annual return',addD(c.lastFS,36),'s. 126','Within thirty-six days of sending the financial statements to members (s. 126(3)).'+arNote);
+  else if(c.arDue)add('ar:'+c.arDue,'File the annual return',c.arDue,'s. 126','The Act requires a return at least once in every year (s. 126(1)).'+arNote,'you');
+  if(c.audAt)add('aud:'+c.audAt,'Auditor\'s six-year term ends: appoint a new auditor',coAddM(c.audAt,72),'s. 139','An auditor holds office for not more than six years (s. 139(11)).')}
+ for(const e of c.events||[]){const E=COEV[e.kind];if(!E||!e.date)continue;const due=E.m?coAddM(e.date,E.m):addD(e.date,E.d);
+  add('ev:'+e.id,E.f,due,E.s,`${E.l} on ${fmtD(e.date)}${e.note?' ('+e.note+')':''}. Within ${E.m?E.m+' month'+(E.m>1?'s':''):E.d+' days'}.`);
+  if(E.also){const A=COEV[E.also];add('ev:'+e.id+':b',A.f,addD(e.date,A.d),A.s,`${E.l} on ${fmtD(e.date)}. Within ${A.d} days.`)}}
+ return out.filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date))}
+// what LEXORA still needs to date the yearly items
+function coGaps(c){const g=[],k=coK(c);if(k==='e'){if(!c.lastFS)g.push('the date the financial statements were last delivered to the Registrar');return g}
+ if(!c.inc&&!c.lastFS)g.push('the incorporation date, or the date the financial statements were last sent to members');if(!c.inc&&!c.lastAGM)g.push('the date of the last AGM');
+ if(!(c.lastFS&&(!c.lastAR||c.lastAR<c.lastFS))&&!c.arDue)g.push('the date the firm uses for the next annual return');return g}
+async function coLaw(){if(COLAW)return COLAW;const ai=LAW.acts.findIndex(a=>/^Companies Act, 2019/.test(a[0]));if(ai<0)return null;COLAW={ai,T:await actText(ai)};return COLAW}
+async function coOpen(sec){const L=await coLaw();if(!L||!L.T[sec])return;const src=[{k:'law',ai:L.ai,ref:sec,title:sec,label:`${LAW.acts[L.ai][0]} | ${sec}`,cite:`${LAW.acts[L.ai][0]}, ${sec}`,text:String(L.T[sec]).replace(/\s+/g,' ').slice(0,6000)}];openNoteSrc({src,q:'within days months registrar'},1)}
+function coSave(){if(!M||M.sample)return;save()}
+function coRender(){const el=$('#cov');if(!el||!M||!M.co)return;const c=M.co,ro=!!M.sample,D=ro?' disabled':'',k=coK(c),O=coObl(M),gaps=coGaps(c);
+ const inp=(f,l,type,ph)=>`<label class="f">${l}<input data-cof="${f}" type="${type||'text'}" value="${esc(c[f]||'')}"${ph?` placeholder="${esc(ph)}"`:''}${D}></label>`;
+ let x=`<div class="card"><h3>Company details</h3><div class="cogrid">${inp('name','Company name')}${inp('regno','Registration number')}<label class="f">Kind of company<select data-cof="kind"${D}>${Object.entries(COKIND).map(([a,b])=>`<option value="${a}"${c.kind===a?' selected':''}>${b}</option>`).join('')}</select></label>${inp('inc',k==='e'?'Date the place of business in Ghana was established':'Date of incorporation','date')}${inp('fye','Financial year end','text','e.g. 31 December')}${inp('office','Registered office')}${inp('secretary','Company secretary')}${k==='e'?'':inp('auditor','Auditor')+inp('audAt','Date the auditor was appointed','date')}</div>
+ <h4>Directors</h4>${c.directors.length?c.directors.map(d=>`<div class="row codir" data-d="${d.id}"><input data-cod="name" value="${esc(d.name)}" placeholder="Name" aria-label="Director"${D}><label class="note">Appointed <input type="date" data-cod="at" value="${esc(d.at||'')}" aria-label="Date appointed"${D}></label><label class="note">Ceased <input type="date" data-cod="off" value="${esc(d.off||'')}" aria-label="Date ceased"${D}></label>${ro?'':'<button type="button" class="btn ghost sm" data-codeld>Remove</button>'}</div>`).join(''):'<p class="note">No directors listed yet.</p>'}${ro?'':'<button type="button" class="btn ghost sm" data-coaddd>Add a director</button>'}
+ <p class="note">A change among the directors or the company secretary must be notified to the Registrar within 28 days. Record it under "Record a change" below so it goes on the calendar.</p></div>`;
+ x+=`<div class="card"><h3>Filing history</h3><p class="note" style="margin-top:0">LEXORA works out the next dates from these. Update them each time something is done.</p><div class="cogrid">${k==='e'?inp('lastFS','Financial statements last delivered to the Registrar','date'):inp('lastFS','Financial statements last sent to members','date')+inp('lastAGM','Last annual general meeting','date')+inp('lastAR','Annual return last filed','date')+(coAgmDue(c)?`<label class="chk"><input type="checkbox" data-coagmoff${c.agmOff===coAgmDue(c).slice(0,4)?' checked':''}${D}> The AGM for ${coAgmDue(c).slice(0,4)} has been dispensed with in writing (s. 157(5))</label>`:'')+((c.lastFS&&(!c.lastAR||c.lastAR<c.lastFS))?'':inp('arDue','Your date for the next annual return','date'))}</div>
+ ${k!=='e'&&!(c.lastFS&&(!c.lastAR||c.lastAR<c.lastFS))?'<p class="note">The Act fixes the annual return at 36 days after the financial statements are sent to members. Until that date is known, LEXORA uses your date and marks it as yours.</p>':''}</div>`;
+ x+=`<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Compliance calendar</h3><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost sm" data-coics>Add to my calendar (.ics)</button><button type="button" class="btn ghost sm" data-coletter>Letter to the client</button></div></div>
+ ${gaps.length?`<p class="cowarn">To date everything, LEXORA still needs ${gaps.join('; ')}.</p>`:''}
+ ${O.length?`<table class="dlt stack cot"><thead><tr><th>What</th><th>Last day</th><th>Status</th><th>Basis</th><th></th></tr></thead><tbody>${O.map(o=>`<tr class="${o.done?'isdone':''}"><td><b>${esc(o.title)}</b>${o.note?`<small>${esc(o.note)}</small>`:''}</td><td>${fmtD(o.date)}</td><td>${dueBadge(o.date,o.done)}</td><td><small>${o.src==='you'?'<span class="tag alleg">Your date</span> ':''}<button type="button" class="rlink" data-cosec="${esc(o.sec)}">${esc(coAct+', '+o.sec)}</button></small></td><td class="act"><label class="chk sm"><input type="checkbox" data-codone="${esc(o.key.slice(2))}"${o.done?' checked':''}${D}> Done</label></td></tr>`).join('')}</tbody></table>`:'<p class="note">Nothing to show yet. Fill in the company details and filing history above.</p>'}
+ <p class="note">Every date is worked out from ${coAct} in the library: click a section to read it. The Registrar can extend some periods and may set other dates by notice, so check any letter from the Registrar. These dates also appear on the Deadlines page.</p></div>`;
+ const evs=(c.events||[]).filter(e=>COEV[e.kind]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+ x+=`<div class="card"><h3>Record a change</h3>${ro?'':`<div class="coev"><select id="co-evk" aria-label="What changed">${Object.entries(COEV).filter(([,E])=>E.k.includes(k)).map(([a,E])=>`<option value="${a}">${esc(E.l)}</option>`).join('')}</select><input type="date" id="co-evd" aria-label="Date of the change" value="${todayS()}"><input id="co-evn" placeholder="Details (optional), e.g. Ama Owusu appointed" aria-label="Details"><button type="button" class="btn" data-coaddev>Add</button></div><div class="note" role="status">${esc(COS.msg)}</div>`}
+ ${evs.length?`<ul class="coevl">${evs.map(e=>`<li data-e="${e.id}">${fmtD(e.date)}: ${esc(COEV[e.kind].l)}${e.note?' <span class="note">('+esc(e.note)+')</span>':''} ${ro?'':'<button type="button" class="btn ghost sm" data-codelev>Remove</button>'}</li>`).join('')}</ul>`:'<p class="note">No changes recorded.</p>'}</div>`;
+ el.innerHTML=x}
+function coLetter(btn){const c=M.co,T=todayS(),lim=addD(T,120),O=coObl(M).filter(o=>!o.done&&o.date<=lim);const nm=c.name||M.location||M.name;
+ const need={fs:'the audited financial statements and the directors\' report, once ready',agm:'a proposed date for the annual general meeting, and any business to be put to it',ar:'any change in the members, beneficial owners, directors or company secretary since the last return',aud:'your proposals for a new auditor',efs:'the financial statements for the year',ev:'the signed documents for the change'};
+ const L=['^ '+fmtD(T,true),'',`The Board of Directors`,nm,c.office||'','',`Dear Sirs,`,'',`**${nm.toUpperCase()}: COMPANY FILINGS DUE**`,'',
+  O.length?`We write to remind you of the following filings and steps under the ${coAct} that fall due over the next four months${O.some(o=>daysTo(o.date)<0)?', and those that are now overdue':''}:`:`We have reviewed the company's filings under the ${coAct}. Nothing falls due over the next four months on the information we hold.`,''];
+ O.forEach((o,i)=>L.push(`${i+1}. **${o.title}**: by ${fmtD(o.date,true)}${daysTo(o.date)<0?' (overdue)':''}. ${o.src==='you'?'(Date agreed with us.)':'('+o.sec+')'}`));
+ const wants=[...new Set(O.map(o=>need[o.key.slice(2).split(':')[0]]).filter(Boolean))];
+ if(wants.length)L.push('','To prepare these, please send us:',...wants.map(w=>'- '+w.charAt(0).toUpperCase()+w.slice(1)+'.'));
+ L.push('','Late filing can attract administrative penalties from the Registrar. Please let us know if any of the information above has changed, or if a filing has already been made.','','Yours faithfully,','','','[Name]','For the firm');
+ saveWord(wordFile(L.join('\n'),{plain:true}),('Filings due - '+nm).replace(/[^\w ,()&-]/g,'').trim().slice(0,90)+'.docx',btn)}
+function addCoCard(){const v=$('#v-overview');if(!v||!M)return;const old=v.querySelector('.cocard');if(old)old.remove();if(!M.co)return;
+ const O=coObl(M).filter(o=>!o.done),n=O[0],over=O.filter(o=>daysTo(o.date)<0).length;
+ const h=`<div class="card cocard"><div><span class="kick">${esc(M.co.name||'Company')} · filings</span><div>${n?`Next: <b>${esc(n.title)}</b> by ${esc(fmtD(n.date,true))} ${dueBadge(n.date,false)}`:'<b>No dated filings yet.</b> Add the company details and filing history.'}</div>${over?`<div class="dywarn">${over} filing${over===1?'':'s'} overdue.</div>`:''}</div><a class="btn ghost sm" href="#company" style="text-decoration:none">Company and filings</a></div>`;
+ const at=v.querySelector('.wcard')||v.querySelector('.jcard')||v.querySelector('.lede');if(at)at.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('afterbegin',h)}
+// every company the firm looks after, on one page
+function coAllRender(){const el=$('#coaw');if(!el)return;const T=todayS(),cos=matters.filter(m=>m.co&&!m.sample);
+ if(!cos.length){el.innerHTML='<p>No company files yet. Create one with <b>New matter</b> and choose "Company file (secretarial and compliance)".</p>';return}
+ const rows=[];for(const m of cos)for(const o of coObl(m))if(!o.done)rows.push({m,o});rows.sort((a,b)=>a.o.date.localeCompare(b.o.date));
+ el.innerHTML=`<div class="row" style="gap:8px;margin-bottom:10px"><button type="button" class="btn ghost sm" data-coaics>Add all to my calendar (.ics)</button></div>
+ <table class="dlt stack"><thead><tr><th>Company</th><th>What</th><th>Last day</th><th>Status</th></tr></thead><tbody>${rows.map(({m,o})=>`<tr><td><button type="button" class="rlink" data-cogo="${esc(m.id)}">${esc(m.co.name||m.name)}</button></td><td>${esc(o.title)}${o.src==='you'?' <span class="tag alleg">Your date</span>':''}</td><td>${fmtD(o.date)}</td><td>${dueBadge(o.date,false)}</td></tr>`).join('')||'<tr><td colspan="4">Nothing outstanding.</td></tr>'}</tbody></table>
+ ${cos.filter(m=>coGaps(m.co).length).map(m=>`<p class="cowarn">${esc(m.co.name||m.name)}: LEXORA still needs ${esc(coGaps(m.co).join('; '))}.</p>`).join('')}`}
+function coBadge(){const b=$('#cobn');if(!b)return;const n=matters.filter(m=>m.co&&!m.sample).reduce((s,m)=>s+coObl(m).filter(o=>!o.done&&daysTo(o.date)<=14).length,0);b.textContent=n;b.hidden=!n}
+function coAfter(){coSave();coRender();addCoCard();try{renderDL();updNav()}catch(e){}coBadge()}
+document.addEventListener('input',e=>{const n=e.target;if(!n.closest||!n.closest('#cov')||!M||!M.co||M.sample)return;
+ if(n.dataset.cof&&n.type==='text'){M.co[n.dataset.cof]=n.value;clearTimeout(coT);coT=setTimeout(()=>{coSave();addCoCard()},400)}
+ else if(n.dataset.cod&&n.type==='text'){const d=M.co.directors.find(z=>z.id===n.closest('[data-d]').dataset.d);if(d){d.name=n.value;clearTimeout(coT);coT=setTimeout(coSave,400)}}});
+document.addEventListener('change',e=>{const n=e.target;if(!n.closest||!n.closest('#cov')||!M||!M.co||M.sample)return;const c=M.co;
+ if(n.dataset.cof&&(n.type==='date'||n.tagName==='SELECT')){c[n.dataset.cof]=n.value;coAfter()}
+ else if(n.dataset.cod&&n.type==='date'){const d=c.directors.find(z=>z.id===n.closest('[data-d]').dataset.d);if(d){d[n.dataset.cod]=n.value;coSave()}}
+ else if(n.hasAttribute('data-coagmoff')){const d=coAgmDue(c);c.agmOff=n.checked&&d?d.slice(0,4):'';coAfter()}
+ else if(n.dataset.codone){c.done=c.done||{};c.done[n.dataset.codone]=n.checked;const ev=n.dataset.codone.match(/^ev:([^:]+)$/);if(ev){const E=c.events.find(z=>z.id===ev[1]);if(E)E.done=n.checked}coAfter()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
+ if(ds.cogo){$('#com').classList.remove('on');pick(ds.cogo);location.hash='company';return}
+ if(ds.coaics!==undefined){const it=[];for(const m of matters.filter(m=>m.co&&!m.sample))for(const o of coObl(m))if(!o.done)it.push({...o,title:(m.co.name||m.name)+': '+o.title});downloadIcs(it,'Company filings',b);return}
+ if(!b.closest('#cov')||!M||!M.co)return;const c=M.co;
+ if(ds.cosec){coOpen(ds.cosec);return}
+ if(ds.coics!==undefined){downloadIcs(coObl(M).filter(o=>!o.done),(c.name||M.name)+' filings',b);return}
+ if(ds.coletter!==undefined){coLetter(b);return}
+ if(M.sample)return;
+ if(ds.coaddd!==undefined){c.directors.push({id:rid(),name:'',at:'',off:''});coSave();coRender();const i=document.querySelectorAll('#cov [data-cod=name]');if(i.length)i[i.length-1].focus()}
+ else if(ds.codeld!==undefined){const id=b.closest('[data-d]').dataset.d;c.directors=c.directors.filter(d=>d.id!==id);coSave();coRender()}
+ else if(ds.coaddev!==undefined){const k=$('#co-evk').value,d=$('#co-evd').value;if(!d){COS.msg='Choose the date of the change.';coRender();return}c.events.push({id:rid(),kind:k,date:d,note:$('#co-evn').value.trim()});COS.msg='Added to the calendar.';coAfter()}
+ else if(ds.codelev!==undefined){const id=b.closest('[data-e]').dataset.e;c.events=c.events.filter(z=>z.id!==id);Object.keys(c.done||{}).forEach(k=>{if(k.startsWith('ev:'+id))delete c.done[k]});COS.msg='';coAfter()}});
 function addRdCard(){const v=$('#v-overview');if(!v||!M)return;const old=v.querySelector('.rdcard');if(old)old.remove();if(M.sample||M.type!=='lit')return;const c=rdCount(M);
  const h=`<div class="card rdcard"><div><span class="kick">Readiness</span><div>${c.n?`<b>${c.covered} of ${c.n} element${c.n===1?'':'s'} covered</b> · ${c.thin} thin · ${c.none} with nothing yet · ${c.tasks} task${c.tasks===1?'':'s'} open${c.steps.n?` · steps done ${c.steps.d} of ${c.steps.n}`:''}`:'<b>Not built yet.</b> List what must be proved on each claim and the evidence on each.'}</div><div class="note">What the file holds on each element, not a forecast of the result.</div></div><a class="btn ghost sm" href="#readiness" style="text-decoration:none">Open readiness</a></div>`;
  const at=v.querySelector('.dycard')||v.querySelector('.cfcard');if(at){at.insertAdjacentHTML('afterend',h);return}
@@ -2239,7 +2368,7 @@ function route(){let k=(location.hash||'#overview').slice(1);if(k==='challenge'&
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===v));
  const on=document.querySelector('nav a.on');if(on)on.parentNode.scrollLeft=on.offsetLeft-12}
 function pick(id){M=matters.find(m=>m.id===id)||matters[0];try{localStorage.setItem('lexora-m',M.id)}catch(e){}turns=[];DYS={add:false,edit:null,out:null,msg:''};OCS={edit:null,add:false,msg:''};render()}
-function setType(){const A=AREAS[$('#f-type').value]||AREAS.civil,ty=A.ty;$('#f-side').innerHTML=A.sides.map(s=>`<option>${esc(s)}</option>`).join('');$('#f-court-l').textContent=ty==='title'?'Property location':ty==='adv'?'Company, project or subject (optional)':'Court';$('#f-court').placeholder=ty==='title'?'e.g. Plot 12, Oyarifa, Accra (site plan no. if known)':A.court;$('#f-name').placeholder=ty==='title'?'e.g. Purchase of Plot 12, Oyarifa':A.name;$('#f-desc').placeholder=A.desc||'e.g. Purchase of a residential plot for the client'}
+function setType(){const A=AREAS[$('#f-type').value]||AREAS.civil,ty=A.ty;$('#f-side').innerHTML=A.sides.map(s=>`<option>${esc(s)}</option>`).join('');$('#f-court-l').textContent=ty==='title'?'Property location':ty==='adv'?(A.co?'Company name':'Company, project or subject (optional)'):'Court';$('#f-court').placeholder=ty==='title'?'e.g. Plot 12, Oyarifa, Accra (site plan no. if known)':A.court;$('#f-name').placeholder=ty==='title'?'e.g. Purchase of Plot 12, Oyarifa':A.name;$('#f-desc').placeholder=A.desc||'e.g. Purchase of a residential plot for the client'}
 function openNew(){setType();cfFormReset();$('#f-local').closest('label').hidden=!CL.ok;$('#modal').classList.add('on');$('#f-name').focus()}
 
 /* ---------- events ---------- */
@@ -2249,7 +2378,7 @@ $('#newm').addEventListener('click',openNew);
 $('#mcancel').addEventListener('click',()=>$('#modal').classList.remove('on'));
 $('#f-type').addEventListener('change',setType);
 $('#mform').addEventListener('submit',async e=>{e.preventDefault();const G=await cfGate();if(!G)return;const area=$('#f-type').value,ty=(AREAS[area]||AREAS.civil).ty,loc=$('#f-court').value.trim();const m={id:'m'+Date.now(),localOnly:$('#f-local').checked,type:ty,area,name:$('#f-name').value.trim()||'Untitled matter',court:ty==='lit'?loc:'',location:ty==='lit'?'':loc,side:$('#f-side').value,desc:$('#f-desc').value.trim(),docs:[],next:1,created:Date.now()};
- if(ty==='title')m.checklist=DEFAULT_CHECK.map(t=>({t,s:'todo',note:''}));if(ty==='adv')m.checklist=(AREAS[area].check||[]).map(t=>({t,s:'todo',note:''}));
+ if(ty==='title')m.checklist=DEFAULT_CHECK.map(t=>({t,s:'todo',note:''}));if(ty==='adv')m.checklist=(AREAS[area].check||[]).map(t=>({t,s:'todo',note:''}));if(area==='company'){m.area='corporate';m.co=coNew(loc||m.name)}
  if(!cfEmpty(G.P))m.parties=G.P;if(G.rec)m.conf=G.rec;
  matters.splice(SAMPLES.length,0,m);$('#modal').classList.remove('on');$('#mform').reset();cfFormReset();pick(m.id);save();cfPublish([m]);location.hash='documents'});
 $('#fin').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
@@ -2405,6 +2534,7 @@ function timeline(m){const dl=m.dl||{},ev=dl.ev||{},rules=dl.rules||'r26',H=holi
  return out}
 function allDeadlines(m){const out=[],dl=m.dl||{},done=dl.done||{};
  if(civilTT(m))for(const x of timeline(m)){if(x.st.info||!x.res)continue;out.push({key:'s:'+x.st.id,title:x.st.t,date:x.res.d,basis:x.res.rule,kind:'court',done:!!done[x.st.id]})}
+ if(m.co)for(const x of coObl(m))out.push(x);
  for(const it of dl.items||[])out.push({key:'i:'+it.id,title:it.title,date:it.date,basis:it.basis||'',kind:it.kind||'own',done:!!it.done,note:it.note});
  return out.filter(x=>toD(x.date)).sort((a,b)=>a.date.localeCompare(b.date))}
 function dueBadge(s,done){if(done)return'<span class="due ok">Done</span>';const n=daysTo(s);if(n<0)return`<span class="due over">${-n} day${n===-1?'':'s'} overdue</span>`;if(n===0)return'<span class="due over">Today</span>';if(n<=14)return`<span class="due soon">${n} day${n===1?'':'s'} left</span>`;if(n<=60)return`<span class="due soon">${n} days left</span>`;return`<span class="due fine">${n>730?Math.floor(n/365)+' years left':n+' days left'}</span>`}
@@ -3244,7 +3374,7 @@ function renderStrat(h){const el=sHost(h);if(!el||(h==='matter'&&!M))return;cons
  if(s.tab==='saved'){x+=m.sample?'<p class="note">This is a sample matter, so strategies cannot be saved to it. Create a new matter for your own work.</p>':saved?(m.strategy||[]).map(p=>sRow(p,'saved')).join(''):'<p class="note">Nothing saved yet. Prepare a strategy, then click <b>Save to this matter</b>.</p>';el.innerHTML=x;return}
  if(s.tab==='hist'){x+=STRATS.length?'<p class="note">Kept on this computer only. Strategies saved to a matter also stay with that matter.</p>'+STRATS.map(p=>sRow(p,'hist')).join(''):'<p class="note">Strategies you prepare here are kept on this computer.</p>';el.innerHTML=x;return}
  const p=s.piece[s.tool];
- if(!m)x+=`<div class="card sform"><div class="sgrid"><label class="f">Area of practice<select data-s="area">${Object.entries(AREAS).filter(([,A])=>A.ty!=='title').map(([k,A])=>`<option value="${k}"${s.area===k?' selected':''}>${esc(A.n)}</option>`).join('')}</select></label><label class="f">We act for<input data-s="side" value="${esc(s.side)}" placeholder="e.g. Plaintiff, the employee, the buyer"></label><label class="f">Court or forum<input data-s="court" value="${esc(s.court)}" placeholder="e.g. High Court, Kumasi (optional)"></label></div>
+ if(!m)x+=`<div class="card sform"><div class="sgrid"><label class="f">Area of practice<select data-s="area">${Object.entries(AREAS).filter(([,A])=>A.ty!=='title'&&!A.co).map(([k,A])=>`<option value="${k}"${s.area===k?' selected':''}>${esc(A.n)}</option>`).join('')}</select></label><label class="f">We act for<input data-s="side" value="${esc(s.side)}" placeholder="e.g. Plaintiff, the employee, the buyer"></label><label class="f">Court or forum<input data-s="court" value="${esc(s.court)}" placeholder="e.g. High Court, Kumasi (optional)"></label></div>
   <label class="f">The facts<textarea rows="6" data-s="facts" placeholder="Set out the facts in your own words: who the parties are, what happened and when, what each side wants, and what has happened so far. Leave out anything the strategy does not need.">${esc(s.facts)}</textarea></label><p class="note" style="margin:0">Kept in this browser. The facts go to Claude, on your firm's own account, only when you click Prepare.</p></div>`;
  else if(!m.analysis&&!(m.docs||[]).some(d=>d.text)&&!m.desc)x+=`<div class="rwarn" style="margin:0 0 12px">This matter has no documents or description yet, so Claude would have little to work on. Add the case file first, or use Strategy in the sidebar and type the facts.</div>`;
  x+=`<p class="note" style="margin:10px 0 6px">${esc(STOOLS[s.tool][1])}${m&&m.analysis?' Built from this matter\'s analysis and case file, with the law from your library.':m?' Built from this matter\'s documents, with the law from your library.':' Built from your facts, with the law from your library.'}</p>
@@ -3434,7 +3564,7 @@ function knItemHtml(k){if(!k){KS.view=null;return '<p class="note">That item is 
 function knFormHtml(){const f=KS.form||(KS.form={kind:'precedent',title:'',area:'',dtype:'',tags:'',body:''});const own=matters.filter(m=>!m.sample);
  const sc=KS.scan;const firm=knShared();
  return `<div class="card kform">${KS.edit?'':`<details class="kfrom"${f.from?' open':''}><summary>Take it from one of your matters (past work)</summary><div class="rbtns" style="margin-top:8px"><select data-k="fm" aria-label="Matter" style="flex:1 1 200px">${own.length?own.map(m=>`<option value="${esc(m.id)}"${f.fm===m.id?' selected':''}>${esc(m.name)}</option>`).join(''):'<option value="">No matters yet</option>'}</select><select data-k="fi" aria-label="Item" style="flex:2 1 260px">${knMatterItems(own.find(m=>m.id===f.fm)||own[0]).map((o,i)=>`<option value="${i}">${esc(o.label)}</option>`).join('')||'<option value="">Nothing saved in this matter</option>'}</select><button type="button" class="btn ghost sm" data-k="take">Use this</button></div><p class="note">Research notes and strategies saved to the matter, and its drafts. Check the next step carefully: past work holds client details.</p></details>`}
- <div class="sgrid"><label class="f">Kind<select data-kf="kind">${Object.entries(KKIND).map(([k,l])=>`<option value="${k}"${f.kind===k?' selected':''}>${l}</option>`).join('')}</select></label><label class="f">Area of practice<select data-kf="area"><option value="">Any</option>${Object.entries(AREAS).map(([k,A])=>`<option value="${k}"${f.area===k?' selected':''}>${esc(A.n)}</option>`).join('')}</select></label>${f.kind==='precedent'?`<label class="f">Use it for<select data-kf="dtype"><option value="">Any document</option>${DTYPES.map(t=>`<option value="${t.k}"${f.dtype===t.k?' selected':''}>${esc(t.n)}</option>`).join('')}</select></label>`:`<label class="f">Tags (optional)<input data-kf="tags" value="${esc(f.tags)}" placeholder="e.g. Land Division, filing, fees"></label>`}</div>
+ <div class="sgrid"><label class="f">Kind<select data-kf="kind">${Object.entries(KKIND).map(([k,l])=>`<option value="${k}"${f.kind===k?' selected':''}>${l}</option>`).join('')}</select></label><label class="f">Area of practice<select data-kf="area"><option value="">Any</option>${Object.entries(AREAS).filter(([,A])=>!A.co).map(([k,A])=>`<option value="${k}"${f.area===k?' selected':''}>${esc(A.n)}</option>`).join('')}</select></label>${f.kind==='precedent'?`<label class="f">Use it for<select data-kf="dtype"><option value="">Any document</option>${DTYPES.map(t=>`<option value="${t.k}"${f.dtype===t.k?' selected':''}>${esc(t.n)}</option>`).join('')}</select></label>`:`<label class="f">Tags (optional)<input data-kf="tags" value="${esc(f.tags)}" placeholder="e.g. Land Division, filing, fees"></label>`}</div>
  <label class="f">Title<input data-kf="title" value="${esc(f.title)}" placeholder="${f.kind==='precedent'?'e.g. Our standard tenancy agreement':f.kind==='practice'?'e.g. Filing a writ at the Land Division, Accra':'e.g. How we register a company'}"></label>
  <label class="f">Text<textarea data-kf="body" rows="12" placeholder="Paste or type the text here, or add a file below.">${esc(f.body)}</textarea></label>
  <label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer;align-self:flex-start">Add text from a file (Word, PDF, text or a photo)<input type="file" data-k="file" accept=".docx,.pdf,.txt,.md,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden></label></div>
@@ -3513,7 +3643,7 @@ $('#dlw').addEventListener('click',e=>{const id=e.target.id;
 $('#dlw').addEventListener('change',e=>{if(!M||M.sample)return;const dl=dlOf(M),t=e.target;
  if(t.dataset.ev!=null){dl.ev[t.dataset.ev]=t.value;save();renderDL();updNav();const n=$(`[data-ev="${t.dataset.ev}"]`);if(n)n.focus()}
  if(t.id==='dlrules'){dl.rules=t.value;save();renderDL();updNav();$('#dlrules').focus()}
- if(t.dataset.done){const k=t.dataset.done;if(k.startsWith('s:'))dl.done[k.slice(2)]=t.checked;else{const it=dl.items.find(i=>i.id===k.slice(2));if(it)it.done=t.checked}save();renderDL();updNav()}});
+ if(t.dataset.done){const k=t.dataset.done;if(k.startsWith('s:'))dl.done[k.slice(2)]=t.checked;else if(k.startsWith('c:')&&M.co){M.co.done=M.co.done||{};M.co.done[k.slice(2)]=t.checked;try{coRender();addCoCard();coBadge()}catch(_){}}else{const it=dl.items.find(i=>i.id===k.slice(2));if(it)it.done=t.checked}save();renderDL();updNav()}});
 $('#dlw').addEventListener('submit',e=>{e.preventDefault();if(!M||M.sample)return;const dl=dlOf(M);dl.items.push({id:'o'+Date.now(),title:$('#ownt').value.trim(),date:$('#ownd').value,basis:$('#ownb').value.trim(),kind:'own'});save();renderDL();updNav()});
 $('#jurb').addEventListener('click',()=>openJur(true));
 $('#watchb').addEventListener('click',()=>openWatch());$('#watchx').addEventListener('click',()=>$('#watch').classList.remove('on'));
@@ -3796,7 +3926,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-citcase]')
 $('#resb').addEventListener('click',openRes);$('#cmpb').addEventListener('click',openCmp);$('#cmpx').addEventListener('click',()=>$('#cmpm').classList.remove('on'));$('#resx').addEventListener('click',()=>$('#resm').classList.remove('on'));
 $('#resm').addEventListener('click',e=>{if(e.target.id==='resm')$('#resm').classList.remove('on')});
 let escDr=false;addEventListener('keydown',e=>{if(e.key==='Escape')escDr=dr.classList.contains('on')},true);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#cmpm').classList.remove('on');$('#bkm').classList.remove('on');$('#cfm').classList.remove('on');$('#dym').classList.remove('on');$('#ocm').classList.remove('on');$('#plm').classList.remove('on');$('#stm').classList.remove('on');$('#knm').classList.remove('on')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#cmpm').classList.remove('on');$('#bkm').classList.remove('on');$('#cfm').classList.remove('on');$('#dym').classList.remove('on');$('#ocm').classList.remove('on');$('#plm').classList.remove('on');$('#com').classList.remove('on');$('#stm').classList.remove('on');$('#knm').classList.remove('on')}});
 knWire();$('#knbtn').addEventListener('click',openKn);$('#knx').addEventListener('click',()=>$('#knm').classList.remove('on'));$('#knm').addEventListener('click',e=>{if(e.target.id==='knm')$('#knm').classList.remove('on')});
 document.querySelectorAll('.shost').forEach(sWire);sLoaded.then(sAll);
 $('#stb').addEventListener('click',openStrat);$('#stx').addEventListener('click',()=>$('#stm').classList.remove('on'));
