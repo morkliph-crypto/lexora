@@ -108,7 +108,8 @@ section{padding:110px 0}
 .tgrid p{margin:10px 0 0;font-size:15.5px;color:var(--ink2)}
 
 /* pricing */
-.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:stretch}
+@media (max-width:1180px){.plans{grid-template-columns:1fr 1fr}}
 .plan{background:#fff;border:1px solid var(--line);border-radius:14px;padding:30px 28px;display:flex;flex-direction:column}
 .plan.best{border:2px solid var(--ink);box-shadow:0 24px 48px -28px rgba(17,19,22,.35)}
 .plan .pn{margin:0;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
@@ -139,13 +140,14 @@ footer a{color:#e8e2d6}
  .feat.flip .txt{order:0}
  .figs{grid-template-columns:1fr 1fr;row-gap:34px}
  .figs div:nth-child(3){border-left:0;padding-left:0}
- .tgrid,.steps,.plans{grid-template-columns:1fr}
+ .tgrid,.steps{grid-template-columns:1fr}
  section{padding:80px 0}
 }
 @media (max-width:600px){
  body{font-size:16px}
  .wrap{padding:0 20px}
  .areas{grid-template-columns:1fr}
+ .plans{grid-template-columns:1fr}
  .hero{padding-top:54px}
  .hero .sub{font-size:17px}
  .hero .shot{margin-top:44px}
@@ -235,9 +237,10 @@ footer a{color:#e8e2d6}
 <section id="pricing"><div class="wrap">
  <div class="head"><p class="kick">Pricing</p><h2>Simple plans for firms of any size.</h2><p>Pay monthly, or save with a yearly plan. Contact us for current prices.</p></div>
  <div class="plans">
-  <div class="plan"><p class="pn">Monthly</p><h3>Per firm</h3><p class="price">Price on request</p><ul><li>Everyone in the firm</li><li>Billed every month</li><li>Cancel any time</li></ul><a class="btn line" href="mailto:info@asklexora.com?subject=LEXORA%20pricing%3A%20monthly%20per%20firm">Contact us for pricing</a></div>
-  <div class="plan best"><p class="pn">Yearly <span>Save</span></p><h3>Per firm</h3><p class="price">Price on request</p><ul><li>Everyone in the firm</li><li>One payment a year, at a discount</li><li>Best value for most firms</li></ul><a class="btn red" href="mailto:info@asklexora.com?subject=LEXORA%20pricing%3A%20yearly%20per%20firm">Contact us for pricing</a></div>
-  <div class="plan"><p class="pn">Yearly <span>Save</span></p><h3>Per lawyer</h3><p class="price">Price on request</p><ul><li>Pay only for the lawyers who use it</li><li>One payment a year, at a discount</li><li>Add lawyers as you grow</li></ul><a class="btn line" href="mailto:info@asklexora.com?subject=LEXORA%20pricing%3A%20yearly%20per%20lawyer">Contact us for pricing</a></div>
+  <div class="plan"><p class="pn">Monthly</p><h3>Per firm</h3><p class="price">Price on request</p><ul><li>Everyone in the firm</li><li>Billed every month</li><li>Cancel any time</li></ul><a class="btn line" href="mailto:info@asklexora.com?subject=LEXORA%20pricing%3A%20monthly%20per%20firm">Get pricing</a></div>
+  <div class="plan best"><p class="pn">Yearly <span>Save</span></p><h3>Per firm</h3><p class="price">Price on request</p><ul><li>Everyone in the firm</li><li>One payment a year, at a discount</li><li>Best value for most firms</li></ul><a class="btn red" href="mailto:info@asklexora.com?subject=LEXORA%20pricing%3A%20yearly%20per%20firm">Get pricing</a></div>
+  <div class="plan"><p class="pn">Monthly</p><h3>Per lawyer</h3><p class="price">Price on request</p><ul><li>Pay only for the lawyers who use it</li><li>Billed every month</li><li>Add or remove lawyers as you go</li></ul><a class="btn line" href="mailto:info@asklexora.com?subject=LEXORA%20pricing%3A%20monthly%20per%20lawyer">Get pricing</a></div>
+  <div class="plan"><p class="pn">Yearly <span>Save</span></p><h3>Per lawyer</h3><p class="price">Price on request</p><ul><li>Pay only for the lawyers who use it</li><li>One payment a year, at a discount</li><li>Add lawyers as you grow</li></ul><a class="btn line" href="mailto:info@asklexora.com?subject=LEXORA%20pricing%3A%20yearly%20per%20lawyer">Get pricing</a></div>
  </div>
  <p class="pnote">Your firm also pays Anthropic directly for the AI it uses, on its own account. You set a monthly spending limit there, so the cost stays in your control. The library, the sample matters, the limitation calculator and Which court? are free to explore.</p>
 </div></section>

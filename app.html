@@ -809,7 +809,7 @@ function makeApiS(key){const cl=new Anthropic({apiKey:key,dangerouslyAllowBrowse
  const f=(i,o)=>run(i,o,false);f.json=async(i,o)=>parseJ((await run(i,o,true)).text);f.limits=async()=>({images:{maxCount:5}});f.test=async()=>{try{await cl.models.retrieve(API_MODEL)}catch(e){throw apiErr(e)}};return f}
 /* ---------- LEXORA accounts (Supabase): who may use the AI features ----------
    The server holds only firms, lawyers, invitations and subscription dates. No client files. */
-const PLANS={pilot:'Pilot',monthly_firm:'Monthly, per firm',yearly_firm:'Yearly, per firm',yearly_lawyer:'Yearly, per lawyer'};
+const PLANS={pilot:'Pilot',monthly_firm:'Monthly, per firm',yearly_firm:'Yearly, per firm',monthly_lawyer:'Monthly, per lawyer',yearly_lawyer:'Yearly, per lawyer'};
 let sb=null,sbLoad=null,ACC=null,acctMode='in',acctAfter=null;
 const ACCT=()=>HOSTED&&!!(SUPA&&SUPA.url&&SUPA.key);
 function loadSupa(){return sbLoad||(sbLoad=new Promise((ok,no)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src='vendor/supabase.js';sc.onload=()=>ok();sc.onerror=()=>{sbLoad=null;no({code:'offline'})};document.head.appendChild(sc)}))}
