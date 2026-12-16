@@ -467,6 +467,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <p class="lede">Line up the statement of claim with the defence: what is admitted, denied, not admitted or not answered. Then see the draft issues for trial, who bears the burden on each, and the gaps to deal with.</p>
     <div class="plhost" data-ph="matter"></div>
   </section>
+  <section class="view" id="v-taxadv">
+    <h2>Tax advice note</h2>
+    <p class="lede">Ask a tax question with the client's facts: is it taxable, how much, and what reliefs or exemptions apply. LEXORA reads only the tax Acts and tax cases in your library, and Claude writes a note for the client that cites and quotes each section. Every quotation is checked word for word against the Act.</p>
+    <div class="rwarn" style="margin-bottom:14px">Check the law is current before you advise. The library holds the Income Tax Act, 2015 (Act 896) as amended to April 2023, the Revenue Administration Act, 2016 (Act 915) without its later amendments, the Stamp Duty Act, 2005 (Act 689) in old cedis, the Value Added Tax Act, 2025 (Act 1151) and the Excise Tax Stamp Act, 2013 (Act 873). Rates and thresholds change often by amendment.</div>
+    <div class="rhost" data-rh="tax"></div>
+  </section>
   <section class="view" id="v-tcal">
     <h2>Tax calendar</h2>
     <p class="lede">The client's income tax instalments and annual return, PAYE and withholding tax, and VAT returns, dated from the Acts, with the law for each.</p>
@@ -706,10 +712,10 @@ const SAMPLES=[{"id": "sample", "type": "lit", "cross": {"D31": {"witness": "Kof
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VIEWS_LIT=[['overview','Overview'],['documents','Case file'],['compare','Compare versions'],['preaction','Pre-action'],['pleadings','Pleadings'],['land','Land dispute'],['readiness','Readiness'],['deadlines','Deadlines'],['diary','Court diary'],['chronology','Chronology'],['evidence','Evidence matrix'],['contradictions','Inconsistencies'],['cross','Cross-examination'],['ask','Ask your case'],['research','Ghana law research'],['strategy','Strategy'],['drafts','Drafting']];
-const VIEWS_TITLE=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['deal','Tax on the deal'],['deadlines','Deadlines'],['diary','Court diary'],['report','Title report'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
-const VIEWS_ADV=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['risks','Issues and risks'],['check','Compliance checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deal','Tax on the deal'],['tcal','Tax calendar'],['deadlines','Deadlines'],['diary','Court diary'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
-const VIEWS_CO=[['overview','Overview'],['company','Company and filings'],['documents','Documents'],['compare','Compare versions'],['check','Compliance checklist'],['deal','Tax on the deal'],['tcal','Tax calendar'],['deadlines','Deadlines'],['risks','Issues and risks'],['chronology','Key dates'],['contradictions','Inconsistencies'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
-const VIEWS_TX=[['overview','Overview'],['taxd','Tax dispute'],['documents','Documents'],['compare','Compare versions'],['risks','Issues and risks'],['check','Checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deadlines','Deadlines'],['diary','Court diary'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
+const VIEWS_TITLE=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['deal','Tax on the deal'],['taxadv','Tax advice'],['deadlines','Deadlines'],['diary','Court diary'],['report','Title report'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
+const VIEWS_ADV=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['risks','Issues and risks'],['check','Compliance checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deal','Tax on the deal'],['tcal','Tax calendar'],['taxadv','Tax advice'],['deadlines','Deadlines'],['diary','Court diary'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
+const VIEWS_CO=[['overview','Overview'],['company','Company and filings'],['documents','Documents'],['compare','Compare versions'],['check','Compliance checklist'],['deal','Tax on the deal'],['tcal','Tax calendar'],['taxadv','Tax advice'],['deadlines','Deadlines'],['risks','Issues and risks'],['chronology','Key dates'],['contradictions','Inconsistencies'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
+const VIEWS_TX=[['overview','Overview'],['taxd','Tax dispute'],['taxadv','Tax advice'],['documents','Documents'],['compare','Compare versions'],['risks','Issues and risks'],['check','Checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deadlines','Deadlines'],['diary','Court diary'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const views=()=>!M?VIEWS_LIT:M.type==='title'?VIEWS_TITLE:M.type==='adv'?(M.co?VIEWS_CO:M.tx?VIEWS_TX:VIEWS_ADV):areaOf(M)==='criminal'?VIEWS_LIT.filter(v=>v[0]!=='preaction'&&v[0]!=='land'):areaOf(M)==='civil'?VIEWS_LIT:VIEWS_LIT.filter(v=>v[0]!=='land');
 const AREAS={
  civil:{ty:'lit',n:'Civil litigation',s:'Litigation',sides:['Plaintiff','Defendant','Applicant','Respondent','Petitioner','Appellant'],court:'e.g. High Court (Land Division), Accra',name:'e.g. Mensah v Osei',desc:'e.g. Claim for balance of price under a supply contract'},
@@ -3400,7 +3406,10 @@ async function loadRIX(st){if(RIX&&RIX.ks!==knSig())RIX=null;if(RIX)return RIX;i
  return rixP}
 function rDf(w){return (LIB&&LIB.df[w]||0)+(CDF&&CDF[w]||0)+(RIX&&RIX.udf[w]||0)}
 const rk=d=>d.k||'law';
-function rOk(d,f){if(!f)return true;const k=rk(d);if(f==='law'||f==='case'||f==='up'||f==='kn')return k===f;if(f[0]==='a')return k==='law'&&String(d.ai)===f.slice(1);return true}
+/* tax advice: only the tax Acts and the tax cases (plus the lawyer's own uploads and firm knowledge) */
+const TAX_RX=/^(Revenue Administration Act|Value Added Tax Act|Income Tax Act|Stamp Duty Act|Excise Tax Stamp Act)/;let TAXS=null;
+function taxSets(){if(!TAXS)TAXS={a:new Set(LAW.acts.map((a,i)=>TAX_RX.test(a[0])?i:-1).filter(i=>i>=0)),c:new Set(LAW.c.map((c,i)=>/Commissioner-General|\bGRA\b|\bVAT\b|\btax(es)?\b/i.test(c[0]+' '+c[1])?i:-1).filter(i=>i>=0))};return TAXS}
+function rOk(d,f){if(!f)return true;const k=rk(d);if(f==='tax'){const t=taxSets();return k==='law'?t.a.has(d.ai):k==='case'?t.c.has(d.i):true}if(f==='law'||f==='case'||f==='up'||f==='kn')return k===f;if(f[0]==='a')return k==='law'&&String(d.ai)===f.slice(1);return true}
 function secRef(q){const s=String(q).match(/\b(?:s\.?|sec\.?|section)\s*(\d+[a-z]?)\b/i),o=String(q).match(/\border\s*(\d+)(?:\s*(?:r\.?|rule)\s*(\d+))?/i);return s?{s:'s. '+s[1].toUpperCase()}:o?{o:o[1],r:o[2]}:null}
 function refHit(d,r){const ref=String(d.ref||'');if(r.s)return ref.toLowerCase()===r.s.toLowerCase();if(r.o){const m=ref.match(/^Order\s+(\d+)(?:\s+r\.?\s*(\d+))?/i);return !!m&&m[1]===r.o&&(!r.r||m[2]===r.r)}return false}
 function rSearch(q,f){const ws=qWords(q);if(!ws.length||!RIX)return{ws:[],hits:[]};const idf={};for(const w of ws){const n=rDf(w);if(n)idf[w]=Math.log(1+RIX.N/n)}
@@ -3448,7 +3457,7 @@ Rules:
 - Matter information, if given, is confidential background: use only what is given and never invent facts. Cite case-file documents as [D01].
 Format: plain text, headings on their own line starting "## ", short paragraphs and "- " bullets, under about 700 words unless the question needs more. Use these headings in this order: ## Short answer, ## The law, ## Cases (leave out if no case source helps), ## Applying it to this matter (only when matter information is given), ## Gaps and points to verify.
 Follow-up questions: answer directly under the same rules; headings are optional.`;
-function noteMsgs(n){const msgs=[{role:'user',content:R_RULES},{role:'assistant',content:'Understood. I will answer only from the numbered sources, cite each point, quote exactly and flag anything that needs checking.'}];
+function noteMsgs(n){const msgs=[{role:'user',content:isTaxNote(n)?R_TAX:R_RULES},{role:'assistant',content:'Understood. I will answer only from the numbered sources, cite each point, quote exactly and flag anything that needs checking.'}];
  n.turns.forEach((t,ix)=>{if(t.role==='assistant'){msgs.push({role:'assistant',content:t.text});return}
   const src=t.to>t.from?srcBlock(n.src.slice(0,t.to),t.from):'(no new sources)';
   msgs.push({role:'user',content:ix===0?`Question: ${t.q}\n\n=== Sources ===\n${src||'(nothing in the library matched)'}${n.brief?`\n\n=== Open matter (confidential) ===\n${n.brief}`:''}`:`Follow-up question: ${t.q}\n\n=== Further sources ===\n${src}`})});
@@ -3467,23 +3476,24 @@ function rRender(text,n){const parts=[];let buf=[];const flush=()=>{if(buf.lengt
  for(const l of String(text||'').split('\n')){const h=l.match(/^#{1,4}\s+(.*)/);if(h){flush();parts.push(`<h4>${esc(h[1].replace(/\*\*/g,''))}</h4>`)}else buf.push(l)}flush();
  return parts.join('').replace(/\[((?:S\d+(?:[,;]\s*|\s+)?)+)\]/g,(m,ids)=>ids.match(/\d+/g).map(i=>{const s=n.src[i-1];return s?`<button type="button" class="sref" data-sref="${i}" title="${esc(s.label)}">S${i}</button>`:`<span class="sref bad" title="LEXORA did not give Claude a source with this number. Treat this point as unsupported.">S${i}?</span>`}).join(''))}
 function noteWord(n){const cites=t=>t.replace(/\s*\[((?:S\d+(?:[,;]\s*|\s+)?)+)\]/g,(m,ids)=>' ('+ids.match(/\d+/g).map(i=>n.src[i-1]?n.src[i-1].cite:'source '+i+' not found').join('; ')+')');
- const L=['# Research note','^ '+n.q,'',`Prepared with LEXORA on ${new Date(n.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}${n.matter?' for the matter '+n.matter.name:''}.`,''];
+ const L=[isTaxNote(n)?'# Tax advice note':'# Research note','^ '+n.q,'',`Prepared with LEXORA on ${new Date(n.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}${n.matter?' for the matter '+n.matter.name:''}.`,''];
+ if(isTaxNote(n))L.push('Draft for the lawyer to review before it goes to the client. Rates, thresholds and time limits change by amendment: check each against the current Act.','');
  n.turns.forEach((t,i)=>{if(t.role==='user'){if(i>0)L.push('','## Follow-up: '+t.q)}else L.push(cites(t.text))});
- L.push('','## Sources','The note relies only on these texts from the LEXORA library and the lawyer\'s own uploads.');n.src.forEach((s,i)=>L.push(`S${i+1}. ${s.label}`));
+ L.push('','## Sources',`The ${isTaxNote(n)?'advice':'note'} relies only on these texts from the LEXORA library and the lawyer\'s own uploads.`);n.src.forEach((s,i)=>L.push(`S${i+1}. ${s.label}`));
  L.push('','Check every authority against the official text, and for later amendments, before you rely on it.');return L.join('\n')}
 
 /* ---------- Research: views ---------- */
 const modalOn=()=>['#resm','#stm','#knm'].some(x=>$(x).classList.contains('on'));
 const rHosts=()=>document.querySelectorAll('.rhost');
 const rHost=h=>document.querySelector(`.rhost[data-rh="${h}"]`);
-const rMat=h=>h==='matter'?M:null;
+const rMat=h=>h==='matter'||h==='tax'?M:null;
 function rCounts(){return `${LAW.s.length.toLocaleString()} provisions from ${LAW.acts.length} Acts and rules, ${LAW.c.length} cases${RUPS.length?`, ${RUPS.length} text${RUPS.length===1?'':'s'} you added`:''}${knLive().length?`, ${knLive().length} firm knowledge item${knLive().length===1?'':'s'}`:''}`}
-function rFilterOpts(f){return `<option value="">All sources</option><option value="law"${f==='law'?' selected':''}>Acts and rules</option><option value="case"${f==='case'?' selected':''}>Cases</option><option value="up"${f==='up'?' selected':''}>Your uploads</option><option value="kn"${f==='kn'?' selected':''}>Firm knowledge</option><optgroup label="One Act or set of rules">${LAW.acts.map((a,i)=>`<option value="a${i}"${f==='a'+i?' selected':''}>${esc(a[0])}</option>`).join('')}</optgroup>`}
+function rFilterOpts(f){return `<option value="">All sources</option><option value="law"${f==='law'?' selected':''}>Acts and rules</option><option value="case"${f==='case'?' selected':''}>Cases</option><option value="up"${f==='up'?' selected':''}>Your uploads</option><option value="kn"${f==='kn'?' selected':''}>Firm knowledge</option><option value="tax"${f==='tax'?' selected':''}>Tax Acts and tax cases</option><optgroup label="One Act or set of rules">${LAW.acts.map((a,i)=>`<option value="a${i}"${f==='a'+i?' selected':''}>${esc(a[0])}</option>`).join('')}</optgroup>`}
 function renderRes(h){const el=rHost(h);if(!el)return;const s=rst(h),m=rMat(h);
  const saved=m&&!m.sample?(m.research||[]).length:0;
- const tabs=[['res','Search results'],['note',s.note?'Research note':'Research note'],['hist',`History (${RNOTES.length})`],['ups',`Your uploads (${RUPS.length})`],['cit','Citator']];if(m)tabs.splice(2,0,['saved',`Saved to this matter (${saved})`]);
- el.innerHTML=`<div class="rbar"><textarea rows="2" data-r="q" placeholder="Ask a question or type words to search, e.g. Can an employer end a contract without notice?" aria-label="Your research question">${esc(s.q)}</textarea>
-  <div class="rbtns"><select data-r="f" aria-label="Where to look">${rFilterOpts(s.f)}</select><button type="button" class="btn ghost" data-r="go">Search</button>${s.busy?`<button type="button" class="btn" data-r="stop">Stop</button>`:`<button type="button" class="btn red" data-r="note">Write research note</button>`}</div></div>
+ const tabs=[['res','Search results'],['note',h==='tax'?'Tax advice note':'Research note'],['hist',`History (${RNOTES.length})`],['ups',`Your uploads (${RUPS.length})`],['cit','Citator']];if(m)tabs.splice(2,0,['saved',`Saved to this matter (${saved})`]);
+ el.innerHTML=`<div class="rbar"><textarea rows="2" data-r="q" placeholder="${h==='tax'?'Ask the tax question with the facts, e.g. My client, a Ghanaian resident, is selling a house in Accra he has owned for 10 years for GHS 2 million. Is the gain taxable, how much, and is there any exemption?':'Ask a question or type words to search, e.g. Can an employer end a contract without notice?'}" aria-label="Your research question">${esc(s.q)}</textarea>
+  <div class="rbtns"><select data-r="f" aria-label="Where to look">${rFilterOpts(s.f)}</select><button type="button" class="btn ghost" data-r="go">Search</button>${s.busy?`<button type="button" class="btn" data-r="stop">Stop</button>`:`<button type="button" class="btn red" data-r="note">${h==='tax'?'Write tax advice note':'Write research note'}</button>`}</div></div>
   <p class="note rmsg" role="status">${esc(s.msg)}</p>
   <div class="rtabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" aria-selected="${s.tab===k}" class="${s.tab===k?'on':''}" data-rt="${k}">${l}</button>`).join('')}</div>
   <div class="rbody">${rBody(h)}</div>`}
@@ -3491,6 +3501,7 @@ function rBody(h){const s=rst(h),m=rMat(h);
  if(s.tab==='res'){if(!s.res)return `<p class="note">Search ${rCounts()}. Type words or a plain-English question. LEXORA looks for the words and their variants in the full text of every provision and judgment${S?', and turns a question into the legal terms a statute or judge would use':''}. ${S?'Click <b>Write research note</b> to have Claude read the closest sources and answer your question, citing each one.':''}</p>`;
   const {ws,rows}=s.res;if(!rows.length)return '<p class="note">Nothing matched. Try other words, or fewer of them.</p>';
   return (s.res.also&&s.res.also.length?`<p class="ralso">Your question was also searched as: ${s.res.also.map(esc).join(' · ')}</p>`:'')+`<p class="note">${rows.length>=60?'Top '+rows.length:rows.length} result${rows.length===1?'':'s'}, best first. Click one to read it in full.</p>`+rows.map(([,d])=>{const k=rk(d);return `<div class="rr"><span class="rkind ${k}">${RKT[k]}</span><div><button type="button" class="rlink" data-open="${esc(rKey(d))}">${esc(k==='law'?`${d.ref}${d.title?' — '+d.title:''}`:d.title)}</button><small>${esc(k==='law'?LAW.acts[d.ai][0]:k==='case'?LAW.c[d.i][1]:k==='kn'?'Your firm\'s knowledge':'Added by you')}</small><p class="snip">${snip(d.body,ws)}</p></div></div>`}).join('')}
+ if(s.tab==='note'&&!s.note&&h==='tax')return `<div class="empty"><h3>No tax advice note yet</h3><p>Type the question above with the facts that matter: who the client is, what is being sold, paid or received, the amounts and the dates. Then click <b>Write tax advice note</b>. Claude reads only the tax Acts and tax cases${m?', together with this matter,':''} and answers: is it taxable, how much, what reliefs or exemptions apply, and what must be filed or paid by when.</p>${S?'':`<p class="note">${esc(HOSTED?errText({code:'no_ai'}):'Tax advice notes need the AI connected.')}</p>`}</div>`;
  if(s.tab==='note')return s.note?noteHtml(h,s.note):`<div class="empty"><h3>No research note yet</h3><p>Type your question above and click <b>Write research note</b>. Claude reads the closest provisions and cases${RUPS.length?' and your uploads':''}${m?', together with this matter,':''} and writes a short note that cites each source.</p></div>`;
  if(s.tab==='hist'){if(!RNOTES.length)return '<p class="note">Your research notes are kept here, on this computer only.</p>';
   return '<p class="note">Kept on this computer only. Notes saved to a matter also stay with that matter.</p>'+RNOTES.map(n=>noteRow(n,'hist')).join('')}
@@ -3499,7 +3510,7 @@ function rBody(h){const s=rst(h),m=rMat(h);
  if(s.tab==='ups')return upsHtml();if(s.tab==='cit')return citHtml(h);return ''}
 function noteRow(n,where){const turns=n.turns.filter(t=>t.role==='user').length;return `<div class="rr"><span class="rkind">${new Date(n.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span><div><button type="button" class="rlink" data-nopen="${esc(n.id)}" data-nw="${where}">${esc(n.q)}</button><small>${n.matter?'Matter: '+esc(n.matter.name)+' · ':''}${n.src.length} source${n.src.length===1?'':'s'}${turns>1?` · ${turns-1} follow-up${turns>2?'s':''}`:''}</small></div><button type="button" class="btn ghost sm" data-ndel="${esc(n.id)}" data-nw="${where}" aria-label="Delete this note">Delete</button></div>`}
 function noteHtml(h,n){const s=rst(h),m=rMat(h);const qc=quoteCheck(n);
- let body=`<article class="rnote"><div class="note">Research note · ${new Date(n.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}${n.matter?' · '+esc(n.matter.name):''}</div><h3>${esc(n.q)}</h3>`;
+ let body=`<article class="rnote"><div class="note">${isTaxNote(n)?'Tax advice note':'Research note'} · ${new Date(n.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}${n.matter?' · '+esc(n.matter.name):''}</div><h3>${esc(n.q)}</h3>`;
  n.turns.forEach((t,i)=>{if(t.role==='user'){if(i>0)body+=`<div class="rfq">${esc(t.q)}</div>`}else body+=`<div class="rtext">${rRender(t.text,n)}</div>`});
  if(s.live!=null)body+=`<div class="rtext">${s.live?rRender(s.live,n):'<span class="note">Thinking…</span>'}</div>`;
  body+=`</article>`;
@@ -3527,6 +3538,20 @@ async function doSearch(h,quiet){const s=rst(h),q=s.q.trim();if(!q){s.res=null;r
  if(s.q.trim()!==q)return;const {ws,hits}=also.length?rMulti([q,...also],s.f):rSearch(q,s.f);s.res={ws,rows:rGroup(hits,70),also};RHL=ws;if(!quiet||s.tab==='res')s.tab='res';renderRes(h)}
 let rTimer=null;
 
+const R_TAX=`You are LEXORA's tax assistant for a lawyer in Ghana. Write a tax advice note that answers the lawyer's question about the client's facts. The lawyer will adapt it into advice to the client.
+Rules:
+- Base every legal statement on the numbered sources you are given (S1, S2 …). After each statement put its source number in square brackets, e.g. [S2] or [S2, S5]. Cite only source numbers you were given.
+- Quote the words of the Act that decide each point. Copy them exactly from the source, put them in quotation marks and follow them with the source number.
+- Never rely on an Act, section, rate, threshold or case that is not among the sources. If general knowledge helps, put it under the heading "Outside your library: verify", and give no section numbers, rates or case names there.
+- Rates, thresholds and amounts: give only what the sources state, with the section or Schedule. Rates change often by amendment and Finance Acts, so say the figure must be checked against the current law. Work out a figure only when the sources give the rate and the facts give the amount, and show the working. Never guess a rate.
+- The library's texts are: Income Tax Act, 2015 (Act 896) as amended to April 2023; Revenue Administration Act, 2016 (Act 915) without later amendments; Stamp Duty Act, 2005 (Act 689) as enacted, with amounts in old cedis; Value Added Tax Act, 2025 (Act 1151). Say so where it matters to the answer.
+- If the facts given are not enough to answer, say which facts are missing (for example residence, the kind of asset, dates, amounts, whether it is a business asset).
+- If the sources do not answer the question, say so plainly and say what to look up next.
+- Sources marked as the lawyer's own uploads are texts the lawyer added: use them, and say if they may be out of date. Sources marked as the firm's own knowledge are not legal authority.
+- Matter information, if given, is confidential background: use only what is given and never invent facts. Cite case-file documents as [D01].
+Format: plain text, headings on their own line starting "## ", short paragraphs and "- " bullets, under about 900 words unless the question needs more. Use these headings in this order: ## Short answer, ## Is it taxable?, ## How much, ## Reliefs and exemptions, ## Filing, payment and time limits, ## Cases (leave out if no case source helps), ## Assumptions, risks and points to verify.
+Follow-up questions: answer directly under the same rules; headings are optional.`;
+const isTaxNote=n=>n&&n.kind==='tax';
 async function runNote(h){const s=rst(h),q=s.q.trim(),m=rMat(h);
  if(q.length<8){rSet(h,'Type your question first, in a sentence.');return}
  if(!S){rSet(h,HOSTED?errText({code:'no_ai'}):'Research notes need this page opened on claude.ai while you are signed in.');return}
@@ -3534,7 +3559,7 @@ async function runNote(h){const s=rst(h),q=s.q.trim(),m=rMat(h);
  try{rSet(h,'Loading your library…');await loadRIX(t=>rSet(h,t));
   rSet(h,'Working out what to look for…');const ctx=m&&m.analysis?m.analysis.summary:'';const ex=await expandQ(q,ctx,s.ctl.signal);
   rSet(h,'Reading the closest sources…');const src=pickSources([q,...ex,...(ctx?[q+' '+ctx.slice(0,300)]:[])],s.f,new Set(),{law:9,case:4,up:4,kn:3,chars:46000});
-  const n={id:rid(),q,at:Date.now(),f:s.f,matter:m?{id:m.id,name:m.name}:null,brief:m?matterBrief(q):'',src,turns:[{role:'user',q,from:0,to:src.length}]};
+  const n={id:rid(),q,at:Date.now(),f:s.f,kind:h==='tax'||s.f==='tax'?'tax':undefined,matter:m?{id:m.id,name:m.name}:null,brief:m?matterBrief(q):'',src,turns:[{role:'user',q,from:0,to:src.length}]};
   s.note=n;s.live='';renderRes(h);rSet(h,`Claude is reading ${src.length} source${src.length===1?'':'s'} and writing the note. This can take a minute or two…`);
   const {text}=await S(noteMsgs(n),{signal:s.ctl.signal,modelTier:'complex',onText:({text})=>{s.live=text;const b=rHost(h);const a=b&&b.querySelector('.rnote .rtext:last-child');if(a)a.innerHTML=rRender(text,n)}});
   n.turns.push({role:'assistant',text});s.live=null;await noteStore(n);rSet(h,'Done. Click a source number such as S1 to read the text it relies on.')}
@@ -3600,11 +3625,12 @@ function rWire(el){const h=el.dataset.rh;
   if(!s.note)return;const n=s.note;
   if(r==='save'&&saveToMatter(n,rMat(h))){renderRes(h);rSet(h,'Saved to this matter.')}
   if(r==='saveto'){const sel=rHost(h).querySelector('[data-r="mto"]');const m=matters.find(x=>x.id===sel.value);if(saveToMatter(n,m)){flashBtn(b,'Saved');rSet(h,`Saved to ${m.name}. It is under Ghana law research in that matter.`)}}
-  if(r==='word'){const name=('Research note - '+n.q).replace(/[^\w ,()&-]/g,'').trim().slice(0,80)+'.docx';const blob=wordFile(noteWord(n),{plain:true});
+  if(r==='word'){const name=((isTaxNote(n)?'Tax advice note - ':'Research note - ')+n.q).replace(/[^\w ,()&-]/g,'').trim().slice(0,80)+'.docx';const blob=wordFile(noteWord(n),{plain:true});
    if(HOSTED){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);flashBtn(b,'Word file saved')}
    else if(DLC){try{await DLC.save({filename:name,data:blob});flashBtn(b,'Word file saved')}catch(x){flashBtn(b,'Not saved')}}else flashBtn(b,'Downloads are off here: use Copy')}
   if(r==='copy'){try{await navigator.clipboard.writeText(noteWord(n).replace(/^[#^]+\s/gm,''));flashBtn(b,'Copied')}catch(x){flashBtn(b,'Copy not allowed here')}}})}
-function rMatter(){const s=rst('matter');if(M&&s.mid!==M.id){if(s.ctl)s.ctl.abort();Object.assign(s,{mid:M.id,q:'',res:null,note:null,tab:'res',msg:'',live:null})}renderRes('matter')}
+function rMatter(){const s=rst('matter');if(M&&s.mid!==M.id){if(s.ctl)s.ctl.abort();Object.assign(s,{mid:M.id,q:'',res:null,note:null,tab:'res',msg:'',live:null})}renderRes('matter');
+ const t=rst('tax');if(M&&t.mid!==M.id){if(t.ctl)t.ctl.abort();Object.assign(t,{mid:M.id,q:'',f:'tax',res:null,note:null,tab:'note',msg:'',live:null})}renderRes('tax')}
 function openRes(){$('#resm').classList.add('on');renderRes('gen');const t=rHost('gen').querySelector('[data-r="q"]');if(t)t.focus();if(S||RIX)loadRIX().catch(()=>{})}
 
 /* ---------- Citator: check a document's citations, case treatment, who cites a case, is this law still good ----------
