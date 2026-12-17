@@ -292,6 +292,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .rkind.kn{color:#14612e}.ktext{white-space:pre-wrap;max-height:60vh;overflow:auto}.kform,.kscan{margin-top:10px;display:flex;flex-direction:column;gap:8px}.kform textarea,.kform input,.kform select,.kin,#knb select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;box-sizing:border-box;width:100%;min-height:44px}.kscanr{align-items:flex-start;gap:8px}.kscanr span{overflow-wrap:anywhere}.kfrom summary{cursor:pointer;font-weight:600}
 .curb{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px;background:#eceff3;color:#3d4a5c}.curb.rep{background:#fde2e1;color:#8c1d18}.curb.old{background:#fff1c7;color:#6b4c00}.curb.upd{background:#e3f1e6;color:#1f5b2d}
 .cbrief{border:1px solid #dde1e7;border-radius:10px;padding:14px 16px;margin:0 0 14px;background:#fbfbfd}.cbrief h4{margin:12px 0 4px;font-size:14px}.cbrief h4:first-child{margin-top:0}.cbrief blockquote{margin:4px 0 6px;padding:4px 10px;border-left:3px solid #c9cfd8;color:#333}.cbrief .bad{color:#8c1d18;font-size:12.5px}
+.utab{border-collapse:collapse;font-size:13px;width:100%}.utab th,.utab td{border-bottom:1px solid #e3e6eb;padding:5px 8px;text-align:left;white-space:nowrap}.utab th{font-size:11.5px;color:#55606e;font-weight:600}.utab td+td+td{text-align:right}.utab .utot td{font-weight:700}
 .rwarn{background:#fff4d6;color:#5c4100;border-radius:8px;padding:10px 12px;font-size:14px;margin-top:10px}.rhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rhead>div{flex:1;min-width:0}.rhead .x{flex:none}.ralso{font-size:13.5px;color:var(--mute);margin:0 0 4px}
 .csub{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.csub button{border:0;background:var(--panel);border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;color:inherit}.csub button.on{background:#1a4fa0;color:#fff}
 .ctext{width:100%;font:inherit;font-size:14.5px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;resize:vertical}
@@ -856,8 +857,10 @@ async function sbc(){if(sb)return sb;await loadSupa();sb=supabase.createClient(S
  sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){acctMode='reset';openAcct()}});return sb}
 // Last known access, so a lawyer who is briefly offline is not locked out before the expiry date
 const accCache=v=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('lexora-acc')||'null');if(v)localStorage.setItem('lexora-acc',JSON.stringify(v));else localStorage.removeItem('lexora-acc')}catch(e){return null}};
+/* usage counts for the firm's administrator: the tool used and the day, never any content */
+function useLog(k){try{if(!HOSTED||!SUPA||!ACC||!ACC.firm_id||ACC.offline)return;sbc().then(c=>c.rpc('log_use',{k})).then(()=>{},()=>{})}catch(e){}}
 async function refreshAccess(){const c=await sbc();const {data:{session}}=await c.auth.getSession();if(!session){ACC=null;accCache(null);return null}
- try{await c.rpc('claim_invite');const {data,error}=await c.rpc('my_access');if(error)throw error;ACC={...(data||{}),email:session.user.email,uname:session.user.user_metadata&&session.user.user_metadata.name};accCache({firm:ACC.firm,expires:ACC.expires,active:ACC.active,email:ACC.email,role:ACC.role,owner:ACC.owner,plan:ACC.plan})}
+ try{await c.rpc('claim_invite');const {data,error}=await c.rpc('my_access');if(error)throw error;ACC={...(data||{}),email:session.user.email,uname:session.user.user_metadata&&session.user.user_metadata.name};accCache({firm:ACC.firm,expires:ACC.expires,active:ACC.active,email:ACC.email,role:ACC.role,owner:ACC.owner,plan:ACC.plan});if(ACC.firm_id&&localStorage.getItem('lexora-use-day')!==todayS()){localStorage.setItem('lexora-use-day',todayS());useLog('open')}}
  catch(e){const k=accCache();ACC=k&&k.email===session.user.email?{...k,offline:true}:{email:session.user.email,offline:true}}
  return ACC}
 const accessOk=()=>!!(ACC&&ACC.firm&&(ACC.offline?ACC.expires>=todayS():ACC.active));
@@ -884,12 +887,24 @@ function acctForm(){const m=acctMode;
   <label class="f">Password<input id="acpw" type="password" autocomplete="${up?'new-password':'current-password'}" ${up?'minlength="8" placeholder="At least 8 characters"':''}></label>
   <p class="err" id="acerr" hidden></p>
   <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">${up?'<span></span>':'<button type="button" class="btn ghost" data-am="forgot">Forgot password?</button>'}<button class="btn red" id="acgo" data-m="${up?'up':'in'}">${up?'Create account':'Sign in'}</button></div>`}
+const USEK={open:'Days active',research:'Research notes',tax:'Tax advice',brief:'Case briefs',documents:'Documents read',ask:'Questions on files',compare:'Comparisons',pleadings:'Pleadings',readiness:'Readiness',land:'Land',preaction:'Pre-action',drafting:'Drafting',strategy:'Strategy',report:'Title reports',knowledge:'Firm knowledge'};
+function useTable(rows,people,days){const since=addD(todayS(),-days+1);rows=rows.filter(r=>r.day>=since);
+ const by={},tot={},last={};rows.forEach(r=>{const u=by[r.user_id]||(by[r.user_id]={});const v=r.kind==='open'?1:r.n;u[r.kind]=(u[r.kind]||0)+v;tot[r.kind]=(tot[r.kind]||0)+v;if(!last[r.user_id]||r.day>last[r.user_id])last[r.user_id]=r.day});
+ if(!rows.length)return `<p class="note">No use recorded in the last ${days} days.</p>`;const ks=Object.keys(USEK).filter(k=>tot[k]);
+ const all=Object.keys(tot).reduce((a,k)=>a+(k==='open'?0:tot[k]),0),nl=Object.keys(by).length;
+ return `<p class="note" style="margin:0 0 6px">Last ${days} days: ${all} AI task${all===1?'':'s'} across the firm, by ${nl} lawyer${nl===1?'':'s'}.</p><div style="overflow-x:auto"><table class="utab"><thead><tr><th>Lawyer</th><th>Last active</th>${ks.map(k=>`<th>${esc(USEK[k])}</th>`).join('')}</tr></thead><tbody>${people.map(p=>{const u=by[p.user_id]||{};return `<tr><td>${esc(p.name||p.email)}</td><td>${last[p.user_id]?esc(fmtD(last[p.user_id])):'<span class="note">Not in this period</span>'}</td>${ks.map(k=>`<td>${u[k]||''}</td>`).join('')}</tr>`}).join('')}<tr class="utot"><td>Firm total</td><td></td>${ks.map(k=>`<td>${tot[k]}</td>`).join('')}</tr></tbody></table></div>`}
+async function acctUsage(c,people){const u=$('#acctuse');if(!u)return;const since=addD(todayS(),-89);
+ const {data,error}=await c.from('usage').select('user_id,day,kind,n').eq('firm_id',ACC.firm_id).gte('day',since);
+ if(error){u.innerHTML='<p class="note">Usage figures are not switched on yet for LEXORA. They will appear here once they are.</p>';return}
+ const draw=d=>{u.innerHTML=`<div class="row" style="gap:6px;margin:0 0 8px">${[7,30,90].map(x=>`<button type="button" class="btn ${x===d?'':'ghost'} sm" data-ud="${x}">${x} days</button>`).join('')}</div>`+useTable(data,people,d);u.querySelectorAll('[data-ud]').forEach(b=>b.onclick=()=>draw(+b.dataset.ud))};draw(30)}
 async function acctTeam(){const w=$('#acctteam');if(!w)return;const c=await sbc();
  const [m,i]=await Promise.all([c.from('members').select('user_id,name,email,role').eq('firm_id',ACC.firm_id).order('joined_at'),c.from('invites').select('email,name,role').eq('firm_id',ACC.firm_id).order('invited_at')]);
  if(m.error||i.error){w.innerHTML='<p class="note">Could not load your lawyers. Try again later.</p>';return}
  const used=m.data.length+i.data.length,me=(await c.auth.getUser()).data.user.id;
  w.innerHTML=`<h3 style="margin:16px 0 4px">Your firm's lawyers</h3><p class="note" style="margin:0 0 8px">${used} of ${ACC.seats} places used.</p><div class="plist">${m.data.map(x=>`<div class="pitem"><div>${esc(x.name||x.email)}<small>${esc(x.email)} · ${x.role==='admin'?'Administrator':'Lawyer'}</small></div>${x.user_id===me?'<small>You</small>':`<button type="button" class="btn ghost sm" data-rmm="${esc(x.user_id)}">Remove</button>`}</div>`).join('')}${i.data.map(x=>`<div class="pitem"><div>${esc(x.name||x.email)}<small>${esc(x.email)} · invited, not signed up yet</small></div><button type="button" class="btn ghost sm" data-rmi="${esc(x.email)}">Cancel</button></div>`).join('')}</div>
-  ${used<ACC.seats?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px;align-items:flex-end"><label class="f" style="flex:1 1 160px">Name<input id="ivnm"></label><label class="f" style="flex:2 1 200px">Email<input id="ivem" type="email"></label><button type="button" class="btn sm" id="ivgo">Invite</button></div><p class="note" id="ivst" style="margin:6px 0 0">They then create their account here with that email.</p>`:'<p class="note">All places are used. Remove someone, or contact us to add places.</p>'}`}
+  ${used<ACC.seats?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px;align-items:flex-end"><label class="f" style="flex:1 1 160px">Name<input id="ivnm"></label><label class="f" style="flex:2 1 200px">Email<input id="ivem" type="email"></label><button type="button" class="btn sm" id="ivgo">Invite</button></div><p class="note" id="ivst" style="margin:6px 0 0">They then create their account here with that email.</p>`:'<p class="note">All places are used. Remove someone, or contact us to add places.</p>'}
+  <h3 style="margin:18px 0 4px">How your firm uses LEXORA</h3><p class="note" style="margin:0 0 8px">Counts only: which tools each lawyer used and when. LEXORA never records questions, documents or anything about a matter.</p><div id="acctuse"><p class="note">Loading…</p></div>`;
+ acctUsage(c,m.data)}
 async function openAcct(after){acctAfter=after||null;$('#acctm').classList.add('on');$('#acctb').innerHTML='<p class="note">Checking your account…</p>';
  try{await refreshAccess()}catch(e){ACC=null}if(acctMode==='reset'&&ACC)ACC=null;acctView();setTimeout(()=>{const f=$('#acctb input');if(f)f.focus()},30)}
 function closeAcct(){$('#acctm').classList.remove('on');acctMode='in';const a=acctAfter;acctAfter=null;if(a&&accessOk())a()}
@@ -1093,7 +1108,7 @@ async function docPageImg(d,i,scale){const b=blobs()[d.id];if(!b)return null;
  if(d.img)return new Blob([b],{type:d.img});
  if(!window.pdfjsLib)return null;const pdf=await docPdf(d);return i<=pdf.numPages?pdfPageImg(pdf,i,scale||2):null}
 async function ocr(d){
- if(!S){alert0();return}const b=blobs()[d.id];if(!b){d.err='Re-upload this file to read it.';renderDocs();return}
+ if(!S){alert0();return}useLog('documents');const b=blobs()[d.id];if(!b){d.err='Re-upload this file to read it.';renderDocs();return}
  d.status='ocr';d.err='';d.prog='Getting ready…';renderDocs();
  try{let n,get,more=0;
   if(d.imgs||d.img){n=d.imgs?d.imgs.length:1;get=async j=>imgPrep(await docPageImg(d,j))}
@@ -1193,7 +1208,7 @@ ${js}`;
   missing:(r.missing||[]).map(String),at:new Date().toLocaleString()};
  M.reviewed=[];M.challenge={};M.stale=false}
 async function runAnalysis(){
- if(!S){alert0();return}if(!M||M.sample)return;
+ if(!S){alert0();return}useLog('documents');if(!M||M.sample)return;
  const todo=M.docs.filter(d=>d.status==='read'||(d.status==='done'&&d.done!==d.text.length));
  const ready=M.docs.filter(d=>d.status==='read'||d.status==='done');if(!ready.length){toast('Add documents first.');$('#prog').classList.add('on');return}
  const unc=todo.filter(d=>d.ocr&&!d.checked&&ocrUnclear(d.text));if(unc.length&&!confirm(`Some words read from scans or handwriting are still marked unclear:\n\n${unc.map(d=>`${d.id} ${d.title||d.name}: ${ocrUnclear(d.text)} unclear`).join('\n')}\n\nAnalyse anyway? Choose Cancel to check them first with "Check the reading".`))return;
@@ -1257,7 +1272,7 @@ const PRESETS_A={criminal:['What is the complete history of this matter?','What 
 function renderAsk(){$('#presets').innerHTML=(M.type==='adv'?PRESETS_A.adv:PRESETS_A[areaOf(M)]||PRESETS).map(p=>`<button class="chip" data-q="${esc(p)}">${esc(p)}</button>`).join('');$('#chat').innerHTML=(M.chat||[]).map(m=>m.role==='user'?`<div class="msg q">${esc(m.content)}</div>`:`<div class="msg a">${md(m.content)}</div>`).join('');turns=[]}
 async function ask(q){q=q.trim();if(!q)return;if(M.sample){M.chat=M.chat||[];}
  const c=$('#chat');c.insertAdjacentHTML('beforeend',`<div class="msg q">${esc(q)}</div>`);const box=document.createElement('div');box.className='msg a';box.innerHTML='<span class="note">Searching the file…</span>';c.appendChild(box);
- if(!S){box.innerHTML='<p>Asking questions needs this page opened on claude.ai while signed in.</p>';return}
+ if(!S){box.innerHTML='<p>Asking questions needs this page opened on claude.ai while signed in.</p>';return}useLog('ask');
  if(!M.docs.some(d=>d.text)){box.innerHTML='<p>Add some documents to this matter first.</p>';return}
  const ex=retrieve(q+' '+turns.slice(-2).map(t=>t.content).join(' '),60000).map(x=>`[${x.doc}${x.page?' p.'+x.page:''}] ${x.s}`).join('\n\n---\n\n');
  const a=M.analysis;
@@ -1348,7 +1363,7 @@ Rest of the file (extracts): ${compactFile(d.id)}`;
  try{const r=await S.json(prompt,{modelTier:'complex'});const ids=new Set(M.docs.map(x=>x.id));const D=x=>(Array.isArray(x)?x:[]).map(String).filter(y=>ids.has(y));
   M.cross=M.cross||{};M.cross[d.id]={witness:String(r.witness||d.title),side:String(r.side||''),note:String(r.note||''),objectives:(r.objectives||[]).map(String),topics:(r.topics||[]).map(t=>({topic:String(t.topic||''),goal:String(t.goal||''),questions:(t.questions||[]).map(q=>({q:String(q.q||''),expect:String(q.expect||''),ifdeny:String(q.ifdeny||''),docs:D(q.docs)}))})),avoid:(r.avoid||[]).map(String)};crossSel=d.id;save();renderCross()}
  catch(e){st.textContent=errText(e);b.disabled=false}}
-async function runCompare(){const A=docById($('#xa').value),B=docById($('#xb').value);const st=$('#xcst');if(!A||!B||A===B){st.textContent='Pick two different documents.';return}if(!S)return;
+async function runCompare(){const A=docById($('#xa').value),B=docById($('#xb').value);const st=$('#xcst');if(!A||!B||A===B){st.textContent='Pick two different documents.';return}if(!S)return;useLog('compare');
  $('#xcmp').disabled=true;st.textContent='Comparing the two accounts…';cmpA=A.id;cmpB=B.id;
  const prompt=`Compare two witness accounts in a Ghanaian court case, point by point. Use only the two texts. For each point of fact either account deals with (dates, times, places, amounts, who said or did what, documents, conditions), say what each witness says and whether they agree, conflict, or only one covers it. Copy short quotes exactly.
 Reply with only JSON: {"points":[{"topic":"short","a":{"says":"what ${A.id} says, or empty","quote":"exact words from ${A.id}, max 25 words, or empty"},"b":{"says":"what ${B.id} says, or empty","quote":"exact words from ${B.id}, max 25 words, or empty"},"status":"agree | conflict | only_a | only_b","note":"why it matters, optional"}]}
@@ -1901,7 +1916,7 @@ async function plLaw(rules){const fa=re=>LAW.acts.findIndex(a=>re.test(a[0]));co
   else{const ai=fa(/Rules, 2026/);if(ai>=0){const T=await actText(ai);add('r13',ai,'Order 11 r. 13','Order 11 r. 13',T['Order 11 r. 13']);add('r14',ai,'Order 11 r. 14','Order 11 r. 14',T['Order 11 r. 14'])}}}catch(e){}
  return{src,idx}}
 // Claude refines the check
-async function plAI(h){const s=plst(h);if(!S){s.msg=HOSTED?errText({code:'no_ai'}):'Claude needs this page opened on claude.ai while you are signed in.';plRender(h);return}
+async function plAI(h){const s=plst(h);if(!S){s.msg=HOSTED?errText({code:'no_ai'}):'Claude needs this page opened on claude.ai while you are signed in.';plRender(h);return}useLog('pleadings');
  const q=plQuick(s);if(!q.rows.length){s.msg='No numbered paragraphs were found in the statement of claim.';plRender(h);return}
  s.busy='Loading the law…';plRender(h);
  try{if(!s.law)s.law=await plLaw(s.rules);let src=s.law.src.slice();
@@ -2036,7 +2051,7 @@ function rdFromPleadings(){const iss=rdPleadIssues();if(!iss.length){RDS.msg='No
  const grp={plaintiff:[],defendant:[]};for(const i of iss)grp[/defendant|counterclaim/i.test(i.who)?'defendant':'plaintiff'].push(i);
  r.claims=Object.entries(grp).filter(([,a])=>a.length).map(([p,a])=>({id:rid(),name:p==='plaintiff'?'The plaintiff\'s case (from the pleadings)':'The defendant\'s case (from the pleadings)',party:p,burden:a[0].who||'',standard:'Preponderance of the probabilities',cite:[],els:a.map(i=>({id:rid(),t:i.issue,std:/beyond reasonable doubt/i.test(i.standard||'')?i.standard:'',cite:[],ev:[],missing:'',over:''}))}));
  r.src=[];RDS.msg='Started from the issues on the Pleadings tab. Add the evidence on each, or ask Claude to fill it in from the case file.';rdSave();rdRender();addRdCard()}
-async function rdAI(){if(!S){RDS.msg=HOSTED?errText({code:'no_ai'}):'Claude needs this page opened on claude.ai while you are signed in.';rdRender();return}
+async function rdAI(){if(!S){RDS.msg=HOSTED?errText({code:'no_ai'}):'Claude needs this page opened on claude.ai while you are signed in.';rdRender();return}useLog('readiness');
  const m=M,r=rdGet(m);const iss=rdPleadIssues();if(!(m.docs||[]).some(d=>d.text)&&!iss.length){RDS.msg='Add the pleadings and the evidence to the case file first.';rdRender();return}
  if(r.claims.length&&!confirm('Replace the claims and elements with a new list from Claude? Your trial-readiness steps and tasks are kept.'))return;
  RDS.busy='Loading your library…';RDS.msg='';rdRender();
@@ -2167,10 +2182,10 @@ End with a list of the enclosures (copies of the key documents).`;
  return `${base}
 A short final notice before action, as an open letter. Refer to our earlier letter dated ${D.sent?fmtD(D.sent,true):'[date of our demand letter]'}${D.recd?', received on '+fmtD(D.recd,true):''}${D.by?' ('+D.by+')':''}. Their response so far: ${reps}.
 State that the matter remains unresolved, give a final ${days} days from receipt to resolve it, and state that failing that we have our client's instructions to commence proceedings without further reference to them. Keep it to one page.`}
-function paStartDraft(k){if(!S){alert0();return}const p=paGet(M);
+function paStartDraft(k){if(!S){alert0();return}useLog('preaction');const p=paGet(M);
  DR.cur=null;DR.prep=null;DR.stage='setup';DR.setup={type:k==='ag'?'agnotice':k==='mmda'?'mmdanotice':k==='demand'?'demand':'finalnotice',title:`${PALET[k].n}: ${p.inst||M.name}`.slice(0,120),instr:paInstr(k),prec:'',use:true,pa:k};
  location.hash='#drafts';renderDrafts()}
-function paStartWrit(){if(!S){alert0();return}const p=paGet(M),D=p.L.demand,F=p.L.final,ex=[];
+function paStartWrit(){if(!S){alert0();return}useLog('preaction');const p=paGet(M),D=p.L.demand,F=p.L.final,ex=[];
  if(p.type==='state'&&p.L.ag.sent)ex.push(`the notice of intention under section 10 of the State Proceedings Act, 1998 (Act 555) served on the Attorney-General on ${fmtD(p.L.ag.recd||p.L.ag.sent,true)}`);
  if(p.type==='mmda'&&p.L.mmda.sent)ex.push(`the notice of intention under section 210 of the Local Governance Act, 2016 (Act 936) served on the Assembly, addressed to the District Chief Executive, on ${fmtD(p.L.mmda.recd||p.L.mmda.sent,true)}`);
  if(D.sent)ex.push(`our demand letter dated ${fmtD(D.sent,true)}${D.recd?' (received '+fmtD(D.recd,true)+')':''}`);if(F.sent)ex.push(`our final notice dated ${fmtD(F.sent,true)}${F.recd?' (received '+fmtD(F.recd,true)+')':''}`);
@@ -2580,7 +2595,7 @@ function ldRender(){const el=$('#ldv');if(!el||!M||M.type!=='lit')return;if(LDS.
  if(l.tasks.length)x+=`<div class="card rdtasks"><h3>Tasks suggested from the check</h3>${l.tasks.map((t,i)=>`<div class="rdtk"><span>${esc(t)}</span>${ro?'':`<button type="button" class="btn ghost sm" data-ldtk="${i}">Remove</button>`}</div>`).join('')}<p class="note">"Send to the Readiness checklist" copies these into your readiness tasks.</p></div>`;
  el.innerHTML=x}
 function ldStatus(){const st=$('#ldv [role=status]');if(st)st.textContent=LDS.busy||LDS.msg}
-async function ldAI(){if(!S){LDS.msg=HOSTED?errText({code:'no_ai'}):'Claude needs this page opened on claude.ai while you are signed in.';ldRender();return}
+async function ldAI(){if(!S){LDS.msg=HOSTED?errText({code:'no_ai'}):'Claude needs this page opened on claude.ai while you are signed in.';ldRender();return}useLog('land');
  const m=M,l=ldGet(m),cls=LDA.claims.filter(z=>l.on[z.id]);if(!cls.length)return;
  if(!(m.docs||[]).some(d=>d.text)){LDS.msg='Add the pleadings and the evidence to the case file first.';ldRender();return}
  if(l.ai&&!confirm('Check the file again? Claude\'s earlier statuses and evidence are replaced. Your own notes are kept.'))return;
@@ -2848,7 +2863,7 @@ function custAdd(){stepsAdd(custMissing())}
 let rctl=null;
 function renderReport(){const el=$('#reportw');if(!el)return;const a=M.analysis;if(!a||!a.chain){el.innerHTML=needAnalysis('title report');return}
  const r=M.report;el.innerHTML=`<div class="row" style="margin-bottom:16px"><button class="btn red" id="rgo"${S&&!M.sample?'':' disabled'}>${r?'Draft again':'Draft title report'}</button>${r?'<button class="btn ghost" id="rcopy">Copy report</button>':''}<span class="note" id="rst"></span></div><div class="paper" id="rbox" style="white-space:normal;font:16px/1.6 Georgia,serif">${r?md(r.text):'<p style="color:#666">The report draws on the analysis, the documents and your checklist results. You review and sign it.</p>'}</div>`}
-async function runReport(){if(!S)return;const a=M.analysis,b=$('#rgo'),box=$('#rbox'),st=$('#rst');b.disabled=true;st.textContent='Drafting…';
+async function runReport(){if(!S)return;useLog('report');const a=M.analysis,b=$('#rgo'),box=$('#rbox'),st=$('#rst');b.disabled=true;st.textContent='Drafting…';
  const cand=lawCandidates('registration instrument priority search consent spouse stool family allodial conveyance caveat '+a.contradictions.map(c=>c.type+' '+c.title).join(' '),12);let lawTxt='';
  for(const s of cand.slice(0,8)){try{const t=(await actText(s[0]))[s[1]];if(t)lawTxt+=`\n\n${LAW.acts[s[0]][0]}, ${s[1]} — ${s[2]}\n${t.slice(0,2000)}`}catch(e){}}
  const prompt=`Draft a title investigation report by a Ghanaian lawyer to the client, in plain professional English, using only the material below. Use these headings: 1. The property; 2. Documents examined; 3. Root of title; 4. Searches and checks; 5. Defects and discrepancies; 6. Requisitions; 7. Conclusion and recommendations. Cite documents as [D01]. Cite law only from the provisions given; if other law matters, write "[verify: ...]". Say clearly that the conclusion is subject to the outstanding searches. Do not overstate. Plain text with headings on their own lines and "- " bullets; no tables.
@@ -2932,7 +2947,7 @@ function cbHtml(i,b){const bad=(b.principles||[]).filter(p=>p.quote&&!p.ok).leng
 function cbWire(i,t){const go=$('#cbgo'),o=$('#cbo');if(!go||!o)return;
  const run=async()=>{if(!S){o.innerHTML=`<p class="note">${esc(HOSTED?errText({code:'no_ai'}):'Case briefs need the AI connected.')}</p>`;return}
   if(!t){o.innerHTML='<p class="note">The judgment text could not be loaded.</p>';return}
-  go.disabled=true;o.innerHTML='<p class="note">Claude is reading the judgment and writing the brief. This can take a minute…</p>';
+  useLog('brief');go.disabled=true;o.innerHTML='<p class="note">Claude is reading the judgment and writing the brief. This can take a minute…</p>';
   const prompt=`You are briefing a judgment for a lawyer in Ghana. Use only the judgment text below.
 Reply with JSON: {"court":"the court, as stated in the text, or empty","date":"date of judgment if stated, or empty","judges":"judge or judges if stated, or empty","facts":"3 to 6 sentences","issues":["the questions the court decided"],"held":"2 to 5 sentences: what the court decided and the orders made","reasons":["2 to 6 short points: why"],"principles":[{"point":"a principle of law the case stands for, in one sentence","quote":"a passage of 10 to 60 words copied exactly from the judgment that supports it"}],"laws":["Acts, sections, rules and articles of the Constitution the court relied on, as named in the text"],"cases":["cases the court relied on or discussed, as named in the text"]}
 Rules: copy each quotation character for character from the judgment. Never add a case, Act, section or fact that is not in the text. If something is not stated, leave it empty. Give 2 to 5 principles.
@@ -3613,7 +3628,7 @@ const isTaxNote=n=>n&&n.kind==='tax';
 async function runNote(h){const s=rst(h),q=s.q.trim(),m=rMat(h);
  if(q.length<8){rSet(h,'Type your question first, in a sentence.');return}
  if(!S){rSet(h,HOSTED?errText({code:'no_ai'}):'Research notes need this page opened on claude.ai while you are signed in.');return}
- s.busy=true;s.ctl=new AbortController();s.tab='note';renderRes(h);
+ s.busy=true;s.ctl=new AbortController();s.tab='note';renderRes(h);useLog(h==='tax'||s.f==='tax'?'tax':'research');
  try{rSet(h,'Loading your library…');await loadRIX(t=>rSet(h,t));
   rSet(h,'Working out what to look for…');const ctx=m&&m.analysis?m.analysis.summary:'';const ex=await expandQ(q,ctx,s.ctl.signal);
   rSet(h,'Reading the closest sources…');const src=pickSources([q,...ex,...(ctx?[q+' '+ctx.slice(0,300)]:[])],s.f,new Set(),{law:9,case:4,up:4,kn:3,chars:46000});
@@ -3624,7 +3639,7 @@ async function runNote(h){const s=rst(h),q=s.q.trim(),m=rMat(h);
  catch(e){s.live=null;if(s.note&&s.note.turns.length===1&&s.note.q===q)s.note=null;rSet(h,errText(e))}
  finally{s.busy=false;s.ctl=null;renderRes(h)}}
 async function runFollow(h){const s=rst(h),n=s.note,el=rHost(h);const ta=el.querySelector('[data-r="fq"]');const fq=(ta&&ta.value||'').trim();if(!n||!fq)return;if(!S){rSet(h,errText({code:'no_ai'}));return}
- s.busy=true;s.ctl=new AbortController();let failed=false;
+ s.busy=true;s.ctl=new AbortController();let failed=false;useLog(n.kind==='tax'?'tax':'research');
  try{await loadRIX(t=>rSet(h,t));const have=new Set(n.src.map(x=>x.key));const from=n.src.length;
   const add=pickSources([fq,fq+' '+n.q],n.f||'',have,{law:5,case:2,up:2,kn:1,chars:20000});n.src.push(...add);n.turns.push({role:'user',q:fq,from,to:n.src.length});
   s.live='';renderRes(h);rSet(h,'Claude is answering your follow-up…');
@@ -4028,7 +4043,7 @@ function sLive(h,text){const s=sst(h);s.live=text;const b=sHost(h);const a=b&&b.
 
 /* actions */
 async function runStrat(h){const s=sst(h),m=sMat(h),kind=s.tool;
- if(!S){sSet(h,HOSTED?errText({code:'no_ai'}):'Strategy needs this page opened on claude.ai while you are signed in.');return}
+ if(!S){sSet(h,HOSTED?errText({code:'no_ai'}):'Strategy needs this page opened on claude.ai while you are signed in.');return}useLog('strategy');
  if(!m&&s.facts.trim().length<60){sSet(h,'Set out the facts first, in a few sentences.');return}
  if(kind==='spar'&&s.focus.trim().length<20){sSet(h,'Type your submission first, as you would put it in court.');return}
  s.busy=true;s.ctl=new AbortController();const prev=s.piece[kind];renderStrat(h);
@@ -4202,7 +4217,7 @@ function knAskHtml(){const a=KS.ask,n=a.note;
 const KN_RULES=`You answer a lawyer's question using only their firm's own knowledge items, numbered S1, S2 … (precedents, know-how notes, past work and notes on court and registry practice).
 Rules: cite the item for every point in square brackets, e.g. [S2]. Cite only numbers you were given. Quote exactly when you quote. If the items do not answer the question, say so plainly and suggest checking Research. These items are the firm's own material, not legal authority: do not state the law beyond what an item says, and do not add case names or section numbers of your own. Items may be old: mention the date when it matters.
 Format: plain text, short paragraphs and "- " bullets, under about 400 words.`;
-async function knAsk(){const a=KS.ask,q=a.q.trim();if(q.length<5){knSet('Type your question first.');return}if(!S){knSet(errText({code:'no_ai'}));return}
+async function knAsk(){const a=KS.ask,q=a.q.trim();if(q.length<5){knSet('Type your question first.');return}if(!S){knSet(errText({code:'no_ai'}));return}useLog('knowledge');
  a.busy=true;a.ctl=new AbortController();renderKn();
  try{knSet('Loading your firm\'s knowledge…');await knLoad();await loadRIX();if(!knLive().length){knSet('Your firm has no knowledge items yet.');return}
   const src=pickSources([q],'kn',new Set(),{law:0,case:0,up:0,kn:8,chars:40000});if(!src.length){knSet('Nothing in your firm\'s knowledge matches that question.');return}
@@ -4453,7 +4468,7 @@ function formUse(id){const f=formById(id);if(!f||!M)return;const text=formDraft(
 // how much of the form's own wording survived, as a share of its words (blanks ignored)
 function formKept(orig,now){const w=s=>norm(String(s).replace(new RegExp(FBL.source,'g'),' ').replace(/^(#{1,2}|\^|>)\s/gm,'').replace(/[​*]/g,'')).split(/[^\p{L}\p{N}']+/u).filter(Boolean);
  const a=w(orig),b=w(now);if(!a.length)return 1;let j=0,k=0;for(const x of a){const i=b.indexOf(x,j);if(i>=0&&i-j<=40){k++;j=i+1}}return k/a.length}
-async function formFill(){if(!S){alert0();return}const d=DR.cur;if(!d||!d.form)return;const f=formById(d.form)||{short:'',no:'',title:d.title};
+async function formFill(){if(!S){alert0();return}useLog('drafting');const d=DR.cur;if(!d||!d.form)return;const f=formById(d.form)||{short:'',no:'',title:d.title};
  d.hist.push({text:d.text,notes:d.notes});if(d.hist.length>10)d.hist.shift();DR.busy=true;DR.msg='Reading the file…';renderDrafts();
  const q=d.title+' '+(f.title||'');
  const prompt=`You are helping a Ghanaian lawyer complete an official court form for a matter.
@@ -4559,7 +4574,7 @@ ${await dContext(t,s.instr,s.use,prec&&prec.text)}`;
   DR.prep={fields:(Array.isArray(r.fields)?r.fields:[]).slice(0,18).map(f=>({label:String(f.label||'').slice(0,120),value:String(f.value||''),source:String(f.source||'')})).filter(f=>f.label),questions:(Array.isArray(r.questions)?r.questions:[]).slice(0,6).map(String)};
   DR.stage='fill';renderDrafts()}
  catch(e){b.disabled=false;st.textContent=errText(e)}}
-async function dWrite(){if(!S){alert0();return}const s=DR.setup,t=dtype(s.type),prec=allPrecs().find(p=>p.id===s.prec);
+async function dWrite(){if(!S){alert0();return}useLog('drafting');const s=DR.setup,t=dtype(s.type),prec=allPrecs().find(p=>p.id===s.prec);
  const d={id:'r'+Date.now(),type:t.k,title:s.title,instr:s.instr,prec:prec?prec.id:'',precName:prec?prec.name:'',text:'',notes:'',hist:[],at:new Date().toLocaleString()};
  drafts().unshift(d);DR.cur=d;DR.stage='edit';DR.tab='preview';DR.busy=true;DR.msg='Gathering the file and the law…';
  if(s.pa&&paOn(M)){d.pa=s.pa;paGet(M).L[s.pa].draft=d.id;try{paRender();addPaCard()}catch(_){}}renderDrafts();
