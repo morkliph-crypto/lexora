@@ -179,6 +179,7 @@ body.stu .mpick,body.stu #nav,body.stu .sidelinks>button:not(#stub):not(#resb):n
 .sref{border:1px solid var(--line,#ccc);background:none;border-radius:6px;padding:0 5px;font:inherit;font-size:12px;cursor:pointer}
 .draftb{background:#f5c542;color:#000;border-radius:6px;padding:1px 6px;font-size:12px;margin-left:6px}
 @media (max-width:700px){.stuacts .secs{columns:1}}
+.mnrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.mnrow h1{margin-bottom:0}#editm{margin-top:8px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
 .modal.on{display:flex}
 .modal form{background:var(--bg);border-radius:14px;padding:24px;width:min(520px,100%);display:flex;flex-direction:column;gap:14px;max-height:100%;overflow:auto}
@@ -362,7 +363,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <section id="stuv" hidden></section>
   <div class="top">
     <span class="pill" id="mtag">Matter</span>
-    <h1 id="mname" style="margin-top:8px">Loading…</h1>
+    <div class="mnrow"><h1 id="mname" style="margin-top:8px">Loading…</h1><button type="button" class="btn ghost sm" id="editm" hidden>Edit details</button></div>
     <div class="crumb" id="mcrumb"></div>
   </div>
   <div class="banner" id="nobot" hidden>AI analysis needs this page opened on claude.ai while you're signed in. You can still upload files, read them and search Ghana law.</div>
@@ -713,7 +714,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="calmx">Done</button></div>
  </form></div>
 <div class="modal" id="modal"><form id="mform">
-  <h2>New matter</h2>
+  <h2 id="mfh">New matter</h2><p class="rwarn" id="f-tywarn" hidden></p>
   <label class="f">Area of practice<select id="f-type"><optgroup label="Disputes and litigation"><option value="civil">Civil litigation</option><option value="criminal">Criminal (prosecution or defence)</option><option value="family">Family and succession</option><option value="employment">Employment and labour dispute</option><option value="tax">Tax dispute with GRA (objection and appeal)</option></optgroup><optgroup label="Property"><option value="land">Land title investigation (TitleTrace)</option></optgroup><optgroup label="Advisory and transactions"><option value="corporate">Corporate and commercial</option><option value="company">Company file (secretarial and compliance)</option><option value="intl">International law</option><option value="advisory">General advisory (any other area)</option></optgroup></select></label>
   <label class="f">Matter name<input id="f-name" required placeholder="e.g. Mensah v Osei"></label>
   <label class="f"><span id="f-court-l">Court</span><input id="f-court" placeholder="e.g. High Court (Land Division), Accra"></label>
@@ -1248,7 +1249,7 @@ function events(){const out=[];for(const d of M.docs)for(const e of (d.events||[
 function openCx(){const a=M.analysis;if(!a)return[];return a.contradictions.map((c,i)=>[c,i]).filter(([,i])=>!(M.reviewed||[]).includes(i))}
 function updNav(){const nb=openCx().length,nd=urgentCount(M),ny=dyNeedN(M);$('#nav').innerHTML=views().map(([k,l])=>`<a href="#${k}" data-k="${k}">${l}${(k==='contradictions'||k==='disc')&&nb?`<b>${nb}</b>`:''}${k==='deadlines'&&nd?`<b title="Overdue or due within 14 days">${nd}</b>`:''}${k==='diary'&&ny?`<b title="Past sittings with no outcome recorded">${ny}</b>`:''}</a>`).join('');const on=document.querySelector('nav a[data-k="'+((location.hash||'#overview').slice(1))+'"]');if(on)on.classList.add('on')}
 function render(){if(!M)return;
- $('#mname').textContent=M.name;$('#mtag').textContent=M.sample?'Sample matter':'Matter';
+ $('#mname').textContent=M.name;$('#editm').hidden=!!M.sample;$('#mtag').textContent=M.sample?'Sample matter':'Matter';
  $('#mcrumb').innerHTML=[M.kindLabel||AR(M).n,M.location,M.court,'Acting for the '+M.side.toLowerCase(),M.desc].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
  $('#sub').textContent=AR(M).s;cloudStatus();updNav();
  fillMsel();
@@ -1697,14 +1698,14 @@ document.addEventListener('change',async e=>{if(e.target.id!=='cfrofile')return;
 // new matter: check the names before the matter is created
 let CFG=null;
 function cfFormP(){return{client:cfLines($('#f-pc').value),other:cfLines($('#f-po').value),related:cfLines($('#f-pr').value)}}
-function cfFormReset(){CFG=null;const c=$('#f-conf');if(c)c.innerHTML='';const b=$('#mform button.red');if(b)b.textContent='Create matter'}
+function cfFormReset(){CFG=null;const c=$('#f-conf');if(c)c.innerHTML='';const b=$('#mform button.red');if(b)b.textContent=EDITM?'Save changes':'Create matter'}
 async function cfGate(){const P=cfFormP(),sig=JSON.stringify(P);
  if(CFG&&CFG.sig===sig){const g=CFG;return{P,rec:g.R?cfRecord(g.R,g.R.items.length?'proceed':'clear',g.R.items.length?($('#f-cnote')||{}).value||'Considered when the matter was opened':''):null}}
  const b=$('#mform button.red'),box=$('#f-conf');
- if(cfEmpty(P)){CFG={sig,R:null};box.innerHTML='<div class="rwarn">No names entered, so no conflict check was done. Add the parties, or click Create matter again to go ahead without a check.</div>';b.textContent='Create without a check';return null}
- b.disabled=true;box.innerHTML='<p class="note">Checking for conflicts…</p>';const R=await cfRun(P,null);b.disabled=false;CFG={sig,R};
+ if(cfEmpty(P)){CFG={sig,R:null};box.innerHTML=`<div class="rwarn">No names entered, so no conflict check was done. Add the parties, or click ${EDITM?'Save changes':'Create matter'} again to go ahead without a check.</div>`;b.textContent=EDITM?'Save without a check':'Create without a check';return null}
+ b.disabled=true;box.innerHTML='<p class="note">Checking for conflicts…</p>';const R=await cfRun(P,EDITM||null);b.disabled=false;CFG={sig,R};
  if(!R.items.length)return{P,rec:cfRecord(R,'clear','')};
- box.innerHTML=cfResHtml(R)+'<label class="f">Why you can act, if you go ahead (optional)<input id="f-cnote" placeholder="e.g. No overlap: different Kwame Mensah"></label>';b.textContent='Create the matter anyway';box.scrollIntoView({block:'nearest'});return null}
+ box.innerHTML=cfResHtml(R)+'<label class="f">Why you can act, if you go ahead (optional)<input id="f-cnote" placeholder="e.g. No overlap: different Kwame Mensah"></label>';b.textContent=EDITM?'Save anyway':'Create the matter anyway';box.scrollIntoView({block:'nearest'});return null}
 
 /* ---------- Court diary ---------- */
 // Each matter keeps m.diary: one entry per court date. Recording what happened carries the next date forward.
@@ -2997,15 +2998,39 @@ function route(){let k=(location.hash||'#overview').slice(1);if(k==='challenge'&
  const on=document.querySelector('nav a.on');if(on)on.parentNode.scrollLeft=on.offsetLeft-12}
 function pick(id){M=matters.find(m=>m.id===id)||matters[0];try{localStorage.setItem('lexora-m',M.id)}catch(e){}turns=[];DYS={add:false,edit:null,out:null,msg:''};OCS={edit:null,add:false,msg:''};render()}
 function setType(){const A=AREAS[$('#f-type').value]||AREAS.civil,ty=A.ty;$('#f-side').innerHTML=A.sides.map(s=>`<option>${esc(s)}</option>`).join('');$('#f-court-l').textContent=ty==='title'?'Property location':ty==='adv'?(A.co?'Company name':'Company, project or subject (optional)'):'Court';$('#f-court').placeholder=ty==='title'?'e.g. Plot 12, Oyarifa, Accra (site plan no. if known)':A.court;$('#f-name').placeholder=ty==='title'?'e.g. Purchase of Plot 12, Oyarifa':A.name;$('#f-desc').placeholder=A.desc||'e.g. Purchase of a residential plot for the client'}
-function openNew(){setType();cfFormReset();$('#f-local').closest('label').hidden=!CL.ok;$('#modal').classList.add('on');$('#f-name').focus()}
+function openNew(){EDITM=null;$('#mfh').textContent='New matter';$('#f-tywarn').hidden=true;$('#mform').reset();setType();cfFormReset();$('#f-local').closest('label').hidden=!CL.ok;$('#modal').classList.add('on');$('#f-name').focus()}
+
+/* ---------- edit a matter's details (every area) ---------- */
+var EDITM=null;
+const mAreaKey=m=>m.co?'company':(AREAS[m.area]?m.area:m.type==='title'?'land':m.type==='adv'?'corporate':'civil');
+function openEdit(){if(!M||M.sample)return;const m=M;EDITM=m.id;$('#mform').reset();cfFormReset();$('#mfh').textContent='Edit matter';
+ $('#f-type').value=mAreaKey(m);setType();$('#f-name').value=m.name||'';$('#f-court').value=m.type==='lit'?(m.court||''):(m.location||(m.co&&m.co.name)||'');
+ const sd=$('#f-side');if(m.side&&![...sd.options].some(o=>o.value===m.side))sd.insertAdjacentHTML('afterbegin',`<option>${esc(m.side)}</option>`);if(m.side)sd.value=m.side;
+ const P=m.parties||{};$('#f-pc').value=(P.client||[]).join('\n');$('#f-po').value=(P.other||[]).join('\n');$('#f-pr').value=(P.related||[]).join('\n');$('#f-desc').value=m.desc||'';
+ $('#f-local').closest('label').hidden=true;$('#f-tywarn').hidden=true;cfFormReset();$('#modal').classList.add('on');$('#f-name').focus()}
+function editTyWarn(){if(!EDITM)return;const m=matters.find(x=>x.id===EDITM),w=$('#f-tywarn');if(!m)return;const a=$('#f-type').value,ty=(AREAS[a]||AREAS.civil).ty;
+ w.hidden=a===mAreaKey(m);w.textContent=ty!==m.type?'You are changing the kind of matter. Your documents stay, but the menu changes, and the analysis was written for the old kind: open the Case file and click Analyse again.':'You are changing the area of practice. Your documents and work stay. Click Analyse again if you want the analysis to reflect the new area.'}
+async function saveEdit(){const m=matters.find(x=>x.id===EDITM);if(!m){EDITM=null;return}
+ const P=cfFormP(),old=m.parties||{client:[],other:[],related:[]},same=JSON.stringify(P)===JSON.stringify({client:old.client||[],other:old.other||[],related:old.related||[]});
+ let G={P,rec:null};if(!same){G=await cfGate();if(!G)return}
+ const area=$('#f-type').value,A=AREAS[area]||AREAS.civil,ty=A.ty,loc=$('#f-court').value.trim(),oldArea=mAreaKey(m);
+ m.name=$('#f-name').value.trim()||m.name||'Untitled matter';m.side=$('#f-side').value;m.desc=$('#f-desc').value.trim();
+ if(area!==oldArea){m.type=ty;m.area=area==='company'?'corporate':area;
+  const want=ty==='title'?DEFAULT_CHECK:ty==='adv'?(A.check||[]):[];if(want.length){m.checklist=m.checklist||[];const have=new Set(m.checklist.map(c=>c.t));want.forEach(t=>{if(!have.has(t))m.checklist.push({t,s:'todo',note:''})})}
+  if(area==='company'&&!m.co)m.co=coNew(loc||m.name);if(area!=='company'&&m.co&&!m.co.regno&&!(m.co.directors||[]).length)delete m.co;if(area==='tax'&&!m.tx)m.tx=txNew()}
+ if(ty==='lit'){m.court=loc;m.location=''}else{m.location=loc;m.court='';if(m.co&&loc)m.co.name=loc}
+ if(!same){if(!cfEmpty(P))m.parties=P;else delete m.parties;if(G.rec)m.conf=G.rec}
+ EDITM=null;$('#modal').classList.remove('on');$('#mform').reset();cfFormReset();$('#f-local').closest('label').hidden=!CL.ok;save();render();if(!same)cfPublish([m]);toast('Matter details saved.')}
+$('#editm').addEventListener('click',openEdit);
+$('#f-type').addEventListener('change',editTyWarn);
 
 /* ---------- events ---------- */
 addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 $('#msel').addEventListener('change',e=>pick(e.target.value));
 $('#newm').addEventListener('click',openNew);
-$('#mcancel').addEventListener('click',()=>$('#modal').classList.remove('on'));
+$('#mcancel').addEventListener('click',()=>{$('#modal').classList.remove('on');if(EDITM){EDITM=null;$('#mform').reset();cfFormReset()}});
 $('#f-type').addEventListener('change',setType);
-$('#mform').addEventListener('submit',async e=>{e.preventDefault();const G=await cfGate();if(!G)return;const area=$('#f-type').value,ty=(AREAS[area]||AREAS.civil).ty,loc=$('#f-court').value.trim();const m={id:'m'+Date.now(),localOnly:$('#f-local').checked,type:ty,area,name:$('#f-name').value.trim()||'Untitled matter',court:ty==='lit'?loc:'',location:ty==='lit'?'':loc,side:$('#f-side').value,desc:$('#f-desc').value.trim(),docs:[],next:1,created:Date.now()};
+$('#mform').addEventListener('submit',async e=>{e.preventDefault();if(EDITM){await saveEdit();return}const G=await cfGate();if(!G)return;const area=$('#f-type').value,ty=(AREAS[area]||AREAS.civil).ty,loc=$('#f-court').value.trim();const m={id:'m'+Date.now(),localOnly:$('#f-local').checked,type:ty,area,name:$('#f-name').value.trim()||'Untitled matter',court:ty==='lit'?loc:'',location:ty==='lit'?'':loc,side:$('#f-side').value,desc:$('#f-desc').value.trim(),docs:[],next:1,created:Date.now()};
  if(ty==='title')m.checklist=DEFAULT_CHECK.map(t=>({t,s:'todo',note:''}));if(ty==='adv')m.checklist=(AREAS[area].check||[]).map(t=>({t,s:'todo',note:''}));if(area==='company'){m.area='corporate';m.co=coNew(loc||m.name)}if(area==='tax')m.tx=txNew();
  if(!cfEmpty(G.P))m.parties=G.P;if(G.rec)m.conf=G.rec;
  matters.splice(SAMPLES.length,0,m);$('#modal').classList.remove('on');$('#mform').reset();cfFormReset();pick(m.id);save();cfPublish([m]);location.hash='documents'});
