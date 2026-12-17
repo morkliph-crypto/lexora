@@ -164,6 +164,21 @@ mark{background:var(--redbg);color:inherit;padding:0 2px;border-radius:3px}
 @media(max-width:760px){.ocrgrid{grid-template-columns:minmax(0,1fr)}.ocrimg{max-height:42vh}.ocrtext{min-height:34vh}}
 .x{border:1px solid var(--line);background:var(--bg);border-radius:8px;width:44px;height:44px;font-size:22px;line-height:1;flex:none}
 .upd{max-height:86vh;overflow:auto}.updw{font-size:15px;margin:14px 0 6px;color:var(--mute,#666)}.updi{margin:0;padding-left:18px}.updi li{margin:0 0 10px}.updi p{margin:2px 0 0;font-size:14.5px}
+body.stu #stuv{display:block}body.stu main>*:not(#stuv){display:none!important}
+body.stu .mpick,body.stu #nav,body.stu .sidelinks>button:not(#stub):not(#resb):not(#watchb):not(#updb):not(#acctsb):not(#helpb):not(#fbb){display:none!important}
+#stuv{max-width:1060px;padding:28px 36px 60px}body.stu .sidefoot,body.stu #botb,body.stu #bot{display:none!important}@media (max-width:700px){#stuv{padding:18px 16px 40px}}#stuv .stuhd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.stugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.stucard{text-align:left;background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:12px;padding:16px;cursor:pointer;font:inherit;color:inherit}
+.stucard:hover{border-color:#e8251a}.stucard b{display:block;font-size:16px;margin-bottom:6px}.stucard small{color:var(--mute,#666)}
+.stutabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}.stutabs button{border:1px solid var(--line,#ddd);background:none;border-radius:20px;padding:6px 14px;font:inherit;cursor:pointer}.stutabs button.on{background:#0d0f11;color:#fff;border-color:#0d0f11}
+.stulist{list-style:none;padding:0;margin:0}.stulist li{border-bottom:1px solid var(--line,#eee);padding:10px 0}.stulist button.lk{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;font-weight:600}.stulist button.lk:hover{color:#e8251a}
+.stuq{background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:12px;padding:16px;margin:10px 0}
+.stutimer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.stutimer .clock{font:600 22px/1 ui-monospace,monospace;min-width:90px}.stutimer .clock.late{color:#e8251a}
+#stuv textarea.stuans{width:100%;min-height:320px;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line,#ccc)}
+.stuacts details{border-bottom:1px solid var(--line,#eee);padding:8px 0}.stuacts summary{cursor:pointer;font-weight:600}.stuacts .secs{columns:2;font-size:14px;margin-top:6px}.stuacts .secs button{display:block;background:none;border:0;padding:2px 0;text-align:left;font:inherit;cursor:pointer;color:inherit}.stuacts .secs button:hover{color:#e8251a}
+.sref{border:1px solid var(--line,#ccc);background:none;border-radius:6px;padding:0 5px;font:inherit;font-size:12px;cursor:pointer}
+.draftb{background:#f5c542;color:#000;border-radius:6px;padding:1px 6px;font-size:12px;margin-left:6px}
+@media (max-width:700px){.stuacts .secs{columns:1}}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
 .modal.on{display:flex}
 .modal form{background:var(--bg);border-radius:14px;padding:24px;width:min(520px,100%);display:flex;flex-direction:column;gap:14px;max-height:100%;overflow:auto}
@@ -340,10 +355,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="mpick"><label for="msel">Matter</label><select id="msel"></select><button id="newm" type="button">New matter</button></div>
   <nav id="nav"></nav>
   <span id="radarslot" hidden></span><div class="radar" id="radar" hidden><div class="rhd"><span>Watch radar</span><small id="radn"></small></div><button type="button" class="rdisc" id="rdisc" aria-label="Open What's new: the legal updates LEXORA Watch has found"><svg id="rsvg" viewBox="-100 -100 200 200" aria-hidden="true"></svg><span class="rsweep"></span></button><div class="rleg" id="rleg"></div><div class="rkey"><span><i class="kv"></i>Checked</span><span><i class="ku"></i>Unverified</span></div></div>
-  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="dyb">Court diary<b id="dyn" class="wbadge" hidden></b><b id="dyna" class="wbadge wamb" hidden></b></button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="plb">Pleadings check</button><button type="button" id="cob">Company filings<b id="cobn" class="wbadge" hidden></b></button><button type="button" id="cfb" data-cfopen="new">Conflict check</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="updb">LEXORA updates<b id="updn" class="wbadge" hidden>New</b></button><button type="button" id="watchb" hidden><span class="rmini" aria-hidden="true"></span>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
+  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="dyb">Court diary<b id="dyn" class="wbadge" hidden></b><b id="dyna" class="wbadge wamb" hidden></b></button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="plb">Pleadings check</button><button type="button" id="cob">Company filings<b id="cobn" class="wbadge" hidden></b></button><button type="button" id="cfb" data-cfopen="new">Conflict check</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="stub" hidden>Student section</button><button type="button" id="updb">LEXORA updates<b id="updn" class="wbadge" hidden>New</b></button><button type="button" id="watchb" hidden><span class="rmini" aria-hidden="true"></span>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
   <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm's own API key, only when you analyse or ask.</span> Always check findings against the source.</div>
 </aside>
 <main>
+  <section id="stuv" hidden></section>
   <div class="top">
     <span class="pill" id="mtag">Matter</span>
     <h1 id="mname" style="margin-top:8px">Loading…</h1>
@@ -866,10 +882,10 @@ async function sbc(){if(sb)return sb;await loadSupa();sb=supabase.createClient(S
 const accCache=v=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('lexora-acc')||'null');if(v)localStorage.setItem('lexora-acc',JSON.stringify(v));else localStorage.removeItem('lexora-acc')}catch(e){return null}};
 /* usage counts for the firm's administrator: the tool used and the day, never any content */
 function useLog(k){try{if(!HOSTED||!SUPA||!ACC||!ACC.firm_id||ACC.offline)return;sbc().then(c=>c.rpc('log_use',{k})).then(()=>{},()=>{})}catch(e){}}
-async function refreshAccess(){const c=await sbc();const {data:{session}}=await c.auth.getSession();if(!session){ACC=null;accCache(null);return null}
+async function refreshAccess(){const c=await sbc();const {data:{session}}=await c.auth.getSession();if(!session){ACC=null;accCache(null);stuSet(null,sbc);return null}
  try{await c.rpc('claim_invite');const {data,error}=await c.rpc('my_access');if(error)throw error;ACC={...(data||{}),email:session.user.email,uname:session.user.user_metadata&&session.user.user_metadata.name};accCache({firm:ACC.firm,expires:ACC.expires,active:ACC.active,email:ACC.email,role:ACC.role,owner:ACC.owner,plan:ACC.plan});if(ACC.firm_id&&localStorage.getItem('lexora-use-day')!==todayS()){localStorage.setItem('lexora-use-day',todayS());useLog('open')}}
  catch(e){const k=accCache();ACC=k&&k.email===session.user.email?{...k,offline:true}:{email:session.user.email,offline:true}}
- return ACC}
+ stuSet(ACC,sbc);return ACC}
 const accessOk=()=>!!(ACC&&ACC.firm&&(ACC.offline?ACC.expires>=todayS():ACC.active));
 function accessMsg(){if(!ACC)return'Sign in to your LEXORA account to connect your firm\'s AI.';
  if(!ACC.firm)return ACC.owner?'You are signed in as the LEXORA owner, but you are not a member of a firm. Add yourself to a firm on the admin page to use the AI features.':'Your email is not on any firm\'s list yet. Ask your firm\'s LEXORA administrator to add '+ACC.email+', then sign in again.';
@@ -4643,6 +4659,97 @@ $('#fbcancel').addEventListener('click',()=>$('#fbm').classList.remove('on'));
 $('#fbm').addEventListener('click',e=>{if(e.target.id==='fbm')$('#fbm').classList.remove('on')});
 $('#fbcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(fbText());$('#fbcopy').textContent='Copied'}catch(e){$('#fbcopy').textContent='Copy not allowed here'}setTimeout(()=>$('#fbcopy').textContent='Copy',2000)});
 ['#fbmail','#fbwa'].forEach(s=>$(s).addEventListener('click',()=>setTimeout(()=>{$('#fbm').classList.remove('on');fbReset()},400)));
+/* ---------- Student section: only for signed-in students on a current Student plan (and the owner, to preview).
+   Past questions, model answers and notes live in Supabase (study_items) and are readable only by students and the owner.
+   The student's own answers stay in this browser. ---------- */
+var STU={acc:null,sbc:null,on:false,items:{},view:{k:'home'},timer:null};
+const STU_C=[
+ {k:'interp',n:'Interpretation',acts:/Interpretation Act|Constitution of the Republic/,cases:c=>/interpret/i.test(c[0]+' '+c[1]+' '+(c[4]||''))},
+ {k:'company',n:'Company and Commercial Practice',acts:/Companies Act|Incorporated Private Partnerships|Corporate Insolvency|Contracts Act|Bills of Exchange|Sale of Goods|Auction Sales|Investment Promotion|Free Zones|Banks and Specialised/,cases:c=>/compan|contract|commercial/i.test(c[2])},
+ {k:'adr',n:'Alternative Dispute Resolution',acts:/Alternative Dispute Resolution/,cases:c=>/arbitrat|mediat|alternative dispute/i.test(c[0]+' '+c[1]+' '+(c[4]||''))},
+ {k:'advocacy',n:'Advocacy and Legal Ethics',acts:/Legal Profession|Evidence Act/,cases:c=>/legal profession|ethic/i.test(c[2])},
+ {k:'civil',n:'Civil Procedure and Evidence',acts:/Courts Act|Civil Procedure|Supreme Court Rules|Court of Appeal Rules|District Court Rules|Award of Interest|Limitation Act|Evidence Act|State Proceedings/,cases:c=>/civil procedure/i.test(c[2])},
+ {k:'criminal',n:'Criminal Law and Procedure',acts:/Criminal Offences|Criminal and Other Offences|Juvenile Justice|Economic and Organised|Anti-Money|Evidence Act/,cases:c=>/criminal/i.test(c[2])},
+ {k:'family',n:'Family Law and Succession',acts:/Children's|Domestic Violence|Matrimonial Causes/,cases:c=>/family|succession/i.test(c[2])},
+ {k:'land',n:'Land, Conveyancing and Drafting',acts:/^Land Act|Rent Act|Land Use and Spatial|Stool Lands|Stamp Duty/,cases:c=>/land/i.test(c[2])}];
+const stuCourse=k=>STU_C.find(c=>c.k===k);
+const stuActs=c=>LAW.acts.map((a,i)=>[a,i]).filter(([a])=>c.acts.test(a[0])).map(([,i])=>i);
+const stuCases=c=>LAW.c.map((x,i)=>[x,i]).filter(([x])=>c.cases(x)).map(([,i])=>i);
+function stuSet(acc,sbc){STU.acc=acc;STU.sbc=sbc;const can=!!(acc&&(acc.plan==='student'||acc.owner));$('#stub').hidden=!can;
+ const on=!!(acc&&acc.plan==='student');if(on!==STU.on){STU.on=on;document.body.classList.toggle('stu',on);if(on){STU.sub=$('#sub').textContent;$('#sub').textContent='Student'}else if(STU.sub)$('#sub').textContent=STU.sub;if(on){try{localStorage.setItem('lexora-welcome','1')}catch(e){}$('#welcome').classList.remove('on');STU.view={k:'home'};stuRender()}else $('#stuv').hidden=true}}
+function stuOpen(){STU.view={k:'home'};if(!STU.on){document.body.classList.add('stu');STU.preview=true}stuRender();window.scrollTo(0,0)}
+function stuClose(){if(STU.on)return;STU.preview=false;document.body.classList.remove('stu');stuStop()}
+async function stuLoad(k,force){if(STU.items[k]&&!force)return STU.items[k];const c=await STU.sbc();const {data,error}=await c.from('study_items').select('*').eq('course',k).order('year',{ascending:false}).order('number');
+ if(error)throw error;return STU.items[k]=data||[]}
+const stuAns=id=>{try{return localStorage.getItem('lexora-stu-a-'+id)||''}catch(e){return''}};
+function stuStop(){if(STU.timer){clearInterval(STU.timer.h);STU.timer=null}}
+const stuMs=ms=>{const neg=ms<0,t=Math.abs(Math.round(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(neg?'+':'')+(h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(s).padStart(2,'0')};
+function stuHead(title,sub,back){return `<div class="stuhd"><div>${back?`<button type="button" class="btn ghost sm" data-stu="${back}">← Back</button>`:''}<p class="kick" style="margin:10px 0 2px">Student section</p><h1 style="margin:0">${esc(title)}</h1>${sub?`<p class="note" style="margin:6px 0 0">${sub}</p>`:''}</div>${STU.preview?'<button type="button" class="btn ghost sm" data-stu="close">Close preview</button>':''}</div>`}
+function stuStatus(){const a=STU.acc;if(!a||a.owner&&a.plan!=='student')return'';if(a.plan==='student'&&!(a.offline?a.expires>=todayS():a.active))return`<div class="err" style="margin-bottom:12px">Your Student plan ended on ${esc(fmtD(a.expires,true))}. Past questions are hidden until you renew. Write to info@asklexora.com.</div>`;return''}
+async function stuRender(){const v=STU.view,el=$('#stuv');el.hidden=false;stuStop();
+ if(v.k==='home'){el.innerHTML=stuHead('Your courses','Past questions with model answers, practice under exam time, and the Acts and cases for each course. Open a course to begin.')+stuStatus()+
+  `<div class="stugrid">${STU_C.map(c=>`<button type="button" class="stucard" data-course="${c.k}"><b>${esc(c.n)}</b><small>${stuActs(c).length} Acts and rules · ${stuCases(c).length} cases</small></button>`).join('')}</div>
+  <p class="note" style="margin-top:16px">Use <b>Research</b> (bottom left) to search the whole library, and <b>What's new</b> for new Acts, Bills and rules.</p>`;return}
+ const c=stuCourse(v.c);if(!c){STU.view={k:'home'};return stuRender()}
+ if(v.k==='course'){const tab=v.tab||'q';
+  el.innerHTML=stuHead(c.n,'',`home`)+stuStatus()+`<div class="stutabs">${[['q','Past questions'],['n','Notes'],['l','Acts and rules'],['c','Cases'],['s','Search']].map(([t,l])=>`<button type="button" data-stab="${t}" class="${t===tab?'on':''}">${l}</button>`).join('')}</div><div id="stub2"></div>`;
+  const w=$('#stub2');
+  if(tab==='l'){w.innerHTML=`<div class="stuacts">${stuActs(c).map(ai=>{const a=LAW.acts[ai],secs=LAW.s.filter(x=>x[0]===ai);return `<details><summary>${esc(a[0])} ${typeof curBadge==='function'?curBadge(ai):''}</summary><div class="secs">${secs.map(x=>`<button type="button" data-src="l:${ai}:${esc(x[1])}">${esc(x[1])}${x[2]?' — '+esc(x[2]):''}</button>`).join('')||'<p class="note">No sections listed.</p>'}</div></details>`}).join('')||'<p class="note">No Acts for this course in the library yet.</p>'}</div>`;return}
+  if(tab==='c'){const cs=stuCases(c);w.innerHTML=cs.length?`<ul class="stulist">${cs.map(i=>`<li><button type="button" class="lk" data-src="c:${i}">${esc(LAW.c[i][0])}</button><div class="note" style="margin-top:3px">${esc(String(LAW.c[i][1]||'').slice(0,220))}</div></li>`).join('')}</ul><p class="note">Open a case and click <b>Write a case brief</b> for a one-page brief.</p>`:'<p class="note">No cases for this course in the library yet.</p>';return}
+  if(tab==='s'){w.innerHTML=`<div class="row" style="gap:8px"><input id="stusq" class="grow" placeholder="Search this course's Acts and cases, e.g. setting aside an arbitral award" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--line,#ccc);font:inherit"><button type="button" class="btn red" id="stusgo">Search</button></div><div id="stusr" style="margin-top:12px"></div>`;
+   const go=async()=>{const q=$('#stusq').value.trim();if(!q)return;const out=$('#stusr');out.innerHTML='<p class="note">Searching…</p>';try{await loadRIX(()=>{})}catch(e){}
+    const acts=new Set(stuActs(c)),cas=new Set(stuCases(c));let hits=[];try{hits=rSearch(q,'').hits}catch(e){}
+    const seen=new Set(),rows=[];for(const [,d] of hits){const k=rk(d);if(k==='law'&&!acts.has(d.ai)||k==='case'&&!cas.has(d.i)||k!=='law'&&k!=='case')continue;const key=rKey(d);if(seen.has(key))continue;seen.add(key);rows.push(`<li><button type="button" class="lk" data-src="${esc(key)}">${esc(rLabel(d))}</button><div class="note" style="margin-top:3px">${snip(d.body||'',qWords(q))}</div></li>`);if(rows.length>=25)break}
+    out.innerHTML=rows.length?`<ul class="stulist">${rows.join('')}</ul>`:'<p class="note">Nothing found in this course. Try other words, or use Research for the whole library.</p>'};
+   $('#stusgo').onclick=go;$('#stusq').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};$('#stusq').focus();return}
+  w.innerHTML='<p class="note">Loading…</p>';let items;try{items=await stuLoad(c.k)}catch(e){w.innerHTML=`<p class="note">${/study_items|relation|schema/i.test(e.message||'')?'Past questions are not switched on yet. They will appear here soon.':'Could not load: '+esc(e.message||String(e))}</p>`;return}
+  const list=items.filter(x=>x.kind===(tab==='n'?'note':'question'));
+  if(tab==='n'){w.innerHTML=list.length?list.map(x=>`<div class="stuq"><h3 style="margin:0 0 6px">${esc(x.title||'Note')}${x.status!=='published'?'<span class="draftb">Draft</span>':''}</h3>${md(x.body)}</div>`).join(''):'<p class="note">No notes for this course yet.</p>';return}
+  w.innerHTML=list.length?`<ul class="stulist">${list.map(x=>`<li><button type="button" class="lk" data-q="${x.id}">${esc(x.source||'Past question')}${x.year?' '+x.year:''}${x.number?', question '+esc(x.number):''}</button>${x.status!=='published'?'<span class="draftb">Draft</span>':''}${stuAns(x.id)?' <small class="note">· you have an answer saved</small>':''}<div class="note" style="margin-top:3px">${esc(x.title||String(x.body).replace(/\s+/g,' ').slice(0,180))}</div></li>`).join('')}</ul>`:'<p class="note">No past questions for this course yet. They will appear here as they are added.</p>';return}
+ if(v.k==='q'){const x=(STU.items[c.k]||[]).find(y=>y.id===v.id);if(!x){STU.view={k:'course',c:c.k};return stuRender()}
+  el.innerHTML=stuHead(`${x.source||'Past question'}${x.year?' '+x.year:''}${x.number?', question '+x.number:''}`,esc(c.n),`course:${c.k}`)+
+  `<div class="stuq">${md(x.body)}</div>
+  <div class="stutimer"><span class="clock" id="stuclk">${stuMs((x.minutes||45)*60000)}</span><label class="note">Minutes <input id="stumin" type="number" min="1" max="600" value="${x.minutes||45}" style="width:70px"></label><button type="button" class="btn red sm" id="stustart">Start timer</button><button type="button" class="btn ghost sm" id="sturst">Reset</button></div>
+  <label class="note" for="stuans">Your answer (kept only on this computer)</label>
+  <textarea id="stuans" class="stuans" placeholder="Write your answer here, as you would in the exam.">${esc(stuAns(x.id))}</textarea>
+  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn red" id="stufb">Get feedback on my answer</button>${x.answer?'<button type="button" class="btn ghost" id="stuma">Show model answer</button>':''}<span class="note" id="stust"></span></div>
+  <div id="stufbo"></div><div id="stumao"></div>`;
+  $('#stuans').oninput=e=>{try{localStorage.setItem('lexora-stu-a-'+x.id,e.target.value)}catch(er){}};
+  const clk=$('#stuclk'),draw=()=>{const t=STU.timer;const left=t?t.end-Date.now():(+$('#stumin').value||45)*60000;clk.textContent=stuMs(left);clk.classList.toggle('late',left<0);if(t&&left<0&&!t.rang){t.rang=1;$('#stust').textContent='Time is up. Finish your sentence and stop.'}};
+  $('#stumin').oninput=()=>{if(!STU.timer)draw()};
+  $('#stustart').onclick=()=>{const b=$('#stustart');if(STU.timer&&!STU.timer.paused){STU.timer.left=STU.timer.end-Date.now();STU.timer.paused=1;clearInterval(STU.timer.h);b.textContent='Resume';return}
+   const left=STU.timer?STU.timer.left:(+$('#stumin').value||45)*60000;stuStop();STU.timer={end:Date.now()+left,h:setInterval(draw,500)};b.textContent='Pause';$('#stuans').focus();draw()};
+  $('#sturst').onclick=()=>{stuStop();$('#stustart').textContent='Start timer';$('#stust').textContent='';draw()};
+  if(x.answer)$('#stuma').onclick=()=>{if(STU.timer&&!STU.timer.paused&&!confirm('Your timer is still running. Show the model answer anyway?'))return;$('#stumao').innerHTML=`<div class="stuq"><h3 style="margin:0 0 4px">Model answer</h3><p class="note" style="margin:0 0 8px">An outline of a good answer, checked by the LEXORA team. Check every authority in the library before you rely on it.</p>${md(x.answer)}</div>`;$('#stuma').hidden=true};
+  $('#stufb').onclick=()=>stuFeedback(x,c);return}}
+const R_STU=`You are an experienced examiner helping a Ghanaian law student prepare for the professional law examinations. You will receive an exam question, the student's answer, sometimes a model answer approved by the course team, and numbered extracts from the LEXORA library: [S1], [S2] and so on.
+Rules:
+- Cite law only from the numbered extracts, as [S1], [S2]. You may also refer to authorities named in the approved model answer. Never name any other case, statute or section. If the answer needs law that is not in the extracts, say "look this up in the library" instead of naming it.
+- If the student cites a case or section that is not in the extracts or the model answer, say you could not check it in the library. Do not call it wrong unless the extracts show it is.
+- Judge the answer as an examiner would: issues spotted, law stated accurately, law applied to the facts, conclusion, structure.
+- Be direct and encouraging, in plain English. Do not give a numerical mark.
+Use exactly these headings: ## Overall, ## What you did well, ## What is missing or wrong, ## Law you should use, ## How to write a stronger answer. Keep it under 650 words.`;
+async function stuFeedback(x,c){const ans=$('#stuans').value.trim(),st=$('#stust'),out=$('#stufbo');
+ if(ans.length<60){st.textContent='Write a fuller answer first, then ask for feedback.';return}
+ if(!S){st.innerHTML='';out.innerHTML=`<div class="stuq"><p style="margin:0">Feedback uses your own AI key. Click <b>Connect your AI</b> under Account, or <button type="button" class="btn ghost sm" id="stuapi">connect it now</button>. You can still practise and read the model answer without it.</p></div>`;const b=$('#stuapi');if(b)b.onclick=()=>{try{openApi()}catch(e){}};return}
+ const btn=$('#stufb');btn.disabled=true;STU.ctl=new AbortController();useLog('feedback');
+ try{st.textContent='Finding the law for this question…';await loadRIX(()=>{});
+  const acts=new Set(stuActs(c)),cas=new Set(stuCases(c));let src=pickSources([x.body.slice(0,600),x.body.slice(0,300)+' '+ans.slice(0,300)],'',new Set(),{law:10,case:5,up:0,kn:0,chars:40000});
+  const inC=src.filter(s=>s.k==='law'?acts.has(s.ai):s.k==='case'?cas.has(s.i):false);if(inC.length>=3)src=inC;src=src.slice(0,12);
+  const msg=`EXAM QUESTION (${c.n}):\n${x.body}\n\nSTUDENT'S ANSWER:\n${ans.slice(0,20000)}\n\n${x.answer?'APPROVED MODEL ANSWER:\n'+x.answer.slice(0,12000)+'\n\n':''}LIBRARY EXTRACTS:\n${srcBlock(src,0)}`;
+  st.textContent='Reading your answer. This takes about a minute…';
+  const draw=t=>{out.innerHTML=`<div class="stuq"><h3 style="margin:0 0 4px">Feedback</h3><p class="note" style="margin:0 0 8px">From LEXORA, using the library extracts listed below. It is practice guidance, not a mark.</p>${md(t).replace(/\[S(\d+)\]/g,(m,n)=>{const s=src[+n-1];return s?`<button type="button" class="sref" data-src="${esc(s.key)}" title="${esc(s.label)}">S${n}</button>`:m})}<details style="margin-top:10px"><summary class="note">Library extracts used (${src.length})</summary><ol>${src.map(s=>`<li><button type="button" class="sref" data-src="${esc(s.key)}">${esc(s.label)}</button></li>`).join('')}</ol></details></div>`};
+  const {text}=await S([{role:'user',content:R_STU},{role:'assistant',content:'Understood. I will judge the answer as an examiner and cite only the numbered extracts or the approved model answer.'},{role:'user',content:msg}],{signal:STU.ctl.signal,modelTier:'complex',onText:({text})=>draw(text)});
+  draw(text);st.textContent='Done. Click a source number such as S1 to read the law.'}
+ catch(e){st.textContent=errText(e)}finally{btn.disabled=false;STU.ctl=null}}
+$('#stuv').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.course){STU.view={k:'course',c:t.dataset.course,tab:'q'};useLog('study');stuRender();window.scrollTo(0,0);return}
+ if(t.dataset.stab){STU.view={...STU.view,tab:t.dataset.stab};stuRender();return}
+ if(t.dataset.q){STU.view={k:'q',c:STU.view.c,id:t.dataset.q};stuRender();window.scrollTo(0,0);return}
+ if(t.dataset.src){openSrc(t.dataset.src);return}
+ const d=t.dataset.stu;if(!d)return;if(d==='close'){stuClose();return}if(d==='home'){STU.view={k:'home'};stuRender();return}
+ if(d.startsWith('course:')){STU.view={k:'course',c:d.slice(7),tab:'q'};stuRender();return}});
+$('#stub').addEventListener('click',stuOpen);
 /* ---------- LEXORA updates: one entry a month, newest first. Shown once to returning users. ---------- */
 const UPD=[{id:'2026-12',when:'December 2026',items:[
  ['Tax advice notes','In a tax, advisory, corporate or land title matter, open <b>Tax advice</b>. LEXORA writes an advice note on the tax question you ask, citing only the tax Acts and cases in its library, and lists the points to check.'],
