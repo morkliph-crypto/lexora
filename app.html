@@ -163,6 +163,7 @@ mark{background:var(--redbg);color:inherit;padding:0 2px;border-radius:3px}
 .ocrchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ocrchips .chip{background:#ffe9a8;color:#3d2c00}
 @media(max-width:760px){.ocrgrid{grid-template-columns:minmax(0,1fr)}.ocrimg{max-height:42vh}.ocrtext{min-height:34vh}}
 .x{border:1px solid var(--line);background:var(--bg);border-radius:8px;width:44px;height:44px;font-size:22px;line-height:1;flex:none}
+.upd{max-height:86vh;overflow:auto}.updw{font-size:15px;margin:14px 0 6px;color:var(--mute,#666)}.updi{margin:0;padding-left:18px}.updi li{margin:0 0 10px}.updi p{margin:2px 0 0;font-size:14.5px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
 .modal.on{display:flex}
 .modal form{background:var(--bg);border-radius:14px;padding:24px;width:min(520px,100%);display:flex;flex-direction:column;gap:14px;max-height:100%;overflow:auto}
@@ -339,7 +340,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="mpick"><label for="msel">Matter</label><select id="msel"></select><button id="newm" type="button">New matter</button></div>
   <nav id="nav"></nav>
   <span id="radarslot" hidden></span><div class="radar" id="radar" hidden><div class="rhd"><span>Watch radar</span><small id="radn"></small></div><button type="button" class="rdisc" id="rdisc" aria-label="Open What's new: the legal updates LEXORA Watch has found"><svg id="rsvg" viewBox="-100 -100 200 200" aria-hidden="true"></svg><span class="rsweep"></span></button><div class="rleg" id="rleg"></div><div class="rkey"><span><i class="kv"></i>Checked</span><span><i class="ku"></i>Unverified</span></div></div>
-  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="dyb">Court diary<b id="dyn" class="wbadge" hidden></b><b id="dyna" class="wbadge wamb" hidden></b></button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="plb">Pleadings check</button><button type="button" id="cob">Company filings<b id="cobn" class="wbadge" hidden></b></button><button type="button" id="cfb" data-cfopen="new">Conflict check</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="watchb" hidden><span class="rmini" aria-hidden="true"></span>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
+  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="dyb">Court diary<b id="dyn" class="wbadge" hidden></b><b id="dyna" class="wbadge wamb" hidden></b></button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="plb">Pleadings check</button><button type="button" id="cob">Company filings<b id="cobn" class="wbadge" hidden></b></button><button type="button" id="cfb" data-cfopen="new">Conflict check</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="updb">LEXORA updates<b id="updn" class="wbadge" hidden>New</b></button><button type="button" id="watchb" hidden><span class="rmini" aria-hidden="true"></span>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
   <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm's own API key, only when you analyse or ask.</span> Always check findings against the source.</div>
 </aside>
 <main>
@@ -525,6 +526,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="body" id="dbody"></div>
 </div>
 
+<div class="modal" id="updm" role="dialog" aria-modal="true" aria-labelledby="updh"><form class="wel upd" onsubmit="return false">
+  <p class="kick">What we've changed</p>
+  <h2 id="updh">LEXORA updates</h2>
+  <div id="updl"></div>
+  <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:14px"><button type="button" class="btn ghost" id="updfb">Tell us what you think</button><button type="button" class="btn red" id="updok">Got it</button></div>
+ </form></div>
 <div class="modal" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welh"><form class="wel" id="welf">
   <p class="kick">Pilot version</p>
   <h2 id="welh">Welcome to LEXORA</h2>
@@ -4636,7 +4643,23 @@ $('#fbcancel').addEventListener('click',()=>$('#fbm').classList.remove('on'));
 $('#fbm').addEventListener('click',e=>{if(e.target.id==='fbm')$('#fbm').classList.remove('on')});
 $('#fbcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(fbText());$('#fbcopy').textContent='Copied'}catch(e){$('#fbcopy').textContent='Copy not allowed here'}setTimeout(()=>$('#fbcopy').textContent='Copy',2000)});
 ['#fbmail','#fbwa'].forEach(s=>$(s).addEventListener('click',()=>setTimeout(()=>{$('#fbm').classList.remove('on');fbReset()},400)));
-try{if(!localStorage.getItem('lexora-welcome'))openWel()}catch(e){openWel()}
+/* ---------- LEXORA updates: one entry a month, newest first. Shown once to returning users. ---------- */
+const UPD=[{id:'2026-12',when:'December 2026',items:[
+ ['Tax advice notes','In a tax, advisory, corporate or land title matter, open <b>Tax advice</b>. LEXORA writes an advice note on the tax question you ask, citing only the tax Acts and cases in its library, and lists the points to check.'],
+ ['Tax on the deal and the tax calendar','<b>Tax on the deal</b> works out the tax on a sale of land or shares, a lease, a gift, a divorce settlement or an inheritance, under the Income Tax, Stamp Duty and VAT Acts. The <b>Tax calendar</b> (advisory and corporate matters) lists a client\'s instalment, return, PAYE, withholding and VAT dates.'],
+ ['Case briefs','Open any case in the library and click <b>Write a case brief</b>. You get the facts, the issues, the decision and the principles on one page. Every quotation is checked against the judgment, and you can save it to Word.'],
+ ['How current is this Act?','Each Act in the library now carries a label, such as <b>Amended copy</b>, <b>Check amendments</b>, <b>Not up to date</b> or <b>Repealed</b>. Sections we know have been amended are marked in red. Check the label before you quote a section.'],
+ ['Firm usage, for administrators','Firm administrators can see under <b>Account</b> which LEXORA tools each lawyer uses. Only counts are kept: never questions, documents or client names.'],
+ ['A plan for law students','Law students can now apply for a Student account, with the library, case reader and Watch. Details are on asklexora.com.']]}];
+function updSeen(){try{return localStorage.getItem('lexora-upd')||''}catch(e){return ''}}
+function updMark(){try{localStorage.setItem('lexora-upd',UPD[0].id)}catch(e){}$('#updn').hidden=true}
+function openUpd(){$('#updl').innerHTML=UPD.map((u,i)=>`<h3 class="updw">${esc(u.when)}</h3><ul class="updi">${u.items.map(([t,d])=>`<li><b>${esc(t)}</b><p>${d}</p></li>`).join('')}</ul>`).join('');$('#updm').classList.add('on');updMark();$('#updok').focus()}
+function closeUpd(){$('#updm').classList.remove('on')}
+$('#updb').addEventListener('click',openUpd);$('#updok').addEventListener('click',closeUpd);
+$('#updm').addEventListener('click',e=>{if(e.target.id==='updm')closeUpd()});
+$('#updfb').addEventListener('click',()=>{closeUpd();openFb()});
+$('#welf').addEventListener('submit',updMark);
+try{if(!localStorage.getItem('lexora-welcome'))openWel();else if(updSeen()!==UPD[0].id){$('#updn').hidden=false;setTimeout(openUpd,600)}}catch(e){openWel()}
 
 /* ---------- start ---------- */
 rHosts().forEach(e=>{rWire(e);citWire(e)});
