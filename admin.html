@@ -43,7 +43,22 @@ details{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;backgr
  </section>
  <section id="notowner" class="card" hidden><h1>Not an owner account</h1><p>You are signed in, but this account has not been made an owner. Run <b>make-me-owner.sql</b> in Supabase with this email, then reload this page.</p><button class="btn ghost" id="out1">Sign out</button></section>
  <section id="app" hidden>
-  <div class="tabs"><button type="button" data-tab="firms" class="on">Firms and subscriptions</button><button type="button" data-tab="watch">LEXORA Watch</button></div>
+  <div class="tabs"><button type="button" data-tab="firms" class="on">Firms and subscriptions</button><button type="button" data-tab="watch">LEXORA Watch</button><button type="button" data-tab="study">Student section</button></div>
+  <div id="tabStudy" hidden>
+   <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><div><h1>Student section</h1><p class="note" style="margin:0">Past questions, model answers and notes. Only students on a current Student plan (and you) can see them, and only once you publish them.</p></div><a class="btn ghost" href="app.html">Open LEXORA</a></div>
+   <div id="smsg"></div>
+   <div class="card"><h2 id="sfh">Add a question or note</h2>
+    <form id="sf" class="row" style="flex-wrap:wrap;gap:10px"><input type="hidden" id="sid">
+     <label>Course<select id="scourse"></select></label><label>Type<select id="skind"><option value="question">Past question</option><option value="note">Course note</option></select></label>
+     <label class="grow">Source<input id="ssource" placeholder="e.g. Ghana School of Law, Part I"></label><label style="width:90px">Year<input id="syear" type="number" min="1950" max="2100"></label><label style="width:90px">Question no.<input id="snum"></label><label style="width:90px">Minutes<input id="smin" type="number" min="0" max="600" value="45"></label>
+     <label style="width:100%">Short title (optional)<input id="stitle" placeholder="e.g. Setting aside an arbitral award"></label>
+     <label style="width:100%">Question, or the note's text<textarea id="sbody" rows="8" required></textarea></label>
+     <label style="width:100%">Model answer (for questions; leave empty if you have not approved one yet)<textarea id="sans" rows="10"></textarea></label>
+     <label>Status<select id="sstat"><option value="draft">Draft (only you see it)</option><option value="published">Published (students see it)</option></select></label>
+     <div class="row" style="gap:8px;align-self:flex-end"><button class="btn red" id="ssave">Save</button><button type="button" class="btn ghost" id="sclear">Clear</button></div></form>
+    <p class="note" style="margin:10px 0 0">Or load a file of questions Claude prepared for you: <input type="file" id="sfile" accept=".json"> They come in as drafts, so you can read each one before you publish it.</p></div>
+   <div class="card"><h2>Questions and notes</h2><div class="row" style="gap:8px;margin-bottom:8px"><label>Show<select id="sfilter"><option value="">All courses</option></select></label></div><div id="slist"><p class="note">Loading…</p></div></div>
+  </div>
   <div id="tabWatch" hidden>
    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><div><h1>LEXORA Watch</h1><p class="note" style="margin:0" id="wsumm">New Acts, instruments, Bills and judgments for every firm with a current subscription.</p></div><a class="btn ghost" href="app.html">Open LEXORA</a></div>
    <div class="card"><h2 id="wfh">Post an update</h2>
@@ -146,8 +161,31 @@ const wf=()=>$('#wf'),wsay=(t,bad)=>{$('#wmsg').innerHTML=`<div class="${bad?'er
 function wInit(){const f=wf();f.kind.innerHTML=Object.entries(WKIND).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
  $('#wareas').innerHTML=AREAS.map(([k,v])=>`<label class="chk"><input type="checkbox" value="${k}">${esc(v)}</label>`).join('');
  $('#wlaws').innerHTML=ACTS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join('');$('#wkeyrow').hidden=!!aiKey()}
-function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#tabFirms').hidden=t!=='firms';$('#tabWatch').hidden=t!=='watch';
- if(t==='watch'&&!wLoaded){wLoaded=true;wInit();wLoad()}try{history.replaceState(null,'',t==='watch'?'#watch':'#')}catch(e){}}
+/* ---------- Student section: past questions, model answers, notes ---------- */
+const SCOURSES={interp:'Interpretation',company:'Company and Commercial Practice',adr:'Alternative Dispute Resolution',advocacy:'Advocacy and Legal Ethics',civil:'Civil Procedure and Evidence',criminal:'Criminal Law and Procedure',family:'Family Law and Succession',land:'Land, Conveyancing and Drafting'};
+let sLoaded=false,SITEMS=[];
+const ssay=(t,bad)=>{$('#smsg').innerHTML=`<div class="${bad?'err':'ok'}">${esc(t)}</div>`;$('#smsg').scrollIntoView({behavior:'smooth',block:'center'});if(!bad)setTimeout(()=>{$('#smsg').innerHTML=''},6000)};
+function sInit(){const o=Object.entries(SCOURSES).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('#scourse').innerHTML=o;$('#sfilter').innerHTML='<option value="">All courses</option>'+o;
+ $('#sfilter').onchange=sDraw;$('#sclear').onclick=sClear;$('#sf').onsubmit=sSave;$('#sfile').onchange=sImport;
+ $('#slist').onclick=async e=>{const b=e.target.closest('button[data-s]');if(!b)return;const x=SITEMS.find(y=>y.id===b.dataset.id);if(!x)return;
+  if(b.dataset.s==='edit'){$('#sid').value=x.id;$('#scourse').value=x.course;$('#skind').value=x.kind;$('#ssource').value=x.source;$('#syear').value=x.year||'';$('#snum').value=x.number;$('#smin').value=x.minutes;$('#stitle').value=x.title;$('#sbody').value=x.body;$('#sans').value=x.answer;$('#sstat').value=x.status;$('#sfh').textContent='Edit';$('#sf').scrollIntoView({behavior:'smooth'});return}
+  if(b.dataset.s==='pub'){const st=x.status==='published'?'draft':'published';const {error}=await sb.from('study_items').update({status:st,updated_at:new Date().toISOString()}).eq('id',x.id);if(error)return ssay('Could not change it: '+error.message,1);ssay(st==='published'?'Published. Students can see it now.':'Unpublished. Students can no longer see it.');return sLoad()}
+  if(b.dataset.s==='del'){if(!confirm('Delete this for good?'))return;const {error}=await sb.from('study_items').delete().eq('id',x.id);if(error)return ssay('Could not delete it: '+error.message,1);ssay('Deleted.');return sLoad()}}}
+function sClear(){$('#sf').reset();$('#sid').value='';$('#smin').value=45;$('#sfh').textContent='Add a question or note'}
+async function sSave(e){e.preventDefault();const id=$('#sid').value,row={course:$('#scourse').value,kind:$('#skind').value,source:$('#ssource').value.trim(),year:+$('#syear').value||null,number:$('#snum').value.trim(),minutes:+$('#smin').value||0,title:$('#stitle').value.trim(),body:$('#sbody').value.trim(),answer:$('#sans').value.trim(),status:$('#sstat').value,updated_at:new Date().toISOString()};
+ if(!row.body)return ssay('Type the question or the note first.',1);
+ const {error}=id?await sb.from('study_items').update(row).eq('id',id):await sb.from('study_items').insert(row);
+ if(error)return ssay((/study_items/.test(error.message)?'The student section is not switched on yet. Run study.sql in Supabase first. ':'Could not save: ')+error.message,1);ssay(id?'Saved your changes.':'Added.');sClear();sLoad()}
+async function sImport(e){const f=e.target.files[0];if(!f)return;let rows;try{rows=JSON.parse(await f.text());if(!Array.isArray(rows))rows=rows.items||[]}catch(er){e.target.value='';return ssay('That file could not be read. Use the .json file Claude gave you.',1)}
+ const ok=rows.filter(x=>x&&SCOURSES[x.course]&&x.body).map(x=>({course:x.course,kind:x.kind==='note'?'note':'question',source:String(x.source||''),year:+x.year||null,number:String(x.number||''),minutes:+x.minutes||45,title:String(x.title||''),body:String(x.body),answer:String(x.answer||''),status:'draft'}));
+ e.target.value='';if(!ok.length)return ssay('No questions found in that file.',1);
+ const {error}=await sb.from('study_items').insert(ok);if(error)return ssay('Could not load them: '+error.message,1);ssay(`Loaded ${ok.length} as drafts. Read each one, then click Publish.`);sLoad()}
+async function sLoad(){const {data,error}=await sb.from('study_items').select('*').order('course').order('year',{ascending:false}).order('number');
+ if(error){$('#slist').innerHTML=`<p class="note">${/study_items/.test(error.message)?'The student section is not switched on yet. Run <b>study.sql</b> in Supabase, then reload this page.':esc(error.message)}</p>`;return}SITEMS=data||[];sDraw()}
+function sDraw(){const f=$('#sfilter').value,xs=SITEMS.filter(x=>!f||x.course===f);
+ $('#slist').innerHTML=xs.length?`<table class="f"><thead><tr><th>Course</th><th>Item</th><th>Model answer</th><th>Status</th><th></th></tr></thead><tbody>${xs.map(x=>`<tr><td>${esc(SCOURSES[x.course]||x.course)}</td><td><b>${x.kind==='note'?'Note: '+esc(x.title||'untitled'):esc(x.source||'Question')+(x.year?' '+x.year:'')+(x.number?', Q'+esc(x.number):'')}</b><div class="note">${esc((x.title&&x.kind!=='note'?x.title+' · ':'')+x.body.replace(/\s+/g,' ').slice(0,120))}</div></td><td>${x.kind==='note'?'':x.answer?'Yes':'<span class="note">Not yet</span>'}</td><td>${x.status==='published'?'Published':'Draft'}</td><td style="white-space:nowrap"><button type="button" class="btn ghost sm" data-s="edit" data-id="${x.id}">Edit</button> <button type="button" class="btn ${x.status==='published'?'ghost':'red'} sm" data-s="pub" data-id="${x.id}">${x.status==='published'?'Unpublish':'Publish'}</button> <button type="button" class="btn ghost sm" data-s="del" data-id="${x.id}">Delete</button></td></tr>`).join('')}</tbody></table>`:'<p class="note">Nothing here yet.</p>'}
+function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#tabFirms').hidden=t!=='firms';$('#tabWatch').hidden=t!=='watch';$('#tabStudy').hidden=t!=='study';if(t==='study'&&!sLoaded){sLoaded=true;sInit();sLoad()}
+ if(t==='watch'&&!wLoaded){wLoaded=true;wInit();wLoad()}try{history.replaceState(null,'',t==='watch'?'#watch':t==='study'?'#study':'#')}catch(e){}}
 async function wLoad(){const {data,error}=await sb.from('updates').select('*').order('pub_date',{ascending:false});
  if(error){$('#wlist').innerHTML=`<div class="err">Could not load the updates: ${esc(error.message)}. If this says the table does not exist, run watch.sql in Supabase first.</div>`;return}W=data;wDraw()}
 function wDraw(){const pub=W.filter(u=>u.status==='published').length,bot=W.filter(u=>u.status==='draft'&&u.origin==='watch').length,hid=W.filter(u=>u.status==='hidden').length,own=W.length-pub-bot-hid;
@@ -216,7 +254,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
  if(t.dataset.wpub){const u=W.find(x=>x.id===t.dataset.wpub);if(t.dataset.to==='published'&&u.origin==='watch'&&!confirm(`Publish "${u.title}" to every firm?\n\nThe automatic Watch drafted this. Publish only if you have checked it against the official text.`))return;const d={status:t.dataset.to,updated_at:new Date().toISOString()};if(t.dataset.to==='published'&&!u.published_at)d.published_at=d.updated_at;const {error}=await sb.from('updates').update(d).eq('id',u.id);if(error)wsay('Could not change it: '+error.message,1);else wsay(t.dataset.to==='published'?'Published.':t.dataset.to==='hidden'?'Hidden. Lawyers no longer see it.':u.origin==='watch'?'Lawyers see it again, marked Unverified.':'Unpublished. Lawyers no longer see it.');return wLoad()}
  if(t.dataset.wdel){const u=W.find(x=>x.id===t.dataset.wdel);if(!confirm(`Delete "${u.title}"? This cannot be undone.`))return;const {error}=await sb.from('updates').delete().eq('id',u.id);if(error)wsay('Could not delete: '+error.message,1);else wsay('Deleted.');return wLoad()}});
 
-start().then(()=>{if(location.hash==='#watch'&&!$('#app').hidden)tab('watch')});
+start().then(()=>{if(!$('#app').hidden&&location.hash==='#watch')tab('watch');if(!$('#app').hidden&&location.hash==='#study')tab('study')});
 </script>
 </body>
 </html>
