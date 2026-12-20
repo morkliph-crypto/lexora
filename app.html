@@ -167,6 +167,7 @@ mark{background:var(--redbg);color:inherit;padding:0 2px;border-radius:3px}
 body.stu #stuv{display:block}body.stu main>*:not(#stuv){display:none!important}
 body.stu .mpick,body.stu #nav,body.stu .sidelinks>button:not(#stub):not(#resb):not(#watchb):not(#updb):not(#acctsb):not(#helpb):not(#fbb){display:none!important}
 #stuv{max-width:1060px;padding:28px 36px 60px}body.stu .sidefoot,body.stu #botb,body.stu #bot{display:none!important}@media (max-width:700px){#stuv{padding:18px 16px 40px}}#stuv .stuhd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.stugh{font-size:15px;margin:18px 0 10px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .stugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .stucard{text-align:left;background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:12px;padding:16px;cursor:pointer;font:inherit;color:inherit}
 .stucard:hover{border-color:#e8251a}.stucard b{display:block;font-size:16px;margin-bottom:6px}.stucard small{color:var(--mute,#666)}
@@ -4849,6 +4850,9 @@ const STU_C=[
  {k:'family',n:'Family Law and Succession',acts:/Children's|Domestic Violence|Matrimonial Causes/,cases:c=>/family|succession/i.test(c[2])},
  {k:'equity',n:'Equity and Trusts',acts:/Limitation Act/,cases:c=>/equit|trust/i.test(c[1]+' '+c[2])},
  {k:'land',n:'Land, Conveyancing and Drafting',acts:/^Land Act|Rent Act|Land Use and Spatial|Stool Lands|Stamp Duty/,cases:c=>/land/i.test(c[2])}];
+// the nine Ghana School of Law courses, then the LLB subjects
+const STU_LLB=['constitutional','contract','tort','equity'];
+const STU_G=[['Ghana School of Law',STU_C.map(c=>c.k).filter(k=>!STU_LLB.includes(k))],['LLB studies',STU_LLB]];
 const stuCourse=k=>STU_C.find(c=>c.k===k);
 const stuActs=c=>LAW.acts.map((a,i)=>[a,i]).filter(([a])=>c.acts.test(a[0])).map(([,i])=>i);
 const stuCases=c=>LAW.c.map((x,i)=>[x,i]).filter(([x])=>c.cases(x)).map(([,i])=>i);
@@ -4869,7 +4873,7 @@ function stuHead(title,sub,back){return `<div class="stuhd"><div>${back?`<button
 function stuStatus(){const a=STU.acc;if(!a||a.owner&&a.plan!=='student')return'';if(a.plan==='student'&&!(a.offline?a.expires>=todayS():a.active))return`<div class="err" style="margin-bottom:12px">Your Student plan ended on ${esc(fmtD(a.expires,true))}. Past questions are hidden until you renew. Write to info@asklexora.com.</div>`;return''}
 async function stuRender(){const v=STU.view,el=$('#stuv');el.hidden=false;stuStop();
  if(v.k==='home'){el.innerHTML=stuHead('Your courses','Past questions with model answers, practice under exam time, and the Acts and cases for each course. Open a course to begin.')+stuStatus()+
-  `<div class="stugrid">${STU_C.map(c=>`<button type="button" class="stucard" data-course="${c.k}"><b>${esc(c.n)}</b><small>${stuActs(c).length} Acts and rules · ${stuCases(c).length} cases</small></button>`).join('')}</div>
+  STU_G.map(([h,ks])=>`<h3 class="stugh">${esc(h)}</h3><div class="stugrid">${STU_C.filter(c=>ks.includes(c.k)).map(c=>`<button type="button" class="stucard" data-course="${c.k}"><b>${esc(c.n)}</b><small>${(n=>n+(n===1?' Act or rule':' Acts and rules'))(stuActs(c).length)} · ${(n=>n+(n===1?' case':' cases'))(stuCases(c).length)}</small></button>`).join('')}</div>`).join('')+`
   <p class="note" style="margin-top:16px">Use <b>Research</b> (bottom left) to search the whole library, and <b>What's new</b> for new Acts, Bills and rules.</p>`;return}
  const c=stuCourse(v.c);if(!c){STU.view={k:'home'};return stuRender()}
  if(v.k==='course'){const tab=v.tab||'q';
