@@ -4473,26 +4473,34 @@ const DFMT=`FORMAT (follow exactly; the Word export reads these marks):
 - Put anything the lawyer must supply in square brackets, like [Suit No.] or [address of the Defendant].
 - Where a statement comes from a case-file document, you may add its tag, like [D03], after the sentence; LEXORA removes these tags from the Word file.
 After the document, write a line with exactly "=== NOTES ===", then a short bulleted list for the lawyer: blanks still to fill, every point to verify (each rule or section relied on and any formal requirement you were not sure of), and any assumption you made.`;
-function draftRules(t){return `You are an experienced Ghanaian lawyer drafting a ${t.n} for a colleague.
+function draftRules(t,tagged){return `You are an experienced Ghanaian lawyer drafting a ${t.n} for a colleague.
 RULES:
-- Use only facts from the matter information, the case-file excerpts, the confirmed details and the instructions below. Never invent a name, date, amount, address, document or event: use a [placeholder] instead.
-- Cite statutes and rules only from the library extracts below, by section, order or rule. If the draft needs a provision that is not in the extracts, write [VERIFY: describe the provision] and list it in the notes. Never cite a case unless it appears in the extracts.
+- Use only facts from the matter information, the case-file excerpts, the confirmed details and the instructions below. Never invent a name, date, amount, address, document or event: use a [placeholder] instead. Where a fact comes from a case-file document, you may add its tag, like [D03].
+${tagged?`- Law: cite only the numbered library sources [S1], [S2] …. Wherever the document states, relies on or invokes a rule of law (the court's jurisdiction, the rule or section under which an application is brought, a limitation period, a right or duty, a test the court applies), name the authority in the text and put its tag after the sentence, like [S2]. LEXORA removes the tags from the Word file, so the citation itself must be written out.
+- Cite Acts and rules by their short title and section, order or rule as the source gives them. Cite a case by its name and law report citation exactly as the source gives them; if the source gives no law report citation, add [VERIFY citation]. Use cases where this kind of document normally refers to authority, and do not overstate what a case decided.
+- Quote only words that are in the source, exactly, in quotation marks, followed by the tag.
+- Never cite a case, Act, section or rule that is not among the sources. Where the document needs authority you do not have, write [VERIFY: describe the authority needed].`:`- Cite statutes and rules only from the library extracts below, by section, order or rule. If the draft needs a provision that is not in the extracts, write [VERIFY: describe the provision] and list it in the notes. Never cite a case unless it appears in the extracts.`}
 - Follow Ghanaian court practice and conveyancing usage, in British English. ${t.how}
-- Where the extracts do not settle a formal requirement (a form number, a time, a fee, a stamp), use standard Ghanaian practice and flag it in the notes.`}
-async function dContext(t,instr,useFile,precText){
+- Where the sources do not settle a formal requirement (a form number, a time, a fee, a stamp), use standard Ghanaian practice and flag it in the notes.${tagged?'\n- In the notes, list every authority you cited with its tag, and every [VERIFY] point.':''}`}
+// library law for an ordinary draft: Acts, rules and cases, numbered [S1] … so each citation can be checked
+async function dSources(t,instr){try{await loadRIX(()=>{});
+ const base=[instr,M.desc].filter(Boolean).join(' ').slice(0,700);
+ return await pickSources([t.n+' '+(instr||''),t.n+' '+t.f,base||t.n].filter(Boolean),'',new Set(),{law:8,case:6,up:3,kn:2,chars:50000})}catch(e){return null}}
+async function dContext(t,instr,useFile,precText,src){
  const q=t.n+' '+t.f+' '+(instr||'');let lib='';
- try{await loadLib();lib=(await libFind(q,12000)).map(x=>`[${LAW.acts[x.ai][0]} | ${x.ref}${x.title?' — '+x.title:''}]\n${x.body}`).join('\n\n')}catch(e){}
+ if(!src)try{await loadLib();lib=(await libFind(q,12000)).map(x=>`[${LAW.acts[x.ai][0]} | ${x.ref}${x.title?' — '+x.title:''}]\n${x.body}`).join('\n\n')}catch(e){}
  const parts=[];
  if(useFile)parts.push('MATTER INFORMATION AND CASE FILE\n'+matterBrief(q)+(M.analysis&&M.analysis.property?'\nProperty details from the title analysis: '+JSON.stringify(M.analysis.property):'')+'\nDocuments in the file: '+M.docs.map(d=>`${d.id} ${d.title||d.name}${d.kind?' ('+d.kind+')':''}${d.date?' '+d.date:''}`).join('; '));
  else parts.push(`MATTER: ${M.name}. ${matterLine(M)}. We act for: ${M.side}.`);
- parts.push(lib?'LIBRARY EXTRACTS (the only law you may cite)\n'+lib:'LIBRARY EXTRACTS: none found. Cite no law; mark any provision needed as [VERIFY].');
+ if(src)parts.push(src.length?'LIBRARY SOURCES (the only law you may cite, as [S1] …)\n'+srcBlock(src,0):'LIBRARY SOURCES: none found. Cite no law; mark any authority needed as [VERIFY].');
+ else parts.push(lib?'LIBRARY EXTRACTS (the only law you may cite)\n'+lib:'LIBRARY EXTRACTS: none found. Cite no law; mark any provision needed as [VERIFY].');
  if(precText)parts.push('FIRM PRECEDENT: follow its wording, clause order and layout closely, adapting it to this matter. Do not copy details that belong to another client.\n'+precText.slice(0,30000));
  return parts.join('\n\n')}
 function dSplit(t){const m=String(t||'').split(/^\s*=+\s*NOTES\s*=+\s*$/m);return{text:m[0].replace(/\s+$/,''),notes:(m[1]||'').trim()}}
 function draftHtml(t,o){const fm=o&&o.form;return String(t||'').split('\n').map(l=>{let cls='dj',x=l;
   if(/^#\s/.test(x)){cls='dc b';x=x.slice(2)}else if(/^##\s/.test(x)){cls='b';x=x.slice(3)}else if(/^\^\s/.test(x)){cls='dc';x=x.slice(2)}else if(/^>\s/.test(x)){cls='dr';x=x.slice(2)}
   if(!x.trim())return '<p class="dsp"></p>';
-  x=esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');if(o&&o.sub)x=x.replace(/\[((?:[DSA]\d+(?:[,;]\s*)?)+)\]/g,(m,ids)=>ids.match(/[DSA]\d+/g).map(id=>subRef(o,id)).join(''));x=x.replace(/\[(D\d+)\]/g,(m,id)=>docById(id)?`<span class="doc" data-d="${id}">${id}</span>`:m);x=fm?x.replace(new RegExp(FBL.source,'g'),'<mark>$1</mark>'):x.replace(/\[(?!D\d+\])([^\]]{1,120})\]/g,'<mark>[$1]</mark>');
+  x=esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');if(o&&(o.sub||o.src))x=x.replace(/\[((?:[DSA]\d+(?:[,;]\s*)?)+)\]/g,(m,ids)=>ids.match(/[DSA]\d+/g).map(id=>subRef(o,id)).join(''));x=x.replace(/\[(D\d+)\]/g,(m,id)=>docById(id)?`<span class="doc" data-d="${id}">${id}</span>`:m);x=fm?x.replace(new RegExp(FBL.source,'g'),'<mark>$1</mark>'):x.replace(/\[(?!D\d+\])([^\]]{1,120})\]/g,'<mark>[$1]</mark>');
   return `<p class="${cls}">${x}</p>`}).join('')}
 // ---- Word (.docx) without a library: a stored (uncompressed) zip of the minimum WordprocessingML parts.
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -4520,11 +4528,11 @@ function wordFile(t,o){const X=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').r
   ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
   ['word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
   ['word/document.xml',doc],['word/styles.xml',styles]])}
-async function dDownload(d,btn){const name=(d.title||dtype(d.type).n).replace(/[^\w ,()&-]/g,'').trim().slice(0,80)+'.docx',blob=wordFile(d.text,{form:!!d.form,sub:!!d.sub});
+async function dDownload(d,btn){const name=(d.title||dtype(d.type).n).replace(/[^\w ,()&-]/g,'').trim().slice(0,80)+'.docx',blob=wordFile(d.text,{form:!!d.form,sub:!!(d.sub||d.src)});
  if(HOSTED){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);flashBtn(btn,'Word file saved');return}
  if(DLC){try{await DLC.save({filename:name,data:blob});flashBtn(btn,'Word file saved');return}catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited')){flashBtn(btn,'Not saved');return}}}
  flashBtn(btn,'Downloads are off here: use Copy');}
-async function dCopy(d,btn){if(d.sub)d={...d,text:d.text.replace(SUBTAG,''),sub:0};const html=`<div style="font-family:'Times New Roman';font-size:12pt">${draftHtml(d.text.replace(/\s*\[D\d+(?:[,;]\s*D\d+)*\]/g,''),d).replace(/class="dc b"/g,'style="text-align:center;font-weight:bold"').replace(/class="dc"/g,'style="text-align:center"').replace(/class="dr"/g,'style="text-align:right"').replace(/class="b"/g,'style="font-weight:bold"').replace(/class="dj"/g,'style="text-align:justify"').replace(/<mark>/g,'<span style="background:yellow">').replace(/<\/mark>/g,'</span>')}</div>`;
+async function dCopy(d,btn){if(d.sub||d.src)d={...d,text:d.text.replace(SUBTAG,''),sub:0,src:null};const html=`<div style="font-family:'Times New Roman';font-size:12pt">${draftHtml(d.text.replace(/\s*\[D\d+(?:[,;]\s*D\d+)*\]/g,''),d).replace(/class="dc b"/g,'style="text-align:center;font-weight:bold"').replace(/class="dc"/g,'style="text-align:center"').replace(/class="dr"/g,'style="text-align:right"').replace(/class="b"/g,'style="font-weight:bold"').replace(/class="dj"/g,'style="text-align:justify"').replace(/<mark>/g,'<span style="background:yellow">').replace(/<\/mark>/g,'</span>')}</div>`;
  const plain=d.text.replace(/\s*\[D\d+(?:[,;]\s*D\d+)*\]/g,'').replace(/^(#{1,2}|\^|>)\s/gm,'').replace(/\*\*/g,'');
  try{if(window.ClipboardItem&&navigator.clipboard.write)await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);else await navigator.clipboard.writeText(plain);flashBtn(btn,'Copied: paste into Word')}
  catch(e){const p=$('#dprev');if(p){const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r)}flashBtn(btn,'Selected: press Ctrl+C')}}
@@ -4628,7 +4636,7 @@ function renderDrafts(){const el=$('#drw');if(!el||!M)return;const ds=drafts(),p
    ${busy?`<div class="row" style="gap:10px;margin:10px 0"><span class="note" id="dst">${esc(DR.msg||'Drafting…')}</span><button class="btn sm ghost" id="dstop">Stop</button></div>`:''}
    ${DR.tab==='edit'&&!busy?`<textarea id="dedit" class="dedit" spellcheck="true">${esc(d.text)}</textarea><p class="note">Marks: "# " centred bold heading, "## " bold heading, "^ " centred line, "> " right-aligned line, **bold**, [blank to fill]. Changes save as you type.</p>`:`<div class="dpaper" id="dprev">${draftHtml(d.text,d)||'<p class="note">Writing…</p>'}</div>`}
    ${!busy&&d.text?`<form class="ask" id="drf" style="margin-top:14px"><input id="drq" placeholder="Ask for changes, e.g. Add a claim for interest at the bank rate; shorten paragraph 7" aria-label="Ask for changes"><button class="btn">Revise</button></form>`:''}
-   ${d.notes&&!busy?`<div class="card dnotes"><h3>For you to check</h3>${md(d.notes)}</div>`:''}${d.sub&&!busy?subSrcPanel(d):''}
+   ${d.notes&&!busy?`<div class="card dnotes"><h3>For you to check</h3>${md(d.notes)}</div>`:''}${(d.sub||d.src)&&!busy?subSrcPanel(d):''}
    <p class="note">A first draft for you to settle. Check every fact, rule and form against the sources before filing or sending.</p></div>`}
  else if(!M.sample)main+=`<div class="empty"><h3>Draft from this matter</h3><p>Pleadings, motions and affidavits, written submissions, witness statements, letters, opinions, and conveyancing documents. LEXORA fills in what it can from the case file and asks you for the rest.</p><button class="btn red" id="dnew2">Start a draft</button></div>`;
  el.innerHTML=`<div class="dwrap">${list}<div class="dmain">${main}</div></div>`;
@@ -4675,16 +4683,17 @@ async function dWrite(){if(!S){alert0();return}useLog('drafting');const s=DR.set
  drafts().unshift(d);DR.cur=d;DR.stage='edit';DR.tab='preview';DR.busy=true;DR.msg='Gathering the file and the law…';
  if(s.pa&&paOn(M)){d.pa=s.pa;paGet(M).L[s.pa].draft=d.id;try{paRender();addPaCard()}catch(_){}}renderDrafts();
  const p=DR.prep;const det=p?`CONFIRMED DETAILS (from the lawyer; blank means not known, so use a [placeholder]):\n${p.fields.map(f=>`- ${f.label}: ${f.value||'[blank]'}`).join('\n')}${p.answers&&p.answers.length?'\nANSWERS TO QUESTIONS:\n'+p.answers.map(x=>`- ${x.q}: ${x.a||'[no answer: use a placeholder]'}`).join('\n'):''}`:'';
- const prompt=`${draftRules(t)}\n\n${DFMT}\n\nLAWYER'S INSTRUCTIONS: ${s.instr||'(none beyond the document type)'}\n\n${det}\n\n${await dContext(t,s.instr,s.use,prec&&prec.text)}\n\nNow write the complete ${t.n}, then the notes.`;
+ const src=await dSources(t,s.instr);if(src)d.src=src;
+ const prompt=`${draftRules(t,!!src)}\n\n${DFMT}\n\nLAWYER'S INSTRUCTIONS: ${s.instr||'(none beyond the document type)'}\n\n${det}\n\n${await dContext(t,s.instr,s.use,prec&&prec.text,src)}\n\nNow write the complete ${t.n}, then the notes.`;
  await dRun(d,prompt)}
 async function dRevise(q){const d=DR.cur,t=dtype(d.type),prec=allPrecs().find(p=>p.id===d.prec);d.hist.push({text:d.text,notes:d.notes});if(d.hist.length>10)d.hist.shift();
  DR.busy=true;DR.msg='Revising…';renderDrafts();
  if(d.sub){await dRun(d,`${subRules(t)}\n\n${DFMT}\n\nThe lawyer wants this change to the submissions below: ${q}\nMake that change and anything that follows from it, keep everything else as it is, and return the complete revised document, then the notes (list every authority cited with its tag, and every [AUTHORITY NEEDED] and [VERIFY] point).\n\nCURRENT DRAFT:\n${d.text}\n\n${subContext(d.instr+' '+q,d.src||[],d.auth||[],true)}${prec?'\n\nFIRM PRECEDENT (house style only):\n'+prec.text.slice(0,20000):''}`);return}
- const prompt=`${draftRules(t)}\n\n${DFMT}\n\nThe lawyer wants this change to the draft below: ${q}\nMake that change and anything that follows from it, keep everything else as it is, and return the complete revised document, then the notes.\n\nCURRENT DRAFT:\n${d.text}\n\n${await dContext(t,d.instr+' '+q,true,prec&&prec.text)}`;
+ const prompt=`${draftRules(t,!!d.src)}\n\n${DFMT}\n\nThe lawyer wants this change to the draft below: ${q}\nMake that change and anything that follows from it, keep everything else as it is, keep the source tags as they are, and return the complete revised document, then the notes.\n\nCURRENT DRAFT:\n${d.text}\n\n${await dContext(t,d.instr+' '+q,true,prec&&prec.text,d.src)}`;
  await dRun(d,prompt)}
 async function dRun(d,prompt){DR.ctl=new AbortController();const keep={text:d.text,notes:d.notes};DR.msg='Drafting… you can read it as it is written.';renderDrafts();
  try{const {text}=await S(prompt,{modelTier:'complex',signal:DR.ctl.signal,cache:false,onText:({text})=>{const x=dSplit(text);d.text=x.text;const pv=$('#dprev');if(pv&&DR.cur===d)pv.innerHTML=draftHtml(d.text,d)}});
-  const x=dSplit(text);d.text=x.text;d.notes=x.notes;d.at=new Date().toLocaleString();if(d.sub)subCheck(d)}
+  const x=dSplit(text);d.text=x.text;d.notes=x.notes;d.at=new Date().toLocaleString();if(d.sub||d.src)subCheck(d)}
  catch(e){if(keep.text||(d.hist&&d.hist.length)){const h=d.hist.pop();if(h){d.text=h.text;d.notes=h.notes}}else if(!d.text){M.drafts=drafts().filter(x=>x!==d);DR.cur=null;DR.stage='setup'}toast(errText(e));$('#prog').classList.add('on')}
  DR.busy=false;DR.ctl=null;save();renderDrafts()}
 // ---- Written submissions: outline first, then the full draft. Law comes only from the library sources [S#] and the lawyer's own authorities [A#].
@@ -4769,7 +4778,7 @@ function subOutlineUI(){const so=DR.so,n=so.issues.length,t=dtype(DR.setup.type)
  ${so.gaps.length?`<div class="card dnotes"><h3>Gaps LEXORA found</h3><ul>${so.gaps.map(g=>`<li>${esc(g)}</li>`).join('')}</ul><p class="note" style="margin:0">Add a case under "Your own cases" (Back) to fill a gap, or LEXORA will mark it [AUTHORITY NEEDED] in the draft.</p></div>`:''}
  <details class="sosrc"><summary class="note" style="cursor:pointer">Sources LEXORA will use (${so.src.length+so.auth.length})</summary>${subSrcList(so.src,so.auth)}</details>
  <div class="row" style="gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn red" id="sogo">Write the full submissions</button><button type="button" class="btn ghost" id="soback">Back</button></div><p class="note" id="dst"></p></form>`}
-function subSrcPanel(d){const so=d.outline;return `<details class="sosrc card"><summary class="note" style="cursor:pointer">Outline and sources (${(d.src||[]).length+(d.auth||[]).length} sources)</summary>
+function subSrcPanel(d){const so=d.outline;return `<details class="sosrc card"><summary class="note" style="cursor:pointer">${so?'Outline and sources':'Sources cited'} (${(d.src||[]).length+(d.auth||[]).length} sources)</summary>
  ${so?`<ol>${so.issues.map(x=>`<li><b>${esc(x.issue)}</b>${x.points?`<ul>${x.points.split('\n').filter(p=>p.trim()).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ol>`:''}
  ${subSrcList(d.src||[],d.auth||[])}${d.qcheck&&d.qcheck.all?`<p class="note">${d.qcheck.all-d.qcheck.bad} of ${d.qcheck.all} quotations were found word for word in their sources.</p>`:''}</details>`}
 async function subWrite(){if(!S){alert0();return}useLog('drafting');const s=DR.setup,so=DR.so,t=dtype(s.type),prec=allPrecs().find(p=>p.id===s.prec);
