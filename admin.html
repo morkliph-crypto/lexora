@@ -162,7 +162,7 @@ function wInit(){const f=wf();f.kind.innerHTML=Object.entries(WKIND).map(([k,v])
  $('#wareas').innerHTML=AREAS.map(([k,v])=>`<label class="chk"><input type="checkbox" value="${k}">${esc(v)}</label>`).join('');
  $('#wlaws').innerHTML=ACTS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join('');$('#wkeyrow').hidden=!!aiKey()}
 /* ---------- Student section: past questions, model answers, notes ---------- */
-const SCOURSES={interp:'Interpretation',company:'Company and Commercial Practice',adr:'Alternative Dispute Resolution',advocacy:'Advocacy and Legal Ethics',civil:'Civil Procedure and Evidence',criminal:'Criminal Law and Procedure',family:'Family Law and Succession',land:'Land, Conveyancing and Drafting'};
+const SCOURSES={interp:'Interpretation',company:'Company and Commercial Practice',adr:'Alternative Dispute Resolution',advocacy:'Advocacy and Legal Ethics',civil:'Civil Procedure',evidence:'Law of Evidence',criminal:'Criminal Law and Procedure',family:'Family Law and Succession',land:'Land, Conveyancing and Drafting'};
 let sLoaded=false,SITEMS=[];
 const ssay=(t,bad)=>{$('#smsg').innerHTML=`<div class="${bad?'err':'ok'}">${esc(t)}</div>`;$('#smsg').scrollIntoView({behavior:'smooth',block:'center'});if(!bad)setTimeout(()=>{$('#smsg').innerHTML=''},6000)};
 function sInit(){const o=Object.entries(SCOURSES).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('#scourse').innerHTML=o;$('#sfilter').innerHTML='<option value="">All courses</option>'+o;
