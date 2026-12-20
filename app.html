@@ -292,6 +292,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .jcard{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.jcard .kick{display:block;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.jcard b{font-size:17px}
 .limres .big{font:700 24px/1.2 "Inter Tight",Inter,sans-serif;margin:2px 0 6px}.limres h4{margin:14px 0 4px;font-size:14px}.limres ol,.limres ul{margin:0;padding-left:20px;font-size:14px;line-height:1.5}.limres li{margin:2px 0}
 .cqd{border:1px solid var(--line);border-left:3px solid var(--red);border-radius:10px;background:var(--panel);padding:12px 14px;margin-bottom:14px}.cqd .cqh{display:flex;justify-content:space-between;align-items:center;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}.cqd .cqh button{border:0;background:none;color:var(--mute);font-size:18px;line-height:1;cursor:pointer;padding:0 4px}.cqd blockquote{margin:8px 0;font-family:Georgia,serif;font-size:16px;line-height:1.5}.cqd .cqf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.cqd .cqf span{font-size:13.5px;color:var(--mute)}
+.rflt{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px;font-size:14px;color:var(--mute)}.rflt select,.rflt input{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.rflt input{width:5.2em}.rflt label{display:flex;gap:6px;align-items:center}
 .rbar{display:flex;flex-direction:column;gap:10px}.rbar textarea,.rfollow textarea{width:100%;font:inherit;font-size:15.5px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;resize:vertical}
 .rbtns{display:flex;flex-wrap:wrap;gap:8px}.rbtns select{flex:1 1 220px;min-height:44px;min-width:0;max-width:100%}.rmsg{min-height:1.2em;margin:8px 0}
 .rtabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}.rtabs button{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 13px;font:inherit;font-size:14px;cursor:pointer;color:inherit}.rtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -748,6 +749,24 @@ function cqToday(){if(!CQUOTES.length)return null;const n=CQUOTES.length;let k=(
 function cqHidden(){try{return localStorage.getItem('lexora-cq-hide')===String(cqDay())}catch(e){return false}}
 function cqHtml(){const x=cqToday();if(!x||cqHidden()||!LAW.c[x[0]])return '';const c=LAW.c[x[0]];
  return `<div class="cqd" role="note" aria-label="Case quote of the day"><div class="cqh"><span>Case quote of the day</span><button type="button" data-cq="x" aria-label="Hide for today" title="Hide for today">×</button></div><blockquote>“${esc(x[1])}”</blockquote><div class="cqf"><span>${esc(c[0])}</span><span style="display:flex;gap:6px"><button type="button" class="btn sm ghost" data-cq="copy">Copy</button><button type="button" class="btn sm" data-cq="open">Read it in the judgment</button></span></div></div>`}
+// Court and year of each case, for the Research filters. The court comes from the case name, e.g. "(SC)";
+// for older cases named only by law report, from the judgment's own heading (case_courts.json, checked at build).
+const CCOURTS={"10": "hc", "12": "hc", "13": "hc", "62": "hc", "63": "ca", "65": "sc", "86": "hc", "100": "hc", "120": "sc"};
+const CTN={sc:'Supreme Court',ca:'Court of Appeal',hc:'High Court',low:'Circuit and District Courts',for:'Foreign courts'};
+const CMETA=[];
+function cMeta(i){if(CMETA[i])return CMETA[i];const t=LAW.c[i][0];let ct=CCOURTS[i]||'';
+ if(!ct)for(const m of t.matchAll(/\(([^()]*)\)/g)){const x=m[1];
+  if(/^SC\b|^Supreme Court/.test(x))ct='sc';else if(/^CA\b|^Court of Appeal/.test(x))ct='ca';else if(/^HC\b|^High Court/.test(x))ct='hc';
+  else if(/^(DC|CC)\b|^(District|Circuit) Court/.test(x))ct='low';else if(/House of Lords|Privy Council|^English/.test(x))ct='for';if(ct)break}
+ const y=t.match(/[\[(]((?:18|19|20)\d\d)\b/)||t.match(/\b((?:18|19|20)\d\d)\)/);
+ return CMETA[i]={ct,y:y?+y[1]:0}}
+let RCF=null;// the court and year filter in force while a Research search runs
+const rcfOn=s=>!!(s.ct||s.y1||s.y2);
+const rcfOf=s=>rcfOn(s)?{ct:s.ct,y1:+s.y1||0,y2:+s.y2||0}:null;
+function cOk(i,F){const m=cMeta(i);if(F.ct&&m.ct!==F.ct)return false;if((F.y1||F.y2)&&!m.y)return false;if(F.y1&&m.y<F.y1)return false;if(F.y2&&m.y>F.y2)return false;return true}
+function rcfText(s){const F=rcfOf(s);if(!F)return '';const y=F.y1&&F.y2?(F.y1===F.y2?String(F.y1):F.y1+' to '+F.y2):F.y1?'from '+F.y1:F.y2?'up to '+F.y2:'';
+ const noY=(F.y1||F.y2)?LAW.c.filter((c,i)=>!cMeta(i).y).length:0;
+ return `Cases shown: ${esc([F.ct?CTN[F.ct]:'all courts',y].filter(Boolean).join(', '))}. Acts and rules are not filtered.${noY?` ${noY} cases have no year in their name in our library, so a year filter leaves them out.`:''}`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cq]');if(!b)return;const x=cqToday();if(!x)return;
  if(b.dataset.cq==='open'){lastFocus=b;dr.style.zIndex=modalOn()?'40':'';openCase(x[0],x[1])}
  else if(b.dataset.cq==='copy'){const t=`“${x[1]}” (${LAW.c[x[0]][0]})`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy failed'});setTimeout(()=>{b.textContent='Copy'},1800)}
@@ -3582,7 +3601,7 @@ const rdbp=new Promise(res=>{try{const r=indexedDB.open('lexora-r',1);r.onupgrad
 async function ridb(st,mode,fn){const db=await rdbp;if(!db)return null;return new Promise((res,rej)=>{const t=db.transaction(st,mode);const q=fn(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}
 let RNOTES=[],RUPS=[],RIX=null,rixP=null,RCASES=null,CDF=null,RHL=[];
 const rLoaded=(async()=>{try{RNOTES=(await ridb('n','readonly',s=>s.getAll()))||[];RUPS=(await ridb('u','readonly',s=>s.getAll()))||[]}catch(e){}RNOTES.sort((a,b)=>b.at-a.at);RUPS.sort((a,b)=>b.at-a.at)})();
-const RS={};const rst=h=>RS[h]||(RS[h]={q:'',f:'',tab:'res',res:null,note:null,busy:false,msg:''});
+const RS={};const rst=h=>RS[h]||(RS[h]={q:'',f:'',tab:'res',res:null,note:null,busy:false,msg:'',ct:'',y1:'',y2:''});
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function paras(t,size){const out=[];let cur='';for(const p of String(t||'').split(/\n\s*\n/)){if(cur&&cur.length+p.length>size){out.push(cur);cur=''}cur+=(cur?'\n\n':'')+p;while(cur.length>size*1.8){out.push(cur.slice(0,size));cur=cur.slice(size)}}if(cur.trim())out.push(cur);return out}
 function dfAdd(df,tx){for(const w of new Set(tx.split(/[^a-z0-9]+/).map(stem)))df[w]=(df[w]||0)+1}
@@ -3599,7 +3618,7 @@ const rk=d=>d.k||'law';
 /* tax advice: only the tax Acts and the tax cases (plus the lawyer's own uploads and firm knowledge) */
 const TAX_RX=/^(Revenue Administration Act|Value Added Tax Act|Income Tax Act|Stamp Duty Act|Excise Tax Stamp Act)/;let TAXS=null;
 function taxSets(){if(!TAXS)TAXS={a:new Set(LAW.acts.map((a,i)=>TAX_RX.test(a[0])?i:-1).filter(i=>i>=0)),c:new Set(LAW.c.map((c,i)=>/Commissioner-General|\bGRA\b|\bVAT\b|\btax(es)?\b/i.test(c[0]+' '+c[1])?i:-1).filter(i=>i>=0))};return TAXS}
-function rOk(d,f){if(!f)return true;const k=rk(d);if(f==='tax'){const t=taxSets();return k==='law'?t.a.has(d.ai):k==='case'?t.c.has(d.i):true}if(f==='law'||f==='case'||f==='up'||f==='kn')return k===f;if(f[0]==='a')return k==='law'&&String(d.ai)===f.slice(1);return true}
+function rOk(d,f){if(RCF&&rk(d)==='case'&&!cOk(d.i,RCF))return false;if(!f)return true;const k=rk(d);if(f==='tax'){const t=taxSets();return k==='law'?t.a.has(d.ai):k==='case'?t.c.has(d.i):true}if(f==='law'||f==='case'||f==='up'||f==='kn')return k===f;if(f[0]==='a')return k==='law'&&String(d.ai)===f.slice(1);return true}
 function secRef(q){const s=String(q).match(/\b(?:s\.?|sec\.?|section)\s*(\d+[a-z]?)\b/i),o=String(q).match(/\border\s*(\d+)(?:\s*(?:r\.?|rule)\s*(\d+))?/i);return s?{s:'s. '+s[1].toUpperCase()}:o?{o:o[1],r:o[2]}:null}
 function refHit(d,r){const ref=String(d.ref||'');if(r.s)return ref.toLowerCase()===r.s.toLowerCase();if(r.o){const m=ref.match(/^Order\s+(\d+)(?:\s+r\.?\s*(\d+))?/i);return !!m&&m[1]===r.o&&(!r.r||m[2]===r.r)}return false}
 function rSearch(q,f){const ws=qWords(q);if(!ws.length||!RIX)return{ws:[],hits:[]};const idf={};for(const w of ws){const n=rDf(w);if(n)idf[w]=Math.log(1+RIX.N/n)}
@@ -3691,13 +3710,14 @@ function renderRes(h){const el=rHost(h);if(!el)return;const s=rst(h),m=rMat(h);
  const tabs=[['res','Search results'],['note',h==='tax'?'Tax advice note':'Research note'],['hist',`History (${RNOTES.length})`],['ups',`Your uploads (${RUPS.length})`],['cit','Citator']];if(m)tabs.splice(2,0,['saved',`Saved to this matter (${saved})`]);
  el.innerHTML=(h==='gen'?cqHtml():'')+`<div class="rbar"><textarea rows="2" data-r="q" placeholder="${h==='tax'?'Ask the tax question with the facts, e.g. My client, a Ghanaian resident, is selling a house in Accra he has owned for 10 years for GHS 2 million. Is the gain taxable, how much, and is there any exemption?':'Ask a question or type words to search, e.g. Can an employer end a contract without notice?'}" aria-label="Your research question">${esc(s.q)}</textarea>
   <div class="rbtns"><select data-r="f" aria-label="Where to look">${rFilterOpts(s.f)}</select><button type="button" class="btn ghost" data-r="go">Search</button>${s.busy?`<button type="button" class="btn" data-r="stop">Stop</button>`:`<button type="button" class="btn red" data-r="note">${h==='tax'?'Write tax advice note':'Write research note'}</button>`}</div></div>
+  ${/^(law|up|kn|a\d+)$/.test(s.f)?'':`<div class="rflt" role="group" aria-label="Filter cases by court and year"><span>Cases from</span><select data-r="ct" aria-label="Court"><option value="">Any court</option>${Object.entries(CTN).map(([k,n])=>`<option value="${k}"${s.ct===k?' selected':''}>${n}</option>`).join('')}</select><label>Year <input data-r="y1" inputmode="numeric" maxlength="4" placeholder="from" value="${esc(s.y1)}" aria-label="From year"></label><label>to <input data-r="y2" inputmode="numeric" maxlength="4" placeholder="to" value="${esc(s.y2)}" aria-label="To year"></label>${rcfOn(s)?'<button type="button" class="btn sm ghost" data-r="clr">Clear</button>':''}</div>`}
   <p class="note rmsg" role="status">${esc(s.msg)}</p>
   <div class="rtabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" aria-selected="${s.tab===k}" class="${s.tab===k?'on':''}" data-rt="${k}">${l}</button>`).join('')}</div>
   <div class="rbody">${rBody(h)}</div>`}
 function rBody(h){const s=rst(h),m=rMat(h);
  if(s.tab==='res'){if(!s.res)return `<p class="note">Search ${rCounts()}. Type words or a plain-English question. LEXORA looks for the words and their variants in the full text of every provision and judgment${S?', and turns a question into the legal terms a statute or judge would use':''}. ${S?'Click <b>Write research note</b> to have Claude read the closest sources and answer your question, citing each one.':''}</p>`;
-  const {ws,rows}=s.res;if(!rows.length)return '<p class="note">Nothing matched. Try other words, or fewer of them.</p>';
-  return (s.res.also&&s.res.also.length?`<p class="ralso">Your question was also searched as: ${s.res.also.map(esc).join(' · ')}</p>`:'')+`<p class="note">${rows.length>=60?'Top '+rows.length:rows.length} result${rows.length===1?'':'s'}, best first. Click one to read it in full.</p>`+rows.map(([,d])=>{const k=rk(d);return `<div class="rr"><span class="rkind ${k}">${RKT[k]}</span><div><button type="button" class="rlink" data-open="${esc(rKey(d))}">${esc(k==='law'?`${d.ref}${d.title?' — '+d.title:''}`:d.title)}</button><small>${esc(k==='law'?LAW.acts[d.ai][0]:k==='case'?LAW.c[d.i][1]:k==='kn'?'Your firm\'s knowledge':'Added by you')}${k==='law'?curBadge(d.ai)+(secAmend(d.ai,d.ref)?'<span class="curb rep">Section amended</span>':''):''}</small><p class="snip">${snip(d.body,ws)}</p></div></div>`}).join('')}
+  const {ws,rows}=s.res;const fl=rcfOn(s)&&!/^(law|up|kn|a\d+)$/.test(s.f)?`<p class="ralso">${rcfText(s)}</p>`:'';if(!rows.length)return fl+`<p class="note">Nothing matched.${fl?' Try a wider range of years or any court.':' Try other words, or fewer of them.'}</p>`;
+  return fl+(s.res.browse?`<p class="note">${rows.length} case${rows.length===1?'':'s'}, newest first. Type words above to search within them.</p>`:'')+(s.res.also&&s.res.also.length?`<p class="ralso">Your question was also searched as: ${s.res.also.map(esc).join(' · ')}</p>`:'')+(s.res.browse?'':`<p class="note">${rows.length>=60?'Top '+rows.length:rows.length} result${rows.length===1?'':'s'}, best first. Click one to read it in full.</p>`)+rows.map(([,d])=>{const k=rk(d);return `<div class="rr"><span class="rkind ${k}">${RKT[k]}</span><div><button type="button" class="rlink" data-open="${esc(rKey(d))}">${esc(k==='law'?`${d.ref}${d.title?' — '+d.title:''}`:d.title)}</button><small>${esc(k==='law'?LAW.acts[d.ai][0]:k==='case'?LAW.c[d.i][1]:k==='kn'?'Your firm\'s knowledge':'Added by you')}${k==='law'?curBadge(d.ai)+(secAmend(d.ai,d.ref)?'<span class="curb rep">Section amended</span>':''):''}</small>${d.body!=null?`<p class="snip">${snip(d.body,ws)}</p>`:''}</div></div>`}).join('')}
  if(s.tab==='note'&&!s.note&&h==='tax')return `<div class="empty"><h3>No tax advice note yet</h3><p>Type the question above with the facts that matter: who the client is, what is being sold, paid or received, the amounts and the dates. Then click <b>Write tax advice note</b>. Claude reads only the tax Acts and tax cases${m?', together with this matter,':''} and answers: is it taxable, how much, what reliefs or exemptions apply, and what must be filed or paid by when.</p>${S?'':`<p class="note">${esc(HOSTED?errText({code:'no_ai'}):'Tax advice notes need the AI connected.')}</p>`}</div>`;
  if(s.tab==='note')return s.note?noteHtml(h,s.note):`<div class="empty"><h3>No research note yet</h3><p>Type your question above and click <b>Write research note</b>. Claude reads the closest provisions and cases${RUPS.length?' and your uploads':''}${m?', together with this matter,':''} and writes a short note that cites each source.</p></div>`;
  if(s.tab==='hist'){if(!RNOTES.length)return '<p class="note">Your research notes are kept here, on this computer only.</p>';
@@ -3729,11 +3749,14 @@ function rMulti(queries,f){const tot=new Map(),ws=new Set();queries.forEach((q,i
   r.hits.slice(0,600).forEach(([sc,d])=>{const o=tot.get(d);tot.set(d,(o||0)+sc/top*(ix?0.8:1))})});
  return{ws:[...ws],hits:[...tot.entries()].map(([d,sc])=>[sc,d]).sort((a,b)=>b[0]-a[0])}}
 const rExp=new Map();const isQuestion=q=>q.trim().split(/\s+/).length>=5||/\?\s*$/.test(q);
-async function doSearch(h,quiet){const s=rst(h),q=s.q.trim();if(!q){s.res=null;renderRes(h);return}
+async function doSearch(h,quiet){const s=rst(h),q=s.q.trim();const cf=/^(law|up|kn|a\d+)$/.test(s.f)?null:rcfOf(s);
+ if(!q&&cf){const rows=[];LAW.c.forEach((c,i)=>{if(cOk(i,cf)&&(s.f!=='tax'||taxSets().c.has(i)))rows.push([cMeta(i).y,{k:'case',i,title:c[0]}])});
+  rows.sort((a,b)=>b[0]-a[0]||a[1].title.localeCompare(b[1].title));s.res={ws:[],rows,also:[],browse:true};RHL=[];s.tab='res';renderRes(h);return}
+ if(!q){s.res=null;renderRes(h);return}
  if(!RIX){rSet(h,'Loading your library…');try{await loadRIX(t=>rSet(h,t))}catch(e){rSet(h,'The library could not be loaded. Check your connection and try again.');return}rSet(h,'')}
  let also=[];if(!quiet&&S&&isQuestion(q)){if(rExp.has(q))also=rExp.get(q);else{rSet(h,'Working out what to look for…');const m=rMat(h);also=await expandQ(q,m&&m.analysis?m.analysis.summary:'').catch(()=>[]);if(also.length)rExp.set(q,also);rSet(h,'')}}
  await want([q,...also],{also:s.f&&s.f[0]==='a'?[+s.f.slice(1)]:s.f==='tax'?[...taxSets().a]:[],st:t=>rSet(h,t)});rSet(h,'');
- if(s.q.trim()!==q)return;const {ws,hits}=also.length?rMulti([q,...also],s.f):rSearch(q,s.f);s.res={ws,rows:rGroup(hits,70),also};RHL=ws;if(!quiet||s.tab==='res')s.tab='res';renderRes(h)}
+ if(s.q.trim()!==q)return;RCF=cf;let ws,hits;try{({ws,hits}=also.length?rMulti([q,...also],s.f):rSearch(q,s.f))}finally{RCF=null}s.res={ws,rows:rGroup(hits,70),also};RHL=ws;if(!quiet||s.tab==='res')s.tab='res';renderRes(h)}
 let rTimer=null;
 
 const R_TAX=`You are LEXORA's tax assistant for a lawyer in Ghana. Write a tax advice note that answers the lawyer's question about the client's facts. The lawyer will adapt it into advice to the client.
@@ -3759,7 +3782,7 @@ async function runNote(h){const s=rst(h),q=s.q.trim(),m=rMat(h);
  s.busy=true;s.ctl=new AbortController();s.tab='note';renderRes(h);useLog(h==='tax'||s.f==='tax'?'tax':'research');
  try{rSet(h,'Loading your library…');await loadRIX(t=>rSet(h,t));
   rSet(h,'Working out what to look for…');const ctx=m&&m.analysis?m.analysis.summary:'';const ex=await expandQ(q,ctx,s.ctl.signal);
-  rSet(h,'Reading the closest sources…');const src=(await pickSources([q,...ex,...(ctx?[q+' '+ctx.slice(0,300)]:[])],s.f,new Set(),{law:9,case:4,up:4,kn:3,chars:46000}));
+  rSet(h,'Reading the closest sources…');RCF=/^(law|up|kn|a\d+)$/.test(s.f)?null:rcfOf(s);let src;try{src=(await pickSources([q,...ex,...(ctx?[q+' '+ctx.slice(0,300)]:[])],s.f,new Set(),{law:9,case:4,up:4,kn:3,chars:46000}))}finally{RCF=null}
   const n={id:rid(),q,at:Date.now(),f:s.f,kind:h==='tax'||s.f==='tax'?'tax':undefined,matter:m?{id:m.id,name:m.name}:null,brief:m?matterBrief(q):'',src,turns:[{role:'user',q,from:0,to:src.length}]};
   s.note=n;s.live='';renderRes(h);rSet(h,`Claude is reading ${src.length} source${src.length===1?'':'s'} and writing the note. This can take a minute or two…`);
   const {text}=await S(noteMsgs(n),{signal:s.ctl.signal,modelTier:'complex',onText:({text})=>{s.live=text;const b=rHost(h);const a=b&&b.querySelector('.rnote .rtext:last-child');if(a)a.innerHTML=rRender(text,n)}});
@@ -3812,12 +3835,14 @@ function openNoteSrc(n,i){const s=n.src[i-1];if(!s)return;
 function rWire(el){const h=el.dataset.rh;
  el.addEventListener('input',e=>{const t=e.target;if(t.dataset.r==='q'){rst(h).q=t.value;clearTimeout(rTimer);if(RIX&&t.value.trim().length>2)rTimer=setTimeout(()=>{if(rst(h).tab==='res'){doSearch(h,true).then(()=>{const ta=rHost(h).querySelector('[data-r="q"]');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}})}},450)}});
  el.addEventListener('change',e=>{const t=e.target;
-  if(t.dataset.r==='f'){rst(h).f=t.value;if(rst(h).q.trim())doSearch(h)}
+  if(t.dataset.r==='f'){const s=rst(h);s.f=t.value;if(s.q.trim()||rcfOn(s))doSearch(h);else renderRes(h)}
+  if(t.dataset.r==='ct'||t.dataset.r==='y1'||t.dataset.r==='y2'){const s=rst(h),k=t.dataset.r;let v=t.value.trim();if(k!=='ct'){v=v.replace(/\D/g,'').slice(0,4);if(v&&v.length<4){rSet(h,'Type the year in full, e.g. 2015.');return}}s[k]=v;if(s.y1&&s.y2&&+s.y1>+s.y2){[s.y1,s.y2]=[s.y2,s.y1]}doSearch(h)}
   if(t.dataset.r==='upf'&&t.files.length)addUploads(h,[...t.files]);
   if(t.dataset.uren){const u=RUPS.find(x=>x.id===t.dataset.uren);if(u&&t.value.trim()){u.title=t.value.trim();ridb('u','readwrite',s=>s.put(u)).catch(()=>{});RIX=null}}});
  el.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&!e.shiftKey&&(t.dataset.r==='q'||t.dataset.r==='fq')){e.preventDefault();if(t.dataset.r==='q')doSearch(h);else if(!rst(h).busy)runFollow(h)}});
  el.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const s=rst(h),r=b.dataset.r;
   if(b.dataset.rt){rTab(h,b.dataset.rt);return}
+  if(r==='clr'){s.ct='';s.y1='';s.y2='';rSet(h,'');if(s.q.trim())doSearch(h);else{s.res=null;renderRes(h)}return}
   if(r==='go')doSearch(h);if(r==='note'&&!s.busy)runNote(h);if(r==='stop'&&s.ctl)s.ctl.abort();if(r==='follow'&&!s.busy)runFollow(h);
   if(b.dataset.open)openSrc(b.dataset.open,s.res?s.res.ws:qWords(s.q));
   if(b.dataset.sref&&s.note)openNoteSrc(s.note,+b.dataset.sref);
