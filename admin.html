@@ -179,7 +179,10 @@ async function sSave(e){e.preventDefault();const id=$('#sid').value,row={course:
 async function sImport(e){const f=e.target.files[0];if(!f)return;let rows;try{rows=JSON.parse(await f.text());if(!Array.isArray(rows))rows=rows.items||[]}catch(er){e.target.value='';return ssay('That file could not be read. Use the .json file Claude gave you.',1)}
  const ok=rows.filter(x=>x&&SCOURSES[x.course]&&x.body).map(x=>({course:x.course,kind:x.kind==='note'?'note':'question',source:String(x.source||''),year:+x.year||null,number:String(x.number||''),minutes:+x.minutes||45,title:String(x.title||''),body:String(x.body),answer:String(x.answer||''),status:'draft'}));
  e.target.value='';if(!ok.length)return ssay('No questions found in that file.',1);
- const {error}=await sb.from('study_items').insert(ok);if(error)return ssay('Could not load them: '+error.message,1);ssay(`Loaded ${ok.length} as drafts. Read each one, then click Publish.`);sLoad()}
+ // big books go up a few parts at a time, so no single request is too large
+ let done=0;for(let i=0;i<ok.length;i+=3){ssay(`Loading… ${done} of ${ok.length}`);const {error}=await sb.from('study_items').insert(ok.slice(i,i+3));
+  if(error){ssay(`Could not load them: ${error.message}`+(done?` (${done} of ${ok.length} were loaded before the problem; load the rest again only after deleting those, or ask Claude)`:''),1);sLoad();return}done+=Math.min(3,ok.length-i)}
+ ssay(`Loaded ${ok.length} as drafts. Read each one, then click Publish.`);sLoad()}
 async function sLoad(){const {data,error}=await sb.from('study_items').select('*').order('course').order('year',{ascending:false}).order('number');
  if(error){$('#slist').innerHTML=`<p class="note">${/study_items/.test(error.message)?'The student section is not switched on yet. Run <b>study.sql</b> in Supabase, then reload this page.':esc(error.message)}</p>`;return}SITEMS=data||[];sDraw()}
 function sDraw(){const f=$('#sfilter').value,xs=SITEMS.filter(x=>!f||x.course===f);
