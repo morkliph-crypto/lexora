@@ -913,7 +913,7 @@ function acctForm(){const m=acctMode;
   <label class="f">Password<input id="acpw" type="password" autocomplete="${up?'new-password':'current-password'}" ${up?'minlength="8" placeholder="At least 8 characters"':''}></label>
   <p class="err" id="acerr" hidden></p>
   <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">${up?'<span></span>':'<button type="button" class="btn ghost" data-am="forgot">Forgot password?</button>'}<button class="btn red" id="acgo" data-m="${up?'up':'in'}">${up?'Create account':'Sign in'}</button></div>`}
-const USEK={open:'Days active',research:'Research notes',tax:'Tax advice',brief:'Case briefs',documents:'Documents read',ask:'Questions on files',compare:'Comparisons',pleadings:'Pleadings',readiness:'Readiness',land:'Land',preaction:'Pre-action',drafting:'Drafting',strategy:'Strategy',report:'Title reports',knowledge:'Firm knowledge'};
+const USEK={open:'Days active',research:'Research notes',tax:'Tax advice',brief:'Case analyses',documents:'Documents read',ask:'Questions on files',compare:'Comparisons',pleadings:'Pleadings',readiness:'Readiness',land:'Land',preaction:'Pre-action',drafting:'Drafting',strategy:'Strategy',report:'Title reports',knowledge:'Firm knowledge'};
 function useTable(rows,people,days){const since=addD(todayS(),-days+1);rows=rows.filter(r=>r.day>=since);
  const by={},tot={},last={};rows.forEach(r=>{const u=by[r.user_id]||(by[r.user_id]={});const v=r.kind==='open'?1:r.n;u[r.kind]=(u[r.kind]||0)+v;tot[r.kind]=(tot[r.kind]||0)+v;if(!last[r.user_id]||r.day>last[r.user_id])last[r.user_id]=r.day});
  if(!rows.length)return `<p class="note">No use recorded in the last ${days} days.</p>`;const ks=Object.keys(USEK).filter(k=>tot[k]);
@@ -2919,7 +2919,9 @@ $('#dbody').addEventListener('click',e=>{const b=e.target.closest('[data-ochk]')
 const caseCache={};
 async function openCase(i){const c=LAW.c[i];if(!c)return;lastFocus=document.activeElement;
  $('#dmeta').textContent='Case · '+(c[2]||'');$('#dtitle').textContent=c[0];
- const head=`<div class="card" style="margin-bottom:14px"><p style="margin:0">${esc(c[1])}</p></div><p class="note">Judgment text only: the law reporter's headnote, catchwords and notes are left out. Check the official report before you cite it.</p><div class="row" style="margin-bottom:12px">${c[3]?`<button type="button" class="btn sm" id="cbgo">${cbGet(i)?'Case brief':'Write a case brief'}</button>`:''}<button type="button" class="btn ghost sm" data-citcase="${i}">Who cites this case, and how</button></div><div id="cbo">${cbGet(i)?cbHtml(i,cbGet(i)):''}</div>`;
+ const head=`<div class="card" style="margin-bottom:14px"><p style="margin:0">${esc(c[1])}</p></div><p class="note">Judgment text only: the law reporter's headnote, catchwords and notes are left out. Check the official report before you cite it.</p><div class="row" style="margin-bottom:12px;align-items:center">${c[3]?`<div class="seg ctabs"><button type="button" class="on" data-ct="j">Judgment</button><button type="button" data-ct="a">Analysis</button><button type="button" data-ct="q">Ask about this case</button></div>`:''}<button type="button" class="btn ghost sm" data-citcase="${i}">Who cites this case, and how</button></div>`
+  +(c[3]?`<div class="cpane" data-cp="a" hidden><div id="cbo">${cbGet(i)?cbHtml(i,cbGet(i)):''}</div><button type="button" class="btn sm" id="cbgo"${cbGet(i)?' hidden':''}>Write the analysis</button></div>
+  <div class="cpane" data-cp="q" hidden><form id="caf" class="row" style="gap:8px;align-items:flex-start"><textarea id="caq" rows="2" style="flex:1;min-width:220px" placeholder="e.g. What did the court say about the burden of proof?"></textarea><button class="btn sm red" id="cago">Ask</button></form><p class="note" style="margin:6px 0 10px">Answers come only from this judgment, with exact quotations that LEXORA checks.</p><div id="caqo">${caAll(i).map(caHtml).join('')}</div></div>`:'');
  $('#dbody').innerHTML=head+'<div class="paper">Loading…</div>';dr.classList.add('on');$('#dclose').focus();
  let t='';try{if(!caseCache[i]){const r=await fetch(`law/cases/c${i}.json`);if(!r.ok)throw 0;caseCache[i]=(await r.json()).t}t=caseCache[i]}catch(e){}
  if(!dr.classList.contains('on')||$('#dtitle').textContent!==c[0])return;
@@ -2927,9 +2929,9 @@ async function openCase(i){const c=LAW.c[i];if(!c)return;lastFocus=document.acti
  const q=RHL.map(w=>reRx(esc(w))+'\\w*');
  if(t&&q.length){try{const re=new RegExp('\\b('+q.join('|')+')','gi');let first=true;body=body.replace(re,m=>{const h=`<mark${first?' id="hit"':''}>${m}</mark>`;first=false;return h})}catch(e){}}
  const canApply=S&&t&&M&&M.analysis;
- $('#dbody').innerHTML=head+(canApply?`<div class="row" style="margin-bottom:12px"><button class="btn sm" id="capply">How does this case bear on my matter?</button></div><div class="apply" id="capplyo"></div>`:'')+`<div class="paper">${body}</div>`;
+ $('#dbody').innerHTML=head+`<div class="cpane" data-cp="j">${canApply?`<div class="row" style="margin-bottom:12px"><button class="btn sm" id="capply">How does this case bear on my matter?</button></div><div class="apply" id="capplyo"></div>`:''}<div class="paper">${body}</div></div>`;
  const h=$('#hit');if(h)h.scrollIntoView({block:'center'});
- cbWire(i,t);
+ cbWire(i,t);caWire(i,t);
  if(canApply)$('#capply').onclick=async()=>{const b=$('#capply'),o=$('#capplyo');b.disabled=true;o.style.display='block';o.innerHTML='<span class="note">Reading the judgment…</span>';const a=M.analysis;
   const prompt=`You are assisting a Ghanaian lawyer. Using only the judgment text below, explain briefly what the court decided and why, and how it may bear on the matter: which issues it affects, who it helps, how it could be distinguished, and whether it is binding or persuasive given the court that decided it. Quote short passages exactly. Cite case-file documents as [D01] where relevant. Say plainly if it is not relevant. Do not cite any other case or law as authority.
 
@@ -2951,31 +2953,35 @@ function cbCheck(b,t){const nt=norm(t),ok=q=>{const x=norm(String(q||'')).replac
  (b.principles||[]).forEach(p=>{p.ok=ok(p.quote)});
  b.cases=(b.cases||[]).map(String).filter(Boolean).map(n=>{const w=(n.split(/\s+v\.?\s+/i)[0].match(/[A-Za-z][A-Za-z'-]{3,}/g)||[]).filter(x=>!/^(the|and|republic|state|others|another|ltd|limited|ghana)$/i.test(x));return{n,ok:!w.length||w.some(x=>nt.includes(norm(x)))}});
  b.laws=(b.laws||[]).map(String).filter(Boolean).map(n=>{const d=n.match(/\d+/g)||[];return{n,ok:!d.length||d.every(x=>t.includes(x))}});return b}
-function cbText(i,b){const c=LAW.c[i],L=['# Case brief','^ '+c[0],'',`Prepared with LEXORA on ${new Date(b.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})} from the judgment text only (headnotes left out).`,''];
+function cbText(i,b){const c=LAW.c[i],L=['# Case analysis','^ '+c[0],'',`Prepared with LEXORA on ${new Date(b.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})} from the judgment text only (headnotes left out).`,''];
  if(b.court||b.date||b.judges)L.push([b.court,b.date,b.judges].filter(Boolean).join(' · '),'');
- L.push('## Facts',b.facts||'Not stated.','','## Issues',...(b.issues||[]).map(x=>'- '+x),'','## Held',b.held||'Not stated.','');
+ L.push('## Facts',b.facts||'Not stated.','','## Issues',...(b.issues||[]).map(x=>'- '+x),'','## Held',b.held||'Not stated.','');if(b.ratio)L.push('## Ratio decidendi',b.ratio,'');if((b.obiter||[]).length)L.push('## Obiter dicta',...b.obiter.map(x=>'- '+x),'');
  if((b.reasons||[]).length)L.push('## Reasons',...b.reasons.map(x=>'- '+x),'');
  L.push('## Principles');(b.principles||[]).forEach(p=>{L.push('- '+p.point);if(p.quote)L.push(`  "${p.quote}"${p.ok?'':' [not found word for word in the judgment: check]'}`)});
  if(b.laws.length)L.push('','## Law referred to',...b.laws.map(x=>'- '+x.n+(x.ok?'':' [check]')));
  if(b.cases.length)L.push('','## Cases referred to',...b.cases.map(x=>'- '+x.n+(x.ok?'':' [check]')));
  L.push('','Check against the official report before citing.');return L.join('\n')}
 function cbHtml(i,b){const bad=(b.principles||[]).filter(p=>p.quote&&!p.ok).length,li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
- return `<div class="cbrief"><h4>Case brief${b.court||b.date?` <span class="note" style="font-weight:400">· ${esc([b.court,b.date,b.judges].filter(Boolean).join(' · '))}</span>`:''}</h4>
+ return `<div class="cbrief"><h4>Case analysis${b.court||b.date?` <span class="note" style="font-weight:400">· ${esc([b.court,b.date,b.judges].filter(Boolean).join(' · '))}</span>`:''}</h4>
  <h4>Facts</h4><p style="margin:0">${esc(b.facts||'Not stated.')}</p>
  ${(b.issues||[]).length?`<h4>Issues</h4>${li(b.issues)}`:''}
  <h4>Held</h4><p style="margin:0">${esc(b.held||'Not stated.')}</p>
+ ${b.ratio?`<h4>Ratio decidendi</h4><p style="margin:0">${esc(b.ratio)}</p>`:''}
+ ${(b.obiter||[]).length?`<h4>Obiter dicta</h4>${li(b.obiter)}`:''}
  ${(b.reasons||[]).length?`<h4>Reasons</h4>${li(b.reasons)}`:''}
  ${(b.principles||[]).length?`<h4>Principles</h4>${b.principles.map(p=>`<p style="margin:6px 0 2px"><b>${esc(p.point)}</b></p>${p.quote?`<blockquote>“${esc(p.quote)}”</blockquote>${p.ok?'':'<div class="bad">Not found word for word in the judgment: check before use.</div>'}`:''}`).join('')}`:''}
  ${b.laws.length?`<h4>Law referred to</h4><ul>${b.laws.map(x=>`<li>${esc(x.n)}${x.ok?'':' <span class="bad">check</span>'}</li>`).join('')}</ul>`:''}
- ${b.cases.length?`<h4>Cases referred to</h4><ul>${b.cases.map(x=>`<li>${esc(x.n)}${x.ok?'':' <span class="bad">not found in the judgment: check</span>'}</li>`).join('')}</ul>`:''}
- <p class="note">${bad?`${bad} quotation${bad===1?'':'s'} could not be found word for word.`:'Every quotation was found word for word in the judgment.'} Written by Claude from the judgment text only. Check against the official report before citing.</p>
+ ${b.cases.length?`<h4>Cases referred to</h4><ul>${b.cases.map(x=>{const k=x.ok?libCase(x.n):-1;return `<li>${k>=0&&k!==i?`<button type="button" class="rlink" data-oc="${k}">${esc(x.n)}</button> <small>(in the library)</small>`:esc(x.n)}${x.ok?'':' <span class="bad">not found in the judgment: check</span>'}</li>`}).join('')}</ul>`:''}
+ <p class="note">${bad?`${bad} quotation${bad===1?'':'s'} could not be found word for word.`:'Every quotation was found word for word in the judgment.'} Written by Claude from this judgment's text only, not from a law reporter's headnote. Check against the official report before citing.</p>
  <div class="row"><button type="button" class="btn ghost sm" data-cb="word">Download as Word</button><button type="button" class="btn ghost sm" data-cb="copy">Copy</button><button type="button" class="btn ghost sm" data-cb="again">Write it again</button></div></div>`}
 function cbWire(i,t){const go=$('#cbgo'),o=$('#cbo');if(!go||!o)return;
+ $('#dbody').querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{const k=b.dataset.ct;$('#dbody').querySelectorAll('[data-ct]').forEach(x=>x.classList.toggle('on',x===b));$('#dbody').querySelectorAll('.cpane').forEach(x=>x.hidden=x.dataset.cp!==k);
+  if(k==='a'&&!cbGet(i)&&!go.disabled&&!o.querySelector('.cbrief'))run();if(k==='q'){const q=$('#caq');if(q)q.focus()}});
  const run=async()=>{if(!S){o.innerHTML=`<p class="note">${esc(HOSTED?errText({code:'no_ai'}):'Case briefs need the AI connected.')}</p>`;return}
   if(!t){o.innerHTML='<p class="note">The judgment text could not be loaded.</p>';return}
-  useLog('brief');go.disabled=true;o.innerHTML='<p class="note">Claude is reading the judgment and writing the brief. This can take a minute…</p>';
+  useLog('brief');go.disabled=true;o.innerHTML='<p class="note">Claude is reading the judgment and writing the analysis. This can take a minute…</p>';
   const prompt=`You are briefing a judgment for a lawyer in Ghana. Use only the judgment text below.
-Reply with JSON: {"court":"the court, as stated in the text, or empty","date":"date of judgment if stated, or empty","judges":"judge or judges if stated, or empty","facts":"3 to 6 sentences","issues":["the questions the court decided"],"held":"2 to 5 sentences: what the court decided and the orders made","reasons":["2 to 6 short points: why"],"principles":[{"point":"a principle of law the case stands for, in one sentence","quote":"a passage of 10 to 60 words copied exactly from the judgment that supports it"}],"laws":["Acts, sections, rules and articles of the Constitution the court relied on, as named in the text"],"cases":["cases the court relied on or discussed, as named in the text"]}
+Reply with JSON: {"court":"the court, as stated in the text, or empty","date":"date of judgment if stated, or empty","judges":"judge or judges if stated, or empty","facts":"3 to 6 sentences","issues":["the questions the court decided"],"held":"2 to 5 sentences: what the court decided and the orders made","ratio":"the ratio decidendi: the legal reasoning necessary for the decision, in 1 to 3 sentences","obiter":["statements of law not necessary for the decision (obiter dicta), if any, one sentence each"],"reasons":["2 to 6 short points: why"],"principles":[{"point":"a principle of law the case stands for, in one sentence","quote":"a passage of 10 to 60 words copied exactly from the judgment that supports it"}],"laws":["Acts, sections, rules and articles of the Constitution the court relied on, as named in the text"],"cases":["cases the court relied on or discussed, as named in the text"]}
 Rules: copy each quotation character for character from the judgment. Never add a case, Act, section or fact that is not in the text. If something is not stated, leave it empty. Give 2 to 5 principles.
 
 Case: ${LAW.c[i][0]}
@@ -2983,14 +2989,43 @@ Judgment text:
 <<<
 ${t.slice(0,90000)}
 >>>`;
-  try{const r=await S.json(prompt,{modelTier:'complex'});const b=cbCheck(Object.assign({},r,{at:Date.now()}),t);cbPut(i,b);o.innerHTML=cbHtml(i,b);go.textContent='Case brief'}
+  try{const r=await S.json(prompt,{modelTier:'complex'});const b=cbCheck(Object.assign({},r,{at:Date.now()}),t);cbPut(i,b);o.innerHTML=cbHtml(i,b);go.hidden=true}
   catch(e){o.innerHTML=`<p class="note">${esc(errText(e))}</p>`}finally{go.disabled=false}};
- go.onclick=()=>{if(cbGet(i)&&o.querySelector('.cbrief')){o.scrollIntoView({block:'start'});return}if(cbGet(i)){o.innerHTML=cbHtml(i,cbGet(i));return}run()};
+ go.onclick=()=>run();
  o.onclick=async e=>{const b=e.target.closest('[data-cb]');if(!b)return;const br=cbGet(i);if(!br)return;
-  if(b.dataset.cb==='again'){if(confirm('Write a new brief? It replaces this one.'))run();return}
-  const name=('Case brief - '+LAW.c[i][0]).replace(/[^\w ,()&-]/g,'').trim().slice(0,80)+'.docx';
+  if(b.dataset.cb==='again'){if(confirm('Write a new analysis? It replaces this one.'))run();return}
+  const name=('Case analysis - '+LAW.c[i][0]).replace(/[^\w ,()&-]/g,'').trim().slice(0,80)+'.docx';
   if(b.dataset.cb==='word')saveWord(wordFile(cbText(i,br),{plain:true}),name,b);
   if(b.dataset.cb==='copy'){try{await navigator.clipboard.writeText(cbText(i,br).replace(/^[#^]+\s/gm,''));flashBtn(b,'Copied')}catch(x){flashBtn(b,'Copy not allowed here')}}}}
+// a case named in a judgment, found in the library: both parties' first real words must match
+function libCase(n){const sides=String(n).split(/\s+v\.?\s+|\s+vs\.?\s+/i);if(sides.length<2)return -1;
+ const w=x=>(norm(x).match(/[a-z][a-z'-]{2,}/g)||[]).filter(y=>!/^(the|and|republic|state|others|another|ltd|limited|ghana|in|re|of|ex|parte|co|company|attorney|general)$/.test(y));
+ const raw=x=>(norm(x).match(/[a-z][a-z'-]{2,}/g)||[]).filter(y=>!/^(the|and|of|in|re)$/.test(y))[0];const a=w(sides[0])[0]||raw(sides[0]),b=w(sides[1])[0]||raw(sides[1]);if(!a||!b)return -1;
+ const m=LAW.c.map((c,k)=>[c,k]).filter(([c])=>{const s=norm(c[0]).split(/\s+v\.?\s+|\s+vs\.?\s+/);return s.length>1&&s[0].includes(a)&&s.slice(1).join(' ').includes(b)});
+ if(m.length===1)return m[0][1];
+ // several candidates (e.g. "Republic v High Court"): link only if one of them contains every distinctive word of the name
+ const all=w(n).slice(0,8),full=m.filter(([c])=>all.every(x=>norm(c[0]).includes(x)));return full.length===1?full[0][1]:-1}
+$('#dbody').addEventListener('click',e=>{const b=e.target.closest('[data-oc]');if(b)openCase(+b.dataset.oc)});
+// Ask about this case: answers only from the judgment, quotations checked word for word
+const CQ={};const caAll=i=>CQ[i]||(CQ[i]=[]);
+function caCheck(a,t){const nt=norm(t);let all=0,bad=0;const html=md(a).replace(/(?:“|&quot;)((?:(?!&quot;)[^”<]){12,600}?)(?:”|&quot;)/g,(m,q)=>{all++;q=q.replace(/&#39;/g,"'").replace(/&amp;/g,'&');const ok=String(q).split(/\s*(?:\.\.\.|…)\s*/).every(p=>!p||nt.includes(norm(p).replace(/[.,;:]+$/,'').trim()));if(!ok)bad++;return ok?m:`${m} <span class="bad">not found word for word: check</span>`});return{html,all,bad}}
+function caHtml(x){return `<div class="cbrief"><p style="margin:0 0 6px"><b>${esc(x.q)}</b></p>${x.html}<p class="note">${x.all?(x.bad?`${x.bad} of ${x.all} quotations could not be found word for word.`:'Every quotation was found word for word in the judgment.'):''} From this judgment only. Check the official report before citing.</p></div>`}
+function caWire(i,t){const f=$('#caf'),o=$('#caqo');if(!f||!o)return;
+ f.onsubmit=async e=>{e.preventDefault();const q=$('#caq').value.trim(),b=$('#cago');if(!q)return;
+  if(!S){o.insertAdjacentHTML('afterbegin',`<p class="note">${esc(HOSTED?errText({code:'no_ai'}):'Questions need the AI connected.')}</p>`);return}
+  if(!t){o.insertAdjacentHTML('afterbegin','<p class="note">The judgment text could not be loaded.</p>');return}
+  useLog('brief');b.disabled=true;const box=document.createElement('div');box.className='cbrief';box.innerHTML=`<p style="margin:0 0 6px"><b>${esc(q)}</b></p><p class="note">Reading the judgment…</p>`;o.prepend(box);
+  const prompt=`You are helping a lawyer in Ghana understand one judgment. Answer the question using only the judgment text below.
+Rules: answer in plain English, briefly (under 250 words). Support each point with a short passage copied exactly from the judgment, in quotation marks. Never add a case, Act, section or fact that is not in the text. If the judgment does not deal with the question, say so plainly. Say which judge said it where the text shows this (for example in a dissent).
+
+Case: ${LAW.c[i][0]}
+Question: ${q}
+Judgment text:
+<<<
+${t.slice(0,90000)}
+>>>`;
+  try{const {text}=await S(prompt,{onText:({text})=>{box.innerHTML=`<p style="margin:0 0 6px"><b>${esc(q)}</b></p>${md(text)}`}});const r=caCheck(text,t),x={q,html:r.html,all:r.all,bad:r.bad};caAll(i).unshift(x);box.outerHTML=caHtml(x);$('#caq').value=''}
+  catch(er){box.innerHTML=`<p style="margin:0 0 6px"><b>${esc(q)}</b></p><p class="note">${esc(errText(er))}</p>`}finally{b.disabled=false}}}
 function closeDoc(){dr.classList.remove('on');dr.style.zIndex='';lastFocus&&lastFocus.focus()}
 
 /* ---------- routing & matters ---------- */
@@ -4901,7 +4936,7 @@ async function stuRender(){const v=STU.view,el=$('#stuv');el.hidden=false;stuSto
   el.innerHTML=stuHead(c.n,'',`home`)+stuStatus()+`<div class="stutabs">${[['q','Past questions'],['n','Notes'],['l','Acts and rules'],['c','Cases'],['s','Search']].map(([t,l])=>`<button type="button" data-stab="${t}" class="${t===tab?'on':''}">${l}</button>`).join('')}</div><div id="stub2"></div>`;
   const w=$('#stub2');
   if(tab==='l'){w.innerHTML='<p class="note">Loading…</p>';await Promise.all(stuActs(c).map(ai=>actTitles(ai).catch(()=>{})));w.innerHTML=`<div class="stuacts">${stuActs(c).map(ai=>{const a=LAW.acts[ai],secs=(TCache[ai]||[]).map(x=>[ai,x[0],x[1]]);return `<details><summary>${esc(a[0])} ${typeof curBadge==='function'?curBadge(ai):''}</summary><div class="secs">${secs.map(x=>`<button type="button" data-src="l:${ai}:${esc(x[1])}">${esc(x[1])}${x[2]?' — '+esc(x[2]):''}</button>`).join('')||'<p class="note">No sections listed.</p>'}</div></details>`}).join('')||'<p class="note">No Acts for this course in the library yet.</p>'}</div>`;return}
-  if(tab==='c'){const cs=stuCases(c);w.innerHTML=cs.length?`<ul class="stulist">${cs.map(i=>`<li><button type="button" class="lk" data-src="c:${i}">${esc(LAW.c[i][0])}</button><div class="note" style="margin-top:3px">${esc(String(LAW.c[i][1]||'').slice(0,220))}</div></li>`).join('')}</ul><p class="note">Open a case and click <b>Write a case brief</b> for a one-page brief.</p>`:'<p class="note">No cases for this course in the library yet.</p>';return}
+  if(tab==='c'){const cs=stuCases(c);w.innerHTML=cs.length?`<ul class="stulist">${cs.map(i=>`<li><button type="button" class="lk" data-src="c:${i}">${esc(LAW.c[i][0])}</button><div class="note" style="margin-top:3px">${esc(String(LAW.c[i][1]||'').slice(0,220))}</div></li>`).join('')}</ul><p class="note">Open a case and click <b>Analysis</b> for its facts, issues, holding and ratio, or <b>Ask about this case</b>.</p>`:'<p class="note">No cases for this course in the library yet.</p>';return}
   if(tab==='s'){w.innerHTML=`<div class="row" style="gap:8px"><input id="stusq" class="grow" placeholder="Search this course's Acts and cases, e.g. setting aside an arbitral award" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--line,#ccc);font:inherit"><button type="button" class="btn red" id="stusgo">Search</button></div><div id="stusr" style="margin-top:12px"></div>`;
    const go=async()=>{const q=$('#stusq').value.trim();if(!q)return;const out=$('#stusr');out.innerHTML='<p class="note">Searching…</p>';try{await loadRIX(()=>{});await want([q],{acts:20,cases:20,also:stuActs(c)})}catch(e){}
     const acts=new Set(stuActs(c)),cas=new Set(stuCases(c));let hits=[];try{hits=rSearch(q,'').hits}catch(e){}
@@ -4962,7 +4997,7 @@ $('#stub').addEventListener('click',stuOpen);
 const UPD=[{id:'2026-12',when:'December 2026',items:[
  ['Tax advice notes','In a tax, advisory, corporate or land title matter, open <b>Tax advice</b>. LEXORA writes an advice note on the tax question you ask, citing only the tax Acts and cases in its library, and lists the points to check.'],
  ['Tax on the deal and the tax calendar','<b>Tax on the deal</b> works out the tax on a sale of land or shares, a lease, a gift, a divorce settlement or an inheritance, under the Income Tax, Stamp Duty and VAT Acts. The <b>Tax calendar</b> (advisory and corporate matters) lists a client\'s instalment, return, PAYE, withholding and VAT dates.'],
- ['Case briefs','Open any case in the library and click <b>Write a case brief</b>. You get the facts, the issues, the decision and the principles on one page. Every quotation is checked against the judgment, and you can save it to Word.'],
+ ['Case analysis','Open any case in the library and click <b>Analysis</b>. You get the facts, the issues, what was held, the ratio, any obiter, the principles, and the law and cases the court relied on, with links to cases already in the library. Every quotation is checked against the judgment, and you can save it to Word. Click <b>Ask about this case</b> to ask your own question; the answer comes only from that judgment.'],
  ['How current is this Act?','Each Act in the library now carries a label, such as <b>Amended copy</b>, <b>Check amendments</b>, <b>Not up to date</b> or <b>Repealed</b>. Sections we know have been amended are marked in red. Check the label before you quote a section.'],
  ['Firm usage, for administrators','Firm administrators can see under <b>Account</b> which LEXORA tools each lawyer uses. Only counts are kept: never questions, documents or client names.'],
  ['A plan for law students','Law students can now apply for a Student account, with the library, case reader and Watch. Details are on asklexora.com.']]}];
