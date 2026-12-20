@@ -32,6 +32,7 @@ details{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;backgr
 .wrow{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0}.wrow:first-child{border-top:0}.wrow small{display:block;color:var(--mute)}.wrow>div:first-child{flex:1 1 320px;min-width:0}.wrow small.wbot{color:#8a5a00;margin-top:3px}.wrow small.wbot a{color:inherit;font-weight:600}.wprev{margin:6px 0 0;font-size:13px;color:var(--ink,#333);white-space:pre-line;max-width:70ch}
 #wf{display:flex;flex-direction:column;gap:12px}
 @media(max-width:760px){table.f thead{display:none}table.f tr.firm td{display:block;border:0;padding:3px 8px}table.f tr.firm{display:block;border-bottom:1px solid var(--line);padding:8px 0}}
+.artpv{margin-top:14px;border-top:1px solid var(--line);padding-top:14px;max-width:760px;line-height:1.6}.artpv h2,.artpv h3,.artpv h4{margin:18px 0 6px}.artpv blockquote{margin:0 0 12px;padding-left:14px;border-left:3px solid var(--line);font-style:italic}
 </style>
 </head>
 <body>
@@ -43,7 +44,24 @@ details{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;backgr
  </section>
  <section id="notowner" class="card" hidden><h1>Not an owner account</h1><p>You are signed in, but this account has not been made an owner. Run <b>make-me-owner.sql</b> in Supabase with this email, then reload this page.</p><button class="btn ghost" id="out1">Sign out</button></section>
  <section id="app" hidden>
-  <div class="tabs"><button type="button" data-tab="firms" class="on">Firms and subscriptions</button><button type="button" data-tab="watch">LEXORA Watch</button><button type="button" data-tab="study">Student section</button></div>
+  <div class="tabs"><button type="button" data-tab="firms" class="on">Firms and subscriptions</button><button type="button" data-tab="watch">LEXORA Watch</button><button type="button" data-tab="study">Student section</button><button type="button" data-tab="articles">Articles</button></div>
+  <div id="tabArticles" hidden>
+   <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><div><h1>Articles</h1><p class="note" style="margin:0">Commentary by you and invited lawyers. Anyone can read a published article at asklexora.com/articles.html, and subscribers see it in LEXORA. Claude may use it, but only as commentary, never as legal authority.</p></div><a class="btn ghost" href="articles.html" target="_blank" rel="noopener">See the articles page</a></div>
+   <div id="amsg"></div>
+   <div class="card"><h2 id="afh">Write or paste an article</h2>
+    <form id="af" class="row" style="flex-wrap:wrap;gap:10px"><input type="hidden" id="aid">
+     <label style="width:100%">Title<input id="atitle" required maxlength="200" placeholder="e.g. Setting aside a default judgment after Order 13"></label>
+     <label class="grow">Author<input id="aauthor" required maxlength="120" placeholder="e.g. Kofi Mensah, Esq."></label><label class="grow">About the author (optional)<input id="aatitle" maxlength="160" placeholder="e.g. Partner, Mensah &amp; Co."></label>
+     <label>Area of law<select id="aarea"></select></label><label>Date<input id="adate" type="date"></label>
+     <label style="width:100%">Web address (filled in from the title; change it only if you need to)<input id="aslug" maxlength="90"></label>
+     <label style="width:100%">Short summary (two or three lines, shown in the list)<textarea id="asum" rows="3" maxlength="600"></textarea></label>
+     <label style="width:100%">The article<textarea id="abody" rows="16" required></textarea></label>
+     <p class="note" style="width:100%;margin:0">To format: start a line with <b>#</b> for a heading, <b>-</b> for a bullet point, <b>1.</b> for a numbered point, <b>&gt;</b> for a quotation. Put <b>**two stars**</b> round bold words. A blank line starts a new paragraph. Cite only real Acts and cases, and check every citation before you publish.</p>
+     <label>Status<select id="astat"><option value="draft">Draft (only you see it)</option><option value="published">Published (anyone can read it)</option></select></label>
+     <div class="row" style="gap:8px;align-self:flex-end"><button class="btn red" id="asave">Save</button><button type="button" class="btn ghost" id="aprev">Preview</button><button type="button" class="btn ghost" id="aclear">Clear</button></div></form>
+    <div id="apv" class="artpv" hidden></div></div>
+   <div class="card"><h2>All articles</h2><div id="alist"><p class="note">Loading…</p></div></div>
+  </div>
   <div id="tabStudy" hidden>
    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><div><h1>Student section</h1><p class="note" style="margin:0">Past questions, model answers and notes. Only students on a current Student plan (and you) can see them, and only once you publish them.</p></div><a class="btn ghost" href="app.html">Open LEXORA</a></div>
    <div id="smsg"></div>
@@ -187,8 +205,57 @@ async function sLoad(){const {data,error}=await sb.from('study_items').select('*
  if(error){$('#slist').innerHTML=`<p class="note">${/study_items/.test(error.message)?'The student section is not switched on yet. Run <b>study.sql</b> in Supabase, then reload this page.':esc(error.message)}</p>`;return}SITEMS=data||[];sDraw()}
 function sDraw(){const f=$('#sfilter').value,xs=SITEMS.filter(x=>!f||x.course===f);
  $('#slist').innerHTML=xs.length?`<table class="f"><thead><tr><th>Course</th><th>Item</th><th>Model answer</th><th>Status</th><th></th></tr></thead><tbody>${xs.map(x=>`<tr><td>${esc(SCOURSES[x.course]||x.course)}</td><td><b>${x.kind==='note'?'Note: '+esc(x.title||'untitled'):esc(x.source||'Question')+(x.year?' '+x.year:'')+(x.number?', Q'+esc(x.number):'')}</b><div class="note">${esc((x.title&&x.kind!=='note'?x.title+' · ':'')+x.body.replace(/\s+/g,' ').slice(0,120))}</div></td><td>${x.kind==='note'?'':x.answer?'Yes':'<span class="note">Not yet</span>'}</td><td>${x.status==='published'?'Published':'Draft'}</td><td style="white-space:nowrap"><button type="button" class="btn ghost sm" data-s="edit" data-id="${x.id}">Edit</button> <button type="button" class="btn ${x.status==='published'?'ghost':'red'} sm" data-s="pub" data-id="${x.id}">${x.status==='published'?'Unpublish':'Publish'}</button> <button type="button" class="btn ghost sm" data-s="del" data-id="${x.id}">Delete</button></td></tr>`).join('')}</tbody></table>`:'<p class="note">Nothing here yet.</p>'}
-function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#tabFirms').hidden=t!=='firms';$('#tabWatch').hidden=t!=='watch';$('#tabStudy').hidden=t!=='study';if(t==='study'&&!sLoaded){sLoaded=true;sInit();sLoad()}
- if(t==='watch'&&!wLoaded){wLoaded=true;wInit();wLoad()}try{history.replaceState(null,'',t==='watch'?'#watch':t==='study'?'#study':'#')}catch(e){}}
+/* ---------- Articles: commentary by the owner and invited lawyers, public once published ---------- */
+// Shared by articles.html, admin.html and the app: turns an article's plain text into safe HTML.
+// Everything is escaped first; only these marks are understood:
+// # Heading, ## Subheading, ### Small heading, - bullet, 1. numbered, > quotation,
+// **bold**, *italic*, [words](https://link). A blank line starts a new paragraph.
+function artMd(src){
+ const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const inl=s=>e(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g,'$1<em>$2</em>')
+  .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(m,t,u)=>`<a href="${u}" rel="noopener nofollow" target="_blank">${t}</a>`);
+ const L=String(src||'').replace(/\r\n?/g,'\n').split('\n');let o=[],p=[],list=null,q=[];
+ const flushP=()=>{if(p.length){o.push('<p>'+p.map(inl).join('<br>')+'</p>');p=[]}};
+ const flushL=()=>{if(list){o.push(`<${list.t}>`+list.i.map(x=>'<li>'+inl(x)+'</li>').join('')+`</${list.t}>`);list=null}};
+ const flushQ=()=>{if(q.length){o.push('<blockquote>'+q.map(inl).join('<br>')+'</blockquote>');q=[]}};
+ const flush=()=>{flushP();flushL();flushQ()};
+ for(const raw of L){const l=raw.trimEnd();let m;
+  if(!l.trim()){flush();continue}
+  if((m=l.match(/^(#{1,3})\s+(.*)$/))){flush();const n=m[1].length+1;o.push(`<h${n}>${inl(m[2])}</h${n}>`);continue}
+  if((m=l.match(/^\s*[-*]\s+(.*)$/))){flushP();flushQ();if(!list||list.t!=='ul'){flushL();list={t:'ul',i:[]}}list.i.push(m[1]);continue}
+  if((m=l.match(/^\s*\d+[.)]\s+(.*)$/))){flushP();flushQ();if(!list||list.t!=='ol'){flushL();list={t:'ol',i:[]}}list.i.push(m[1]);continue}
+  if((m=l.match(/^>\s?(.*)$/))){flushP();flushL();q.push(m[1]);continue}
+  flushL();flushQ();p.push(l.trim())}
+ flush();return o.join('\n')}
+
+const ART_AREAS=["Constitutional and Administrative Law", "Civil Procedure and the Courts", "Evidence", "Criminal Law and Procedure", "Land and Property", "Family, Children and Succession", "Contract and Commercial Law", "Companies and Insolvency", "Banking, Finance and Insurance", "Tax", "Torts", "Legal Profession and Ethics", "Alternative Dispute Resolution", "Citizenship and Immigration", "Labour and Employment", "Investment and Trade", "Environment, Fisheries and Maritime", "Technology, Communications and IP", "Foreign Law (for comparison only)"];
+let aLoaded=false,AITEMS=[],aSlugEdited=false;
+const asay=(t,bad)=>{$('#amsg').innerHTML=`<div class="${bad?'err':'ok'}">${esc(t)}</div>`;$('#amsg').scrollIntoView({behavior:'smooth',block:'center'});if(!bad)setTimeout(()=>{$('#amsg').innerHTML=''},6000)};
+const aSlug=t=>String(t||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80).replace(/-+$/,'');
+const aToday=()=>new Date().toISOString().slice(0,10);
+function aInit(){$('#aarea').innerHTML='<option value="">(none)</option>'+ART_AREAS.map(a=>`<option>${esc(a)}</option>`).join('');$('#adate').value=aToday();
+ $('#atitle').oninput=()=>{if(!aSlugEdited&&!$('#aid').value)$('#aslug').value=aSlug($('#atitle').value)};$('#aslug').oninput=()=>{aSlugEdited=true};
+ $('#af').onsubmit=aSave;$('#aclear').onclick=aClear;
+ $('#aprev').onclick=()=>{const v=$('#apv');v.hidden=false;v.innerHTML=`<h2>${esc($('#atitle').value||'Untitled')}</h2><p class="note">By ${esc($('#aauthor').value||'…')}${$('#aatitle').value?', '+esc($('#aatitle').value):''}</p>`+artMd($('#abody').value);v.scrollIntoView({behavior:'smooth'})};
+ $('#alist').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const x=AITEMS.find(y=>y.id===b.dataset.id);if(!x)return;
+  if(b.dataset.a==='edit'){$('#aid').value=x.id;$('#atitle').value=x.title;$('#aauthor').value=x.author;$('#aatitle').value=x.author_title;$('#aarea').value=x.area;$('#adate').value=x.published_at||aToday();$('#aslug').value=x.slug;$('#asum').value=x.summary;$('#abody').value=x.body;$('#astat').value=x.status;$('#afh').textContent='Edit the article';$('#apv').hidden=true;$('#af').scrollIntoView({behavior:'smooth'});return}
+  if(b.dataset.a==='pub'){const st=x.status==='published'?'draft':'published',row={status:st,updated_at:new Date().toISOString()};if(st==='published'&&!x.published_at)row.published_at=aToday();
+   const {error}=await sb.from('articles').update(row).eq('id',x.id);if(error)return asay('Could not change it: '+error.message,1);asay(st==='published'?'Published. Anyone can read it now.':'Unpublished. It is hidden again.');return aLoad()}
+  if(b.dataset.a==='del'){if(!confirm('Delete "'+x.title+'" for good?'))return;const {error}=await sb.from('articles').delete().eq('id',x.id);if(error)return asay('Could not delete it: '+error.message,1);asay('Deleted.');return aLoad()}}}
+function aClear(){$('#af').reset();$('#aid').value='';$('#adate').value=aToday();aSlugEdited=false;$('#afh').textContent='Write or paste an article';$('#apv').hidden=true}
+async function aSave(e){e.preventDefault();const id=$('#aid').value,slug=$('#aslug').value.trim()||aSlug($('#atitle').value);
+ const row={title:$('#atitle').value.trim(),author:$('#aauthor').value.trim(),author_title:$('#aatitle').value.trim(),area:$('#aarea').value,published_at:$('#adate').value||null,slug,summary:$('#asum').value.trim(),body:$('#abody').value.trim(),status:$('#astat').value,updated_at:new Date().toISOString()};
+ if(row.title.length<3)return asay('Give the article a title.',1);if(row.author.length<2)return asay('Put the author\'s name.',1);
+ if(row.body.length<50)return asay('The article is too short to publish.',1);if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))return asay('The web address can only have small letters, numbers and dashes.',1);
+ if(row.status==='published'&&!row.published_at)row.published_at=aToday();
+ const {error}=id?await sb.from('articles').update(row).eq('id',id):await sb.from('articles').insert(row);
+ if(error)return asay(/articles/.test(error.message)&&/exist|schema cache|relation/i.test(error.message)?'Articles are not switched on yet. Run articles.sql in Supabase first.':/duplicate|unique/i.test(error.message)?'Another article already uses that web address. Change the web address and save again.':'Could not save: '+error.message,1);
+ asay(id?'Saved your changes.':row.status==='published'?'Published. Anyone can read it now.':'Saved as a draft.');aClear();aLoad()}
+async function aLoad(){const {data,error}=await sb.from('articles').select('*').order('published_at',{ascending:false,nullsFirst:true}).order('created_at',{ascending:false});
+ if(error){$('#alist').innerHTML=`<p class="note">${/articles/.test(error.message)?'Articles are not switched on yet. Run <b>articles.sql</b> in Supabase, then reload this page.':esc(error.message)}</p>`;return}AITEMS=data||[];aDraw()}
+function aDraw(){$('#alist').innerHTML=AITEMS.length?`<table class="f"><thead><tr><th>Article</th><th>Author</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>${AITEMS.map(x=>`<tr><td><b>${esc(x.title)}</b><div class="note">${esc(x.area||'')}${x.area?' · ':''}${esc((x.summary||x.body).replace(/\s+/g,' ').slice(0,110))}</div></td><td>${esc(x.author)}</td><td>${esc(x.published_at||'')}</td><td>${x.status==='published'?`<a href="articles.html?a=${encodeURIComponent(x.slug)}" target="_blank" rel="noopener">Published</a>`:'Draft'}</td><td style="white-space:nowrap"><button type="button" class="btn ghost sm" data-a="edit" data-id="${x.id}">Edit</button> <button type="button" class="btn ${x.status==='published'?'ghost':'red'} sm" data-a="pub" data-id="${x.id}">${x.status==='published'?'Unpublish':'Publish'}</button> <button type="button" class="btn ghost sm" data-a="del" data-id="${x.id}">Delete</button></td></tr>`).join('')}</tbody></table>`:'<p class="note">No articles yet. Write the first one above.</p>'}
+function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#tabFirms').hidden=t!=='firms';$('#tabWatch').hidden=t!=='watch';$('#tabStudy').hidden=t!=='study';$('#tabArticles').hidden=t!=='articles';if(t==='study'&&!sLoaded){sLoaded=true;sInit();sLoad()}if(t==='articles'&&!aLoaded){aLoaded=true;aInit();aLoad()}
+ if(t==='watch'&&!wLoaded){wLoaded=true;wInit();wLoad()}try{history.replaceState(null,'',t==='firms'?'#':'#'+t)}catch(e){}}
 async function wLoad(){const {data,error}=await sb.from('updates').select('*').order('pub_date',{ascending:false});
  if(error){$('#wlist').innerHTML=`<div class="err">Could not load the updates: ${esc(error.message)}. If this says the table does not exist, run watch.sql in Supabase first.</div>`;return}W=data;wDraw()}
 function wDraw(){const pub=W.filter(u=>u.status==='published').length,bot=W.filter(u=>u.status==='draft'&&u.origin==='watch').length,hid=W.filter(u=>u.status==='hidden').length,own=W.length-pub-bot-hid;
@@ -257,7 +324,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
  if(t.dataset.wpub){const u=W.find(x=>x.id===t.dataset.wpub);if(t.dataset.to==='published'&&u.origin==='watch'&&!confirm(`Publish "${u.title}" to every firm?\n\nThe automatic Watch drafted this. Publish only if you have checked it against the official text.`))return;const d={status:t.dataset.to,updated_at:new Date().toISOString()};if(t.dataset.to==='published'&&!u.published_at)d.published_at=d.updated_at;const {error}=await sb.from('updates').update(d).eq('id',u.id);if(error)wsay('Could not change it: '+error.message,1);else wsay(t.dataset.to==='published'?'Published.':t.dataset.to==='hidden'?'Hidden. Lawyers no longer see it.':u.origin==='watch'?'Lawyers see it again, marked Unverified.':'Unpublished. Lawyers no longer see it.');return wLoad()}
  if(t.dataset.wdel){const u=W.find(x=>x.id===t.dataset.wdel);if(!confirm(`Delete "${u.title}"? This cannot be undone.`))return;const {error}=await sb.from('updates').delete().eq('id',u.id);if(error)wsay('Could not delete: '+error.message,1);else wsay('Deleted.');return wLoad()}});
 
-start().then(()=>{if(!$('#app').hidden&&location.hash==='#watch')tab('watch');if(!$('#app').hidden&&location.hash==='#study')tab('study')});
+start().then(()=>{if(!$('#app').hidden&&location.hash==='#watch')tab('watch');if(!$('#app').hidden&&location.hash==='#study')tab('study');if(!$('#app').hidden&&location.hash==='#articles')tab('articles')});
 </script>
 </body>
 </html>
