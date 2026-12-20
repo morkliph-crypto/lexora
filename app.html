@@ -4844,13 +4844,14 @@ const STU_C=[
  {k:'tort',n:'Law of Torts',acts:/Civil Liability Act|Defamation|Law of Torts/,cases:c=>/tort/i.test(c[2])},
  {k:'adr',n:'Alternative Dispute Resolution',acts:/Alternative Dispute Resolution/,cases:c=>/arbitrat|mediat|alternative dispute/i.test(c[0]+' '+c[1]+' '+(c[4]||''))},
  {k:'advocacy',n:'Advocacy and Legal Ethics',acts:/Legal Profession|Evidence Act|Law of Evidence in Ghana/,cases:c=>/legal profession|ethic/i.test(c[2])},
+ {k:'lpm',n:'Law Practice Management',acts:/Legal Profession|Labour Act|Income Tax Act|Value Added Tax|Anti-Money|Electronic Transactions/,cases:c=>/legal profession|ethic/i.test(c[2])},
  {k:'civil',n:'Civil Procedure',acts:/Courts Act|Civil Procedure|Supreme Court Rules|Court of Appeal Rules|District Court Rules|Award of Interest|Limitation Act|State Proceedings/,cases:c=>/civil procedure/i.test(c[2])},
  {k:'evidence',n:'Law of Evidence',acts:/Evidence Act|Law of Evidence in Ghana/,cases:c=>/evidence/i.test(c[2])},
  {k:'criminal',n:'Criminal Law and Procedure',acts:/Criminal Offences|Criminal and Other Offences|Juvenile Justice|Economic and Organised|Anti-Money|Evidence Act|Law of Evidence in Ghana/,cases:c=>/criminal/i.test(c[2])},
  {k:'family',n:'Family Law and Succession',acts:/Children's|Domestic Violence|Matrimonial Causes/,cases:c=>/family|succession/i.test(c[2])},
  {k:'equity',n:'Equity and Trusts',acts:/Limitation Act/,cases:c=>/equit|trust/i.test(c[1]+' '+c[2])},
  {k:'land',n:'Land, Conveyancing and Drafting',acts:/^Land Act|Rent Act|Land Use and Spatial|Stool Lands|Stamp Duty/,cases:c=>/land/i.test(c[2])}];
-// the nine Ghana School of Law courses, then the LLB subjects
+// the ten Ghana School of Law courses, then the LLB subjects
 const STU_LLB=['constitutional','contract','tort','equity'];
 const STU_G=[['Ghana School of Law',STU_C.map(c=>c.k).filter(k=>!STU_LLB.includes(k))],['LLB studies',STU_LLB]];
 const stuCourse=k=>STU_C.find(c=>c.k===k);
