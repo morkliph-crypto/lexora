@@ -106,7 +106,7 @@ async function list(){document.title='Articles · LEXORA';
  <p class="meta" style="margin-top:34px">Are you a lawyer who would like to write for LEXORA? Send your draft to <a href="mailto:info@asklexora.com?subject=Article%20for%20LEXORA">info@asklexora.com</a>.</p>`;
  if(!db)return fail();
  const {data,error}=await db.from('articles').select('slug,title,author,author_title,area,summary,published_at').eq('status','published').order('published_at',{ascending:false});
- if(error)return fail();ALL=data||[];
+ if(error&&!/articles|relation|schema|PGRST/i.test((error.message||'')+' '+(error.code||'')))return fail();ALL=error?[]:data||[];
  const areas=[...new Set(ALL.map(a=>a.area).filter(Boolean))].sort();
  document.getElementById('aa').innerHTML='<option value="">All areas</option>'+areas.map(a=>`<option>${esc(a)}</option>`).join('');
  document.getElementById('aq').oninput=drawList;document.getElementById('aa').onchange=drawList;drawList()}
