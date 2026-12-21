@@ -59,7 +59,8 @@ details{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;backgr
      <p class="note" style="width:100%;margin:0">To format: start a line with <b>#</b> for a heading, <b>-</b> for a bullet point, <b>1.</b> for a numbered point, <b>&gt;</b> for a quotation. Put <b>**two stars**</b> round bold words. A blank line starts a new paragraph. Cite only real Acts and cases, and check every citation before you publish.</p>
      <label>Status<select id="astat"><option value="draft">Draft (only you see it)</option><option value="published">Published (anyone can read it)</option></select></label>
      <div class="row" style="gap:8px;align-self:flex-end"><button class="btn red" id="asave">Save</button><button type="button" class="btn ghost" id="aprev">Preview</button><button type="button" class="btn ghost" id="aclear">Clear</button></div></form>
-    <div id="apv" class="artpv" hidden></div></div>
+    <div id="apv" class="artpv" hidden></div>
+    <p class="note" style="margin:10px 0 0">Or load a file of articles Claude prepared for you: <input type="file" id="afile" accept=".json"> They come in as drafts, so you can read and edit each one before you publish it.</p></div>
    <div class="card"><h2>All articles</h2><div id="alist"><p class="note">Loading…</p></div></div>
   </div>
   <div id="tabStudy" hidden>
@@ -235,13 +236,20 @@ const aSlug=t=>String(t||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u
 const aToday=()=>new Date().toISOString().slice(0,10);
 function aInit(){$('#aarea').innerHTML='<option value="">(none)</option>'+ART_AREAS.map(a=>`<option>${esc(a)}</option>`).join('');$('#adate').value=aToday();
  $('#atitle').oninput=()=>{if(!aSlugEdited&&!$('#aid').value)$('#aslug').value=aSlug($('#atitle').value)};$('#aslug').oninput=()=>{aSlugEdited=true};
- $('#af').onsubmit=aSave;$('#aclear').onclick=aClear;
+ $('#af').onsubmit=aSave;$('#aclear').onclick=aClear;$('#afile').onchange=aImport;
  $('#aprev').onclick=()=>{const v=$('#apv');v.hidden=false;v.innerHTML=`<h2>${esc($('#atitle').value||'Untitled')}</h2><p class="note">By ${esc($('#aauthor').value||'…')}${$('#aatitle').value?', '+esc($('#aatitle').value):''}</p>`+artMd($('#abody').value);v.scrollIntoView({behavior:'smooth'})};
  $('#alist').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const x=AITEMS.find(y=>y.id===b.dataset.id);if(!x)return;
   if(b.dataset.a==='edit'){$('#aid').value=x.id;$('#atitle').value=x.title;$('#aauthor').value=x.author;$('#aatitle').value=x.author_title;$('#aarea').value=x.area;$('#adate').value=x.published_at||aToday();$('#aslug').value=x.slug;$('#asum').value=x.summary;$('#abody').value=x.body;$('#astat').value=x.status;$('#afh').textContent='Edit the article';$('#apv').hidden=true;$('#af').scrollIntoView({behavior:'smooth'});return}
   if(b.dataset.a==='pub'){const st=x.status==='published'?'draft':'published',row={status:st,updated_at:new Date().toISOString()};if(st==='published'&&!x.published_at)row.published_at=aToday();
    const {error}=await sb.from('articles').update(row).eq('id',x.id);if(error)return asay('Could not change it: '+error.message,1);asay(st==='published'?'Published. Anyone can read it now.':'Unpublished. It is hidden again.');return aLoad()}
   if(b.dataset.a==='del'){if(!confirm('Delete "'+x.title+'" for good?'))return;const {error}=await sb.from('articles').delete().eq('id',x.id);if(error)return asay('Could not delete it: '+error.message,1);asay('Deleted.');return aLoad()}}}
+async function aImport(e){const f=e.target.files[0];if(!f)return;let rows;try{rows=JSON.parse(await f.text());if(!Array.isArray(rows))rows=rows.articles||[]}catch(er){e.target.value='';return asay('That file could not be read. Use the .json file Claude gave you.',1)}
+ e.target.value='';const have=new Set(AITEMS.map(x=>x.slug));
+ const ok=rows.filter(x=>x&&x.title&&x.author&&x.body&&String(x.body).length>=50).map(x=>({title:String(x.title).slice(0,200),author:String(x.author).slice(0,120),author_title:String(x.author_title||''),area:ART_AREAS.includes(x.area)?x.area:'',summary:String(x.summary||'').slice(0,600),body:String(x.body),slug:aSlug(x.slug||x.title),published_at:/^\d{4}-\d{2}-\d{2}$/.test(x.published_at||'')?x.published_at:aToday(),status:'draft'}));
+ const fresh=ok.filter(x=>x.slug&&!have.has(x.slug)),skip=ok.length-fresh.length;
+ if(!fresh.length)return asay(ok.length?'Those articles are already here.':'No articles found in that file.',1);
+ for(const x of fresh){const {error}=await sb.from('articles').insert(x);if(error){asay('Could not load them: '+error.message,1);return aLoad()}}
+ asay(`Loaded ${fresh.length} article${fresh.length===1?'':'s'} as drafts${skip?` (${skip} already here, skipped)`:''}. Read each one, then click Publish.`);aLoad()}
 function aClear(){$('#af').reset();$('#aid').value='';$('#adate').value=aToday();aSlugEdited=false;$('#afh').textContent='Write or paste an article';$('#apv').hidden=true}
 async function aSave(e){e.preventDefault();const id=$('#aid').value,slug=$('#aslug').value.trim()||aSlug($('#atitle').value);
  const row={title:$('#atitle').value.trim(),author:$('#aauthor').value.trim(),author_title:$('#aatitle').value.trim(),area:$('#aarea').value,published_at:$('#adate').value||null,slug,summary:$('#asum').value.trim(),body:$('#abody').value.trim(),status:$('#astat').value,updated_at:new Date().toISOString()};
