@@ -451,6 +451,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div id="parcelw"></div>
   </section>
 
+  <section class="view" id="v-cust">
+    <h2>Customary grant</h2>
+    <p class="lede">For stool, skin, clan or family land: who must make the grant, whose consent is needed, the documents to obtain, and the problems in what you have recorded. Each point shows the law behind it.</p>
+    <div id="custw"></div>
+  </section>
+
   <section class="view" id="v-dd">
     <h2>Due diligence report</h2>
     <p class="lede">Where the checks on this land stand, the red flags, and the source of every fact: official record, professional report, the documents, an AI reading, or not verified.</p>
@@ -805,7 +811,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cq]');if(!
  else if(b.dataset.cq==='copy'){const t=`“${x[1]}” (${LAW.c[x[0]][0]})`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy failed'});setTimeout(()=>{b.textContent='Copy'},1800)}
  else if(b.dataset.cq==='x'){try{localStorage.setItem('lexora-cq-hide',String(cqDay()))}catch(e){}const d=b.closest('.cqd');if(d)d.remove()}});
 const VIEWS_LIT=[['overview','Overview'],['documents','Case file'],['compare','Compare versions'],['preaction','Pre-action'],['pleadings','Pleadings'],['land','Land dispute'],['readiness','Readiness'],['deadlines','Deadlines'],['diary','Court diary'],['chronology','Chronology'],['evidence','Evidence matrix'],['contradictions','Inconsistencies'],['cross','Cross-examination'],['ask','Ask your case'],['research','Ghana law research'],['strategy','Strategy'],['drafts','Drafting']];
-const VIEWS_TITLE=[['overview','Overview'],['parcel','Parcel profile'],['documents','Documents'],['compare','Compare versions'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['dd','Due diligence report'],['deal','Tax on the deal'],['taxadv','Tax advice'],['deadlines','Deadlines'],['diary','Court diary'],['report','Title report'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
+const VIEWS_TITLE=[['overview','Overview'],['parcel','Parcel profile'],['cust','Customary grant'],['documents','Documents'],['compare','Compare versions'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['dd','Due diligence report'],['deal','Tax on the deal'],['taxadv','Tax advice'],['deadlines','Deadlines'],['diary','Court diary'],['report','Title report'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const VIEWS_ADV=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['risks','Issues and risks'],['check','Compliance checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deal','Tax on the deal'],['tcal','Tax calendar'],['taxadv','Tax advice'],['deadlines','Deadlines'],['diary','Court diary'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const VIEWS_CO=[['overview','Overview'],['company','Company and filings'],['documents','Documents'],['compare','Compare versions'],['check','Compliance checklist'],['deal','Tax on the deal'],['tcal','Tax calendar'],['taxadv','Tax advice'],['deadlines','Deadlines'],['risks','Issues and risks'],['chronology','Key dates'],['contradictions','Inconsistencies'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const VIEWS_TX=[['overview','Overview'],['taxd','Tax dispute'],['taxadv','Tax advice'],['documents','Documents'],['compare','Compare versions'],['risks','Issues and risks'],['check','Checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deadlines','Deadlines'],['diary','Court diary'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
@@ -3006,7 +3012,7 @@ function renderParcel(){const el=$('#parcelw');if(!el||M.type!=='title')return;c
  <div class="card pcard"><h3>Ownership</h3>${withSrc(sel('landType','Type of land',PLTYPE),'landType')}${withSrc(inp('allodial','Allodial owner','e.g. Oyarifa Stool, or the Nii Adjei family'),'allodial')}
   ${withSrc(inp('grantor','Grantor (the person or body granting to our client)','e.g. the head and principal members of the family'),'grantor')}${withSrc(sel('interest','Interest being acquired',PINT),'interest')}
   <div class="pgrid">${sel('citizen','Our client (the acquirer) is',PCIT)}</div>
-  ${CUSTOMARY(p.landType)?`<p class="note" style="margin:8px 0 0">This is ${p.landType==='family'?'family':p.landType} land. Add the stool, skin and family land steps on the <a href="#check">checklist</a>.</p>`:''}</div>
+  ${CUSTOMARY(p.landType)?`<p class="note" style="margin:8px 0 0">This is ${p.landType==='family'?'family':p.landType} land. Work through the <a href="#cust">Customary grant</a> page, and add the stool, skin and family land steps on the <a href="#check">checklist</a>.</p>`:''}</div>
  <div class="card pcard"><h3>Lease</h3><div class="pgrid">${inp('lease.start','Term starts','', 'date')}${inp('lease.term','Term in years','e.g. 99','number')}${inp('lease.rent','Ground rent','e.g. GH₵ 200 a year')}</div>
   ${le?`<p style="margin:8px 0 0;${warnLease?'color:var(--red);font-weight:600':''}">${esc(le)}</p>`:'<p class="note" style="margin:8px 0 0">Enter the start date and the term to see when the lease ends.</p>'}</div>
  <div class="card pcard"><h3>Registration and survey</h3>${withSrc(sel('reg.status','Registration status',PREG),'reg.status')}
@@ -3037,6 +3043,7 @@ function ddFlags(){const p=pGet(),a=M.analysis,F=[],ck=k=>(M.checklist||[]).find
  else if(lc.s==='done'&&(lc.src||'unv')!=='off')add('medium','reg','The Lands Commission search is ticked as done, but not marked as an official record','Mark it as an official record once you hold the search report (Form 9), and note its reference.',['lc']);
  if(p.reg.status==='no')add('high','reg','The grantor\'s interest is recorded as not registered','Check why, and whether the earlier instruments in the chain were stamped and registered.',['chain'],p.src['reg.status']);
  if(cus){const miss=['cls','cgwho','cgsign'].filter(open);if(miss.length)add('high','cust','The land is recorded as '+(p.landType==='family'?'family':p.landType)+' land, but the customary checks are not done','Confirm the allodial owner, who must sign, and search at the Customary Land Secretariat.',miss)}
+ if(cus)cgAnalyse().probs.filter(x=>x.sev==='high'&&!/^A freehold/.test(x.t)).forEach(x=>F.push({sev:'high',area:'cust',title:x.t,why:x.why,law:x.law.slice(0,3),src:''}));
  if(cus&&/freehold/.test(p.interest||'')&&p.interest!=='usufruct')add('high','cust','A freehold is recorded as being acquired from '+(p.landType==='family'?'family':p.landType)+' land','Check whether the grant must be a lease.',['cgfree']);
  if(p.citizen==='non'&&(/freehold/.test(p.interest||'')||+p.lease.term>50))add('high','buyer','Our client is not a Ghanaian citizen'+(+p.lease.term>50?', and the term is more than fifty years':', and the interest is a freehold'),'A non-citizen cannot hold a freehold, and a lease to a non-citizen is limited to fifty years.',['citizen']);
  const e=pLeaseEnd(p);if(e){const y=(e-new Date())/31557600000;if(y<0)add('high','own','The lease has expired','The interest may have ended. Check for any renewal or extension.',[],p.src.interest);else if(y<5)add('medium','own','The lease ends in less than five years','Check the renewal terms and the value of what remains of the term.',[],p.src.interest)}
@@ -3055,6 +3062,7 @@ function ddArea(ar){const p=pGet(),cus=CUSTOMARY(p.landType),items=(M.checklist|
  if(ar[0]==='survey'){f('Location',p.loc,p.src.loc);f('Size',p.area,p.src.area);f('Plan no.',p.reg.plan,p.src['reg.plan']||p.src.area);f('GhanaPost GPS',p.gps,'unv')}
  if(ar[0]==='lit')p.lit.forEach(x=>f('Case',[x.suit,x.court,L(PLIT,x.status)].filter(Boolean).join(' · '),x.src));
  if(ar[0]==='enc')p.enc.forEach(x=>f(L(PENC,x.kind),(x.detail||'')+(x.gone?' (discharged)':''),x.src));
+ if(ar[0]==='cust'&&cus){const g=p.cg||{};f('Grant made by',[L(CGK,g.kind),g.name].filter(Boolean).join(': '),'unv');f('Consent of elders or principal members',L(YNU,g.consent)+(g.consentBy?'. '+g.consentBy:''),'unv');f('Chieftaincy or headship dispute',L(CGDISP,g.disp),'unv');f('Occupation or farming',L(CGUS,g.usuf)+(g.usuf==='yes'&&g.usufOk?'. Consented: '+L(YNU,g.usufOk):''),'unv');f('Form of grant',L(CGFORM,g.form),'unv');if(p.landType!=='family'){f('Regional Lands Commission consent',L(CGLC,g.lc),'unv');f('Administrator of Stool Lands receipts',L(YNU,g.oasl),'unv')}}
  if(ar[0]==='buyer')f('Our client',L(PCIT,p.citizen),'unv');
  if(ar[0]==='deal'&&M.analysis)(M.analysis.chain||[]).forEach(c=>f('Link in the chain',`${c.from} → ${c.to}${c.date?' ('+fmtDate(c.date)+')':''}${c.registered==='yes'?', registered':c.registered==='no'?', not registered':''}`,'ai'));
  const iss=items.some(c=>c.s==='issue'),todo=items.filter(c=>c.s==='todo').length,flags=ddFlags().filter(x=>x.area===ar[0]);
@@ -3083,7 +3091,62 @@ function ddText(client){const p=pGet(),F=ddFlags(),A=DDAREAS.map(ddArea).filter(
  L.push(client?'Please let us know if anything here does not match what you know about the land.':'Prepared with LEXORA from the matter file. Review every statement before relying on it.');return L.join('\n')}
 function ddSave(client,btn){const p=pGet();saveWord(wordFile(ddText(client),{plain:true}),((client?'Land checks for client - ':'Due diligence report - ')+(p.loc||M.name)).replace(/[^\w ,()&-]/g,'').trim().slice(0,90)+'.docx',btn)}
 
-function renderTitle(){if(M.type!=='title')return;renderParcel();renderDD();renderChain();renderCheck();renderReport();renderDisc()}
+/* ---------- customary grant (stool, skin, clan or family land) ---------- */
+// Built only from what the lawyer records; every legal point uses the verified quotes in LDA.cust and LDA.buy.
+const CGK=[['','Not yet known'],['occupant','The chief (occupant of the stool or skin)'],['head','The head of family or clan'],['elders','Elders or principal members, without the chief or head'],['member','A single family member or subject'],['caretaker','A caretaker or chief\'s representative'],['agent','An agent or attorney'],['other','Someone else']];
+const YNU=[['','Not yet known'],['yes','Yes'],['no','No']];
+const CGDISP=[['','Not yet known'],['none','No dispute found'],['yes','There is a dispute']];
+const CGUS=[['','Not yet known'],['none','Nobody farms or occupies it'],['yes','Someone farms or occupies it']];
+const CGFORM=[['','Not yet known'],['written','In writing'],['oral','Oral (customary) grant']];
+const CGLC=[['','Not yet known'],['got','Certificate obtained'],['applied','Applied for, not yet given'],['no','Not obtained']];
+function cgGet(){const p=pGet();return p.cg||(p.cg={})}
+const cgLand=p=>p.landType==='family'?'family or clan':p.landType;
+function cgAnalyse(){const p=pGet(),g=cgGet(),stool=['stool','skin'].includes(p.landType),fam=p.landType==='family',sign=[],docs=[],probs=[],P=(sev,t,why,keys)=>probs.push({sev,t,why,law:(keys||[]).flatMap(ddLaw).slice(0,4)});
+ if(!CUSTOMARY(p.landType))return{sign,docs,probs,on:false};
+ // who must sign or consent
+ if(stool)sign.push(['The occupant of the '+p.landType+' (the chief), acting with the consent and concurrence of the principal elders',['cgsign']],['The Regional Lands Commission: its certificate that the disposal is consistent with the planning scheme',['cg267']]);
+ if(fam)sign.push(['The head of family, acting with the consent and concurrence of the principal members of the family',['cgsign']]);
+ if(g.usuf==='yes')sign.push(['The person who farms or occupies the plot (a usufructuary), if their interest is being taken',['cgusuf']]);
+ if(g.kind==='agent')sign.push(['The agent signs only with written authority from the grantor',['write']]);
+ // documents
+ docs.push(['Search report from the Customary Land Secretariat for the '+cgLand(p)+', where one exists',['cgwho']]);
+ docs.push(['Evidence of the grantor\'s position: that the signatory is the '+(stool?'occupant of the '+p.landType:'head of family')+' and that the '+(stool?'principal elders':'principal members')+' consented',['cgsign']]);
+ docs.push(['The written grant, stating any customary drink or other customary payment',['cgdrink']]);
+ if(stool)docs.push(['The Regional Lands Commission\'s consent and concurrence certificate',['cg267']],['Receipts for ground rent and other payments from the Office of the Administrator of Stool Lands, not only from the chief',['cgrent']]);
+ if(g.form==='oral')docs.push(['A record of the oral grant, certified and entered in the Customary Land Secretariat\'s register',['cgoral']]);
+ // problems
+ if(g.kind==='elders')P('high','The grant is by elders or principal members without the '+(stool?'chief':'head of family'),fam?'Where the elders alone, without the head of family, purport to alienate family land, the alienation has been held void from the start. The grant needs the head of family.':'It is the occupant of the stool or skin who acts for the stool in respect of stool land. Get the grant made, or joined, by the occupant.',['cgsign']);
+ if(g.kind==='member'||g.kind==='caretaker'||g.kind==='other')P('high','The grantor may not have capacity to grant '+cgLand(p)+' land',(g.kind==='caretaker'?'A caretaker or representative':g.kind==='member'?'A single member or subject':'This grantor')+' is not the '+(stool?'occupant of the stool or skin':'head of family')+'. Obtain the grant from, or ratification by, the proper authority with the required consents.',['cgsign']);
+ if(g.kind==='agent'&&g.auth!=='yes')P('high','The agent\'s written authority is not confirmed','Obtain and check the written authority before relying on the grant.',['write']);
+ if((g.kind==='occupant'||g.kind==='head')&&g.consent==='no')P('high','The '+(stool?'principal elders':'principal members')+' have not consented','A grant by the '+(stool?'chief':'head of family')+' needs the consent and concurrence of the '+(stool?'principal elders':'principal members of the family')+'.',['cgsign']);
+ if((g.kind==='occupant'||g.kind==='head')&&!g.consent)P('medium','Consent of the '+(stool?'principal elders':'principal members')+' not yet confirmed','Confirm who consented and how it is evidenced.',['cgsign']);
+ if(g.disp==='yes')P('high','There is a '+(stool?'chieftaincy':'headship')+' dispute','A grant from one side can be challenged by the other. Find out who the courts or the traditional council recognise before completion. LEXORA\'s library has no decided rule yet on the validity of grants made during such a dispute.',['cgdisp']);
+ else if(!g.disp)P('medium','No check yet for a '+(stool?'chieftaincy':'headship')+' dispute','Ask the traditional council, the family and the court registries.',['cgdisp']);
+ if(g.usuf==='yes'&&g.usufOk!=='yes')P('high','Someone farms or occupies the plot, and their consent is not confirmed','The usufructuary\'s interest cannot be taken away without their consent and concurrence.',['cgusuf']);
+ if(g.form==='oral'&&g.recorded!=='yes')P('medium','The grant was oral and is not yet recorded','An oral grant may be recorded and certified under the Land Act, and the Customary Land Secretariat keeps a register of oral grants. A recorded customary transaction is exempt from stamp duty.',['cgoral']);
+ if(/freehold/.test(p.interest||'')&&p.interest!=='usufruct')P('high','A freehold is recorded as the interest being acquired','No freehold can be created out of '+cgLand(p)+' land. The grant should be a lease.',['cgfree']);
+ if(stool&&g.lc!=='got')P(g.lc==='no'?'high':'medium','No Regional Lands Commission consent and concurrence yet','There can be no disposition of stool land without it.',['cg267']);
+ if(stool&&g.oasl==='no')P('medium','No receipts from the Administrator of Stool Lands','Ground rent and other payments go to the stool land account, not only to the chief.',['cgrent']);
+ if(g.drink==='no')P('low','Customary payments are not stated in the grant','Payments for customary obligations must be stated in the conveyance.',['cgdrink']);
+ const R={high:0,medium:1,low:2};probs.sort((a,b)=>R[a.sev]-R[b.sev]);return{sign,docs,probs,on:true}}
+function renderCust(){const el=$('#custw');if(!el||M.type!=='title')return;const p=pGet(),g=cgGet(),dis=M.sample?' disabled':'',stool=['stool','skin'].includes(p.landType);
+ if(!CUSTOMARY(p.landType)){el.innerHTML=`<div class="card"><p>This page is for stool, skin, clan or family land. What type of land is it?</p><label class="pf"><span>Type of land</span><select data-cgland${dis}>${pOpt(PLTYPE,p.landType)}</select></label><p class="note" style="margin:0">You can also set this on the <a href="#parcel">Parcel profile</a>.</p></div>`;return}
+ const sel=(k,lab,L)=>`<label class="pf"><span>${lab}</span><select data-cg="${k}"${dis}>${pOpt(L,g[k])}</select></label>`,inp=(k,lab,ph)=>`<label class="pf"><span>${lab}</span><input data-cg="${k}" value="${esc(g[k]||'')}" placeholder="${esc(ph||'')}"${dis}></label>`;
+ const A=cgAnalyse(),miss=custMissing().length;
+ el.innerHTML=`<div class="card pcard"><h3>The grantor</h3><p class="note" style="margin-top:0">${esc(PLTYPE.find(x=>x[0]===p.landType)[1])}${p.allodial?' · Allodial owner: '+esc(p.allodial):''} · <a href="#parcel">change</a></p>
+  ${sel('kind','Who made, or is making, the grant?',CGK)}<div class="pgrid">${inp('name','Name and title of the signatory','e.g. Nii Adjei Kraku II, Mankralo')}${g.kind==='agent'?sel('auth','Is there written authority from the grantor?',YNU):''}</div>
+  ${g.kind==='occupant'||g.kind==='head'?`<div class="pgrid">${sel('consent',stool?'Did the principal elders consent and concur?':'Did the principal members of the family consent and concur?',YNU)}${inp('consentBy','Who consented, and how it is shown','e.g. signed as witnesses; family meeting minutes of 3 March 2024')}</div>`:''}</div>
+ <div class="card pcard"><h3>The land and the grant</h3><div class="pgrid">${sel('disp',stool?'Any chieftaincy dispute over the '+p.landType+'?':'Any dispute over who is head of family?',CGDISP)}${sel('usuf','Does anyone farm or occupy the plot?',CGUS)}${g.usuf==='yes'?sel('usufOk','Has that person consented?',YNU):''}</div>
+  <div class="pgrid">${sel('form','How was the grant made?',CGFORM)}${g.form==='oral'?sel('recorded','Has it been recorded and certified?',YNU):''}${sel('drink','Are customary payments (drink) stated in the grant?',YNU)}</div>
+  ${stool?`<div class="pgrid">${sel('lc','Regional Lands Commission consent and concurrence',CGLC)}${sel('oasl','Receipts from the Administrator of Stool Lands?',YNU)}</div>`:''}
+  ${inp('notes','Notes','e.g. the stool secretary confirmed the grant on 5 May 2024')}</div>
+ <h3 style="margin:22px 0 10px">Problems (${A.probs.length})</h3>${A.probs.length?A.probs.map(x=>`<div class="flag"><span class="sev ${x.sev}"></span><div><b>${esc(x.t)}</b><div>${esc(x.why)}</div>${ldAu(x.law)}</div></div>`).join(''):'<p class="note">None found in what is recorded. Answer the questions above to complete the check.</p>'}
+ <div class="grid2" style="margin-top:20px"><div class="card"><h3>Who must sign or consent</h3><ul>${A.sign.map(([t,k])=>`<li>${esc(t)}${ldAu(k.flatMap(ddLaw).slice(0,3))}</li>`).join('')}</ul></div>
+ <div class="card"><h3>Documents to obtain</h3><ul>${A.docs.map(([t,k])=>`<li>${esc(t)}${ldAu(k.flatMap(ddLaw).slice(0,3))}</li>`).join('')}</ul></div></div>
+ ${miss&&!M.sample?`<p style="margin-top:18px"><button class="btn ghost" type="button" id="cgck">Add the ${miss} stool, skin and family land steps to the checklist</button></p>`:''}
+ <p class="note" style="margin-top:14px">This is a guide from what you record and the law in LEXORA's library. Customary practice varies between stools, skins and families: confirm locally.</p>`}
+
+function renderTitle(){if(M.type!=='title')return;renderParcel();renderCust();renderDD();renderChain();renderCheck();renderReport();renderDisc()}
 function renderDisc(){const el=$('#discw');if(el)renderCX(el)}
 
 /* ---------- drawer ---------- */
@@ -3283,6 +3346,8 @@ $('#parcelw').addEventListener('click',e=>{if(!M||M.sample)return;const t=e.targ
  if(t.id==='pfill'){const n=pFill();renderParcel();renderDD();$('#pfmsg').textContent=n?`Filled ${n} field${n===1?'':'s'}, marked "AI reading". Check each one.`:'Nothing to fill: the fields are already filled or the analysis has nothing more.';return}
  if(t.dataset.padd){p[t.dataset.padd].push(t.dataset.padd==='enc'?{kind:'mortgage',detail:'',src:'unv'}:{suit:'',court:'',status:'pending',src:'unv'});save();renderParcel();renderDD();return}
  if(t.dataset.pdel){const [k,i]=t.dataset.pdel.split('.');p[k].splice(+i,1);save();renderParcel();renderDD()}});
+$('#custw').addEventListener('change',e=>{if(!M||M.sample)return;const t=e.target,d=t.dataset;if(d.cgland!=null){pGet().landType=t.value}else if(d.cg){cgGet()[d.cg]=t.value}else return;save();renderCust();renderParcel();renderDD()});
+$('#custw').addEventListener('click',e=>{if(!M||M.sample)return;if(e.target.closest('#cgck')){custAdd();renderCust();renderDD()}});
 $('#ddw').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!M)return;if(t.id==='ddword')ddSave(false,t);if(t.id==='ddclient')ddSave(true,t)});
 $('#checkw').addEventListener('click',e=>{const o=e.target.closest('[data-ldopen]');if(o){openSrc(o.dataset.ldopen,qWords(o.dataset.ldq||''));return}if(e.target.closest('#ckstd')){buyAdd();return}if(e.target.closest('#ckcust')){custAdd();return}const x=e.target.closest('[data-cx]');if(x){M.checklist.splice(+x.dataset.cx,1);save();renderCheck()}});
 $('#checkw').addEventListener('submit',e=>{e.preventDefault();const v=$('#ckt').value.trim();if(v){M.checklist.push({t:v,s:'todo',note:''});save();renderCheck()}});
