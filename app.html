@@ -58,6 +58,7 @@ main{padding:0 0 60px}
 .doc{display:inline-flex;align-items:center;font:600 13px Inter;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin:0 2px;cursor:pointer;color:var(--ink);vertical-align:1px;white-space:nowrap}
 .doc:hover{border-color:var(--red);color:var(--red)}
 .pcard{margin-bottom:16px}.pcard h3{margin-bottom:10px}.pf{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:14px;color:var(--mute);min-width:0}.pf input,.pf select,.prow input,.prow select,.psrc,.pcard textarea{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;min-width:0;font-family:inherit}.pfs{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;align-items:end}.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}.prow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.prow input{flex:1 1 220px}.pchk{display:flex;gap:6px;align-items:center;font-size:14px}@media(max-width:640px){.pfs{grid-template-columns:1fr}}
+.msvg{display:block;width:100%;height:auto;max-height:70vh;background:var(--bg);border:1px solid var(--line);border-radius:8px}
 .tag{display:inline-block;font:600 12.5px Inter;border-radius:99px;padding:2px 9px;white-space:nowrap}
 .est{background:var(--okbg);color:var(--ok)}.alleg{background:var(--amberbg);color:var(--amber)}.view_{background:var(--bluebg);color:var(--blue)}.unver{background:var(--redbg);color:var(--red)}
 .bars div{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:14px;margin:7px 0}
@@ -457,6 +458,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div id="custw"></div>
   </section>
 
+  <section class="view" id="v-map">
+    <h2>Survey plan map</h2>
+    <p class="lede">Type the beacon coordinates from our site plan and from any competing plan. LEXORA draws them, works out the area, and shows where they overlap.</p>
+    <div id="mapw"></div>
+  </section>
+
   <section class="view" id="v-dd">
     <h2>Due diligence report</h2>
     <p class="lede">Where the checks on this land stand, the red flags, and the source of every fact: official record, professional report, the documents, an AI reading, or not verified.</p>
@@ -811,7 +818,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cq]');if(!
  else if(b.dataset.cq==='copy'){const t=`“${x[1]}” (${LAW.c[x[0]][0]})`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy failed'});setTimeout(()=>{b.textContent='Copy'},1800)}
  else if(b.dataset.cq==='x'){try{localStorage.setItem('lexora-cq-hide',String(cqDay()))}catch(e){}const d=b.closest('.cqd');if(d)d.remove()}});
 const VIEWS_LIT=[['overview','Overview'],['documents','Case file'],['compare','Compare versions'],['preaction','Pre-action'],['pleadings','Pleadings'],['land','Land dispute'],['readiness','Readiness'],['deadlines','Deadlines'],['diary','Court diary'],['chronology','Chronology'],['evidence','Evidence matrix'],['contradictions','Inconsistencies'],['cross','Cross-examination'],['ask','Ask your case'],['research','Ghana law research'],['strategy','Strategy'],['drafts','Drafting']];
-const VIEWS_TITLE=[['overview','Overview'],['parcel','Parcel profile'],['cust','Customary grant'],['documents','Documents'],['compare','Compare versions'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['dd','Due diligence report'],['deal','Tax on the deal'],['taxadv','Tax advice'],['deadlines','Deadlines'],['diary','Court diary'],['report','Title report'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
+const VIEWS_TITLE=[['overview','Overview'],['parcel','Parcel profile'],['cust','Customary grant'],['map','Survey plan map'],['documents','Documents'],['compare','Compare versions'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['dd','Due diligence report'],['deal','Tax on the deal'],['taxadv','Tax advice'],['deadlines','Deadlines'],['diary','Court diary'],['report','Title report'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const VIEWS_ADV=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['risks','Issues and risks'],['check','Compliance checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deal','Tax on the deal'],['tcal','Tax calendar'],['taxadv','Tax advice'],['deadlines','Deadlines'],['diary','Court diary'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const VIEWS_CO=[['overview','Overview'],['company','Company and filings'],['documents','Documents'],['compare','Compare versions'],['check','Compliance checklist'],['deal','Tax on the deal'],['tcal','Tax calendar'],['taxadv','Tax advice'],['deadlines','Deadlines'],['risks','Issues and risks'],['chronology','Key dates'],['contradictions','Inconsistencies'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const VIEWS_TX=[['overview','Overview'],['taxd','Tax dispute'],['taxadv','Tax advice'],['documents','Documents'],['compare','Compare versions'],['risks','Issues and risks'],['check','Checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deadlines','Deadlines'],['diary','Court diary'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
@@ -3044,6 +3051,9 @@ function ddFlags(){const p=pGet(),a=M.analysis,F=[],ck=k=>(M.checklist||[]).find
  if(p.reg.status==='no')add('high','reg','The grantor\'s interest is recorded as not registered','Check why, and whether the earlier instruments in the chain were stamped and registered.',['chain'],p.src['reg.status']);
  if(cus){const miss=['cls','cgwho','cgsign'].filter(open);if(miss.length)add('high','cust','The land is recorded as '+(p.landType==='family'?'family':p.landType)+' land, but the customary checks are not done','Confirm the allodial owner, who must sign, and search at the Customary Land Secretariat.',miss)}
  if(cus)cgAnalyse().probs.filter(x=>x.sev==='high'&&!/^A freehold/.test(x.t)).forEach(x=>F.push({sev:'high',area:'cust',title:x.t,why:x.why,law:x.law.slice(0,3),src:''}));
+ const MR=mAnalyse();if(MR){if(MR.selfx)add('medium','survey','The boundary of our plot, as typed, crosses itself','The beacons are probably not in order round the plot. Check them against the plan.',[],MR.ours&&MR.ours.src);
+  MR.others.filter(o=>o.ready&&o.st!=='none').forEach(o=>add(o.st==='overlap'?'high':'medium','survey',(o.st==='overlap'?'Our plot overlaps ':'A thin sliver is shared with ')+(o.plan.name||'another plan')+': '+mFmtA(o.ov,p.map.unit)+' ('+o.pct.toFixed(o.st==='overlap'?1:2)+'% of our plot)',o.st==='overlap'?'Have a licensed surveyor confirm it on the ground and at the Survey and Mapping Division before completion.':'Often a rounding difference along a shared boundary. Ask the surveyor.',['overlap','plan'],o.plan.src));
+  MR.warn.forEach(w=>add('medium','survey','Check the coordinates',w,[]))}
  if(cus&&/freehold/.test(p.interest||'')&&p.interest!=='usufruct')add('high','cust','A freehold is recorded as being acquired from '+(p.landType==='family'?'family':p.landType)+' land','Check whether the grant must be a lease.',['cgfree']);
  if(p.citizen==='non'&&(/freehold/.test(p.interest||'')||+p.lease.term>50))add('high','buyer','Our client is not a Ghanaian citizen'+(+p.lease.term>50?', and the term is more than fifty years':', and the interest is a freehold'),'A non-citizen cannot hold a freehold, and a lease to a non-citizen is limited to fifty years.',['citizen']);
  const e=pLeaseEnd(p);if(e){const y=(e-new Date())/31557600000;if(y<0)add('high','own','The lease has expired','The interest may have ended. Check for any renewal or extension.',[],p.src.interest);else if(y<5)add('medium','own','The lease ends in less than five years','Check the renewal terms and the value of what remains of the term.',[],p.src.interest)}
@@ -3059,7 +3069,7 @@ function ddArea(ar){const p=pGet(),cus=CUSTOMARY(p.landType),items=(M.checklist|
  const facts=[];const f=(lab,v,s)=>{if(v)facts.push([lab,v,s||'unv'])};const L=(list,v)=>(list.find(x=>x[0]===v)||[])[1]||'';
  if(ar[0]==='own'){f('Type of land',L(PLTYPE,p.landType),p.src.landType);f('Allodial owner',p.allodial,p.src.allodial);f('Grantor',p.grantor,p.src.grantor);f('Interest',L(PINT,p.interest),p.src.interest);const le=pLeaseLine(p);if(le)f('Lease',(p.lease.term?p.lease.term+' years. ':'')+le,p.src.interest)}
  if(ar[0]==='reg'){f('Status',L(PREG,p.reg.status),p.src['reg.status']);f('Land Title Certificate',p.reg.cert,p.src['reg.status']);f('Deeds registry no.',p.reg.deed,p.src['reg.status'])}
- if(ar[0]==='survey'){f('Location',p.loc,p.src.loc);f('Size',p.area,p.src.area);f('Plan no.',p.reg.plan,p.src['reg.plan']||p.src.area);f('GhanaPost GPS',p.gps,'unv')}
+ if(ar[0]==='survey'){f('Location',p.loc,p.src.loc);f('Size',p.area,p.src.area);const MR=mAnalyse();if(MR&&MR.area){f('Area worked out from the plan coordinates',mFmtA(MR.area,p.map.unit),MR.ours.src);MR.others.filter(o=>o.ready).forEach(o=>f('Compared with '+(o.plan.name||'another plan'),o.st==='none'?'No overlap':o.st==='sliver'?'Thin sliver of '+mFmtA(o.ov,p.map.unit):'Overlap of '+mFmtA(o.ov,p.map.unit)+' ('+o.pct.toFixed(1)+'% of our plot)',o.plan.src))}f('Plan no.',p.reg.plan,p.src['reg.plan']||p.src.area);f('GhanaPost GPS',p.gps,'unv')}
  if(ar[0]==='lit')p.lit.forEach(x=>f('Case',[x.suit,x.court,L(PLIT,x.status)].filter(Boolean).join(' · '),x.src));
  if(ar[0]==='enc')p.enc.forEach(x=>f(L(PENC,x.kind),(x.detail||'')+(x.gone?' (discharged)':''),x.src));
  if(ar[0]==='cust'&&cus){const g=p.cg||{};f('Grant made by',[L(CGK,g.kind),g.name].filter(Boolean).join(': '),'unv');f('Consent of elders or principal members',L(YNU,g.consent)+(g.consentBy?'. '+g.consentBy:''),'unv');f('Chieftaincy or headship dispute',L(CGDISP,g.disp),'unv');f('Occupation or farming',L(CGUS,g.usuf)+(g.usuf==='yes'&&g.usufOk?'. Consented: '+L(YNU,g.usufOk):''),'unv');f('Form of grant',L(CGFORM,g.form),'unv');if(p.landType!=='family'){f('Regional Lands Commission consent',L(CGLC,g.lc),'unv');f('Administrator of Stool Lands receipts',L(YNU,g.oasl),'unv')}}
@@ -3146,7 +3156,74 @@ function renderCust(){const el=$('#custw');if(!el||M.type!=='title')return;const
  ${miss&&!M.sample?`<p style="margin-top:18px"><button class="btn ghost" type="button" id="cgck">Add the ${miss} stool, skin and family land steps to the checklist</button></p>`:''}
  <p class="note" style="margin-top:14px">This is a guide from what you record and the law in LEXORA's library. Customary practice varies between stools, skins and families: confirm locally.</p>`}
 
-function renderTitle(){if(M.type!=='title')return;renderParcel();renderCust();renderDD();renderChain();renderCheck();renderReport();renderDisc()}
+/* ---------- survey plan map: beacons, area, overlaps ---------- */
+// Plane geometry on the grid coordinates printed on the plans. No conversion between grids: every plan must be on the same grid and unit.
+const MCOL=['#1f6fd1','#8a3ffc','#0e9f6e','#d97706','#c026d3','#0891b2'];
+function mGet(){const p=pGet(),m=p.map||(p.map={});m.unit=m.unit||'ft';m.order=m.order||'en';m.plans=m.plans||[];if(!m.plans.length)m.plans.push({name:'Our site plan',ours:true,raw:'',src:'unv'});m.plans.forEach(x=>{if(!x.pts)x.pts=[]});return m}
+const mNum=/-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?/g;
+function mParse(raw,order){const pts=[];let skip=0;String(raw||'').split(/\n/).forEach(line=>{const l=line.trim();if(!l)return;const ms=[...l.matchAll(mNum)];if(ms.length<2){skip++;return}
+ const a=ms[ms.length-2],b=ms[ms.length-1],n=x=>+x[0].replace(/,/g,''),A=n(a),B=n(b),E=order==='ne'?B:A,N=order==='ne'?A:B;
+ const lab=(l.slice(0,a.index)+' '+l.slice(b.index+b[0].length)).replace(/[|,;:\t]+/g,' ').replace(/\s+/g,' ').trim();pts.push([lab||'B'+(pts.length+1),E,N])});
+ if(pts.length>3){const f=pts[0],z=pts[pts.length-1];if(f[1]===z[1]&&f[2]===z[2])pts.pop()}return{pts,skip}}
+const mOrient=P=>{let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2};
+const mArea=P=>Math.abs(mOrient(P));
+const mTri=(a,b,c)=>((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2;
+function mClip(S,C){let out=S;for(let i=0;i<C.length&&out.length;i++){const a=C[i],b=C[(i+1)%C.length],inp=out,side=p=>mTri(a,b,p);out=[];
+ for(let j=0;j<inp.length;j++){const p=inp[j],q=inp[(j+1)%inp.length],sp=side(p),sq=side(q);if(sp>=0)out.push(p);if((sp>=0)!==(sq>=0)){const t=sp/(sp-sq);out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])}}}return out}
+// area of the intersection of two simple polygons: signed triangle fans from one origin, each pair of triangles clipped (both convex)
+function mInter(P,Q){if(P.length<3||Q.length<3)return 0;const o=P[0];let A=0;
+ for(let i=0;i<P.length;i++){let T=[o,P[i],P[(i+1)%P.length]];const s=Math.sign(mTri(...T));if(!s)continue;if(s<0)T=[T[0],T[2],T[1]];
+  for(let j=0;j<Q.length;j++){let U=[o,Q[j],Q[(j+1)%Q.length]];const t=Math.sign(mTri(...U));if(!t)continue;if(t<0)U=[U[0],U[2],U[1]];A+=s*t*mArea(mClip(T,U))}}
+ return Math.abs(A)}
+function mOnEdge(pt,P,tol){for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy,t=L2?Math.max(0,Math.min(1,((pt[0]-a[0])*dx+(pt[1]-a[1])*dy)/L2)):0;if(Math.hypot(pt[0]-a[0]-t*dx,pt[1]-a[1]-t*dy)<=tol)return true}return false}
+function mInside(pt,P,tol){if(tol!=null&&mOnEdge(pt,P,tol))return false;let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function mSelfX(P){const n=P.length,X=(a,b,c,d)=>{const d1=mTri(c,d,a),d2=mTri(c,d,b),d3=mTri(a,b,c),d4=mTri(a,b,d);return d1*d2<0&&d3*d4<0};
+ for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;if(X(P[i],P[(i+1)%n],P[j],P[(j+1)%n]))return true}return false}
+function mFmtA(a,u){const n=(x,d)=>x.toLocaleString('en-GB',{maximumFractionDigits:d}),ac=x=>x<0.001?'less than 0.001':n(x,3);return u==='ft'?`${n(a,0)} sq ft (${ac(a/43560)} acre)`:`${n(a,1)} sq m (${ac(a/4046.8564224)} acre; ${a/1e4<0.0001?'less than 0.0001':n(a/1e4,4)} ha)`}
+function mAnalyse(){const p=pGet(),m=p.map;if(!m||!m.plans)return null;const xy=x=>x.pts.map(q=>[q[1],q[2]]);const ours=m.plans.find(x=>x.ours),O=ours?xy(ours):[];
+ const res={ours,area:O.length>=3?mArea(O):0,selfx:O.length>=4&&mSelfX(O),others:[],warn:[]};
+ m.plans.forEach(x=>{if(x.pts.length&&x.pts.every(q=>Math.abs(q[1])<=180&&Math.abs(q[2])<=90))res.warn.push(`The numbers for "${x.name||'a plan'}" look like latitude and longitude. Enter the grid coordinates printed on the plan (Eastings and Northings).`)});
+ const bb=P=>{const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
+ m.plans.forEach((x,i)=>{if(x.ours)return;const Q=xy(x);if(Q.length<3||O.length<3){res.others.push({i,plan:x,ready:false});return}
+  const ov=mInter(O,Q),pct=res.area?ov/res.area*100:0,tol=Math.max(0.05,Math.sqrt(res.area||1)*1e-3),inT=x.pts.filter(q=>mInside([q[1],q[2]],O,tol)),inO=ours.pts.filter(q=>mInside([q[1],q[2]],Q,tol));
+  const a=bb(O),b=bb(Q),size=Math.max(a[2]-a[0],a[3]-a[1],1),gap=Math.max(b[0]-a[2],a[0]-b[2],b[1]-a[3],a[1]-b[3],0);
+  if(gap>50*size)res.warn.push(`"${x.name}" is far away from our plot (about ${Math.round(gap).toLocaleString('en-GB')} ${m.unit==='ft'?'feet':'metres'}). Check that both plans use the same grid and unit, and that Eastings and Northings are in the right order.`);
+  const st=pct<1e-4?'none':pct<0.5?'sliver':'overlap';res.others.push({i,plan:x,ready:true,ov,pct,inT,inO,st,selfx:Q.length>=4&&mSelfX(Q)})});
+ return res}
+function mSvg(m,R){const pl=m.plans.filter(x=>x.pts.length>=2);if(!pl.length)return'';const all=pl.flatMap(x=>x.pts);
+ const x0=Math.min(...all.map(q=>q[1])),x1=Math.max(...all.map(q=>q[1])),y0=Math.min(...all.map(q=>q[2])),y1=Math.max(...all.map(q=>q[2]));
+ const W=Math.max(x1-x0,y1-y0,1),pad=W*0.22,vx=x0-pad,vy=y0-pad,vw=(x1-x0)+2*pad||W,vh=(y1-y0)+2*pad||W,sw=Math.max(vw,vh)/400;
+ const X=e=>(e-vx).toFixed(3),Y=n=>(vy+vh-n).toFixed(3),pts=x=>x.pts.map(q=>X(q[1])+','+Y(q[2])).join(' ');
+ const ours=m.plans.find(x=>x.ours&&x.pts.length>=3);let s=`<svg class="msvg" viewBox="0 0 ${vw.toFixed(3)} ${vh.toFixed(3)}" role="img" aria-label="Map of the plans">`;
+ if(ours)s+=`<defs><clipPath id="mclip"><polygon points="${pts(ours)}"/></clipPath><pattern id="mhatch" width="${sw*8}" height="${sw*8}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${sw*8}" height="${sw*8}" fill="#e8251a" fill-opacity=".25"/><line x1="0" y1="0" x2="0" y2="${sw*8}" stroke="#e8251a" stroke-width="${sw*3}"/></pattern></defs>`;
+ m.plans.forEach((x,i)=>{if(x.pts.length<2)return;const c=x.ours?'var(--ink)':MCOL[(i-1+MCOL.length)%MCOL.length];s+=`<polygon points="${pts(x)}" fill="${x.ours?'none':c}" fill-opacity="${x.ours?0:.1}" stroke="${c}" stroke-width="${sw*(x.ours?3:2)}" ${x.ours?'':`stroke-dasharray="${sw*8} ${sw*4}"`}/>`});
+ if(ours)m.plans.forEach(x=>{if(!x.ours&&x.pts.length>=3)s+=`<polygon points="${pts(x)}" fill="url(#mhatch)" clip-path="url(#mclip)" stroke="none"/>`});
+ m.plans.forEach((x,i)=>{const c=x.ours?'var(--ink)':MCOL[(i-1+MCOL.length)%MCOL.length];x.pts.forEach(q=>{s+=`<circle cx="${X(q[1])}" cy="${Y(q[2])}" r="${sw*4}" fill="${c}"/>`;if(x.ours)s+=`<text x="${(+X(q[1])+sw*7).toFixed(3)}" y="${(+Y(q[2])-sw*7).toFixed(3)}" font-size="${sw*13}" fill="var(--ink)">${esc(q[0])}</text>`})});
+ // north arrow and scale bar
+ const ax=vw-sw*30,ay=sw*20;s+=`<g fill="var(--ink)"><polygon points="${ax},${ay} ${ax-sw*8},${ay+sw*26} ${ax},${ay+sw*20} ${ax+sw*8},${ay+sw*26}"/><text x="${ax}" y="${ay+sw*42}" font-size="${sw*14}" text-anchor="middle">N</text></g>`;
+ const tgt=vw/5,mag=Math.pow(10,Math.floor(Math.log10(tgt))),len=[5,2,1].map(k=>k*mag).find(v=>v<=tgt)||mag;s+=`<g stroke="var(--ink)" stroke-width="${sw*2}"><line x1="${sw*20}" y1="${vh-sw*20}" x2="${sw*20+len}" y2="${vh-sw*20}"/><line x1="${sw*20}" y1="${vh-sw*26}" x2="${sw*20}" y2="${vh-sw*14}"/><line x1="${sw*20+len}" y1="${vh-sw*26}" x2="${sw*20+len}" y2="${vh-sw*14}"/></g><text x="${sw*26+len}" y="${vh-sw*15}" font-size="${sw*13}" fill="var(--ink)">${len.toLocaleString('en-GB')} ${m.unit==='ft'?'ft':'m'}</text>`;
+ return s+'</svg>'}
+function renderMap(){const el=$('#mapw');if(!el||M.type!=='title')return;const m=mGet(),R=mAnalyse(),dis=M.sample?' disabled':'',U=m.unit==='ft'?'feet':'metres';
+ const dist=(a,b)=>Math.hypot(b[1]-a[1],b[2]-a[2]);
+ const plan=(x,i)=>{const c=x.ours?'var(--ink)':MCOL[(i-1+MCOL.length)%MCOL.length],pr=mParse(x.raw,m.order);return`<div class="card pcard" style="border-left:4px solid ${c}"><div class="pgrid"><label class="pf"><span>${x.ours?'Our plan':'Other plan'}: name or plan number</span><input data-mn="${i}" value="${esc(x.name||'')}"${dis}></label><label class="pf"><span>Source</span>${`<select data-ms="${i}" class="psrc"${dis}>${pOpt(PSRC,x.src||'unv')}</select>`}</label></div>
+  <label class="pf"><span>Beacons, one per line: pillar number, then the two coordinates as printed on the plan</span><textarea data-mraw="${i}" rows="5" placeholder="SGG/2/101  1,163,420.55  371,250.10&#10;SGG/2/102  1,163,490.20  371,252.80&#10;SGG/2/103  1,163,488.70  371,322.40&#10;SGG/2/104  1,163,419.10  371,320.00" style="width:100%;font-family:ui-monospace,monospace"${dis}>${esc(x.raw||'')}</textarea></label>
+  <p class="note" style="margin:4px 0 0">${x.pts.length} beacon${x.pts.length===1?'':'s'} read${pr.skip?`, ${pr.skip} line${pr.skip===1?'':'s'} without two numbers skipped`:''}.${x.pts.length&&x.pts.length<3?' At least three are needed.':''}</p>
+  ${x.ours&&x.pts.length>=3?`<details style="margin-top:6px"><summary class="note">Sides of our plot</summary><div class="dl">${x.pts.map((q,k)=>{const r=x.pts[(k+1)%x.pts.length];return`<div class="di" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(q[0])} to ${esc(r[0])}</span><span>${dist(q,r).toLocaleString('en-GB',{maximumFractionDigits:2})} ${U}</span></div>`}).join('')}</div><p class="note">Compare these lengths with the distances written on the plan. A big difference usually means a typing error in a coordinate.</p></details>`:''}
+  ${!x.ours&&!M.sample?`<button class="btn ghost sm" type="button" data-mdel="${i}" style="margin-top:8px">Remove this plan</button>`:''}</div>`};
+ const ov=R?R.others.filter(o=>o.ready):[];
+ el.innerHTML=`<div class="card" style="margin-bottom:18px;border-left:4px solid var(--red)"><b>This is a check, not a survey.</b> It draws the plans from the coordinates you type and measures where they overlap. Every plan must use the same grid and unit: LEXORA does not convert between grids. Have a licensed surveyor confirm any overlap on the ground and at the Survey and Mapping Division.</div>
+ <div class="card pcard"><div class="pgrid"><label class="pf"><span>Unit on the plans</span><select data-mu${dis}>${pOpt([['ft','Feet'],['m','Metres']],m.unit)}</select></label><label class="pf"><span>Order of coordinates on each line</span><select data-mo${dis}>${pOpt([['en','Easting, then Northing'],['ne','Northing, then Easting']],m.order)}</select></label></div><p class="note" style="margin:6px 0 0">Check the column headings on the plan's coordinate table. If the drawing looks mirrored or turned on its side, change the order.</p></div>
+ ${m.plans.map(plan).join('')}
+ ${M.sample?'':'<p><button class="btn ghost" type="button" id="madd">Add another plan to compare (neighbour, rival grantee, Lands Commission record)</button></p>'}
+ ${R&&R.warn.length?R.warn.map(w=>`<div class="flag"><span class="sev medium"></span><div>${esc(w)}</div></div>`).join(''):''}
+ ${R&&R.ours&&R.ours.pts.length>=3?`<div class="card" style="margin-top:18px"><h3>The map</h3>${mSvg(m,R)}<p class="note" style="margin:8px 0 0">Our plot: solid black line, with beacon numbers. Other plans: dashed coloured lines. Red hatching: land inside our plot that another plan also covers.</p></div>
+ <div class="card" style="margin-top:18px"><h3>Results</h3><div class="dl"><div class="di" style="grid-template-columns:minmax(0,1fr) auto"><span>Area of our plot from the coordinates</span><b>${mFmtA(R.area,m.unit)}</b></div>${p_area_line()}
+  ${R.selfx?`<div class="flag"><span class="sev medium"></span><div><b>The boundary of our plot crosses itself.</b> The beacons are probably not in order round the plot. List them in the order they appear on the plan.</div></div>`:''}
+  ${ov.map(o=>`<div class="di" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(o.plan.name||'Other plan')}</b> ${pBadge(o.plan.src)}<div class="note">${o.st==='none'?'No overlap with our plot.':o.st==='sliver'?`A thin sliver of ${mFmtA(o.ov,m.unit)} (${o.pct.toFixed(2)}% of our plot). This is often a rounding difference along a shared boundary. Ask the surveyor.`:`Overlaps our plot by ${mFmtA(o.ov,m.unit)}: ${o.pct.toFixed(1)}% of our plot.`}${o.inT.length?` Its beacon${o.inT.length===1?'':'s'} ${o.inT.map(q=>esc(q[0])).join(', ')} ${o.inT.length===1?'lies':'lie'} inside our plot.`:''}${o.inO.length?` Our beacon${o.inO.length===1?'':'s'} ${o.inO.map(q=>esc(q[0])).join(', ')} ${o.inO.length===1?'lies':'lie'} inside this plan.`:''}</div></div><span class="tag ${o.st==='overlap'?'unver':o.st==='sliver'?'alleg':'est'}">${o.st==='overlap'?'Overlap':o.st==='sliver'?'Sliver':'Clear'}</span></div>`).join('')}</div>
+  ${ov.some(o=>o.st==='overlap')?ldAu(ddLaw('overlap').concat(ddLaw('plan')).filter((a,i,A)=>A.findIndex(b=>b.q===a.q)===i).slice(0,3)):''}</div>`:'<p class="note" style="margin-top:14px">Type at least three beacons of our site plan to draw the map.</p>'}`}
+function p_area_line(){const p=pGet();return p.area?`<div class="di" style="grid-template-columns:minmax(0,1fr) auto"><span>Size stated on the parcel profile</span><span>${esc(p.area)}</span></div>`:''}
+
+function renderTitle(){if(M.type!=='title')return;renderParcel();renderCust();renderMap();renderDD();renderChain();renderCheck();renderReport();renderDisc()}
 function renderDisc(){const el=$('#discw');if(el)renderCX(el)}
 
 /* ---------- drawer ---------- */
@@ -3348,6 +3425,11 @@ $('#parcelw').addEventListener('click',e=>{if(!M||M.sample)return;const t=e.targ
  if(t.dataset.pdel){const [k,i]=t.dataset.pdel.split('.');p[k].splice(+i,1);save();renderParcel();renderDD()}});
 $('#custw').addEventListener('change',e=>{if(!M||M.sample)return;const t=e.target,d=t.dataset;if(d.cgland!=null){pGet().landType=t.value}else if(d.cg){cgGet()[d.cg]=t.value}else return;save();renderCust();renderParcel();renderDD()});
 $('#custw').addEventListener('click',e=>{if(!M||M.sample)return;if(e.target.closest('#cgck')){custAdd();renderCust();renderDD()}});
+$('#mapw').addEventListener('change',e=>{if(!M||M.sample)return;const t=e.target,d=t.dataset,m=mGet();
+ if(d.mu!=null)m.unit=t.value;else if(d.mo!=null){m.order=t.value;m.plans.forEach(x=>x.pts=mParse(x.raw,m.order).pts)}else if(d.mn!=null)m.plans[+d.mn].name=t.value;else if(d.ms!=null)m.plans[+d.ms].src=t.value;else if(d.mraw!=null){const x=m.plans[+d.mraw];x.raw=t.value;x.pts=mParse(x.raw,m.order).pts}else return;save();renderMap();renderDD()});
+$('#mapw').addEventListener('click',e=>{if(!M||M.sample)return;const t=e.target.closest('button');if(!t)return;const m=mGet();
+ if(t.id==='madd'){m.plans.push({name:'Plan '+m.plans.length,raw:'',src:'unv',pts:[]});save();renderMap();const a=document.querySelectorAll('#mapw [data-mraw]');a[a.length-1].focus();return}
+ if(t.dataset.mdel!=null){if(!confirm('Remove this plan from the comparison?'))return;m.plans.splice(+t.dataset.mdel,1);save();renderMap();renderDD()}});
 $('#ddw').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!M)return;if(t.id==='ddword')ddSave(false,t);if(t.id==='ddclient')ddSave(true,t)});
 $('#checkw').addEventListener('click',e=>{const o=e.target.closest('[data-ldopen]');if(o){openSrc(o.dataset.ldopen,qWords(o.dataset.ldq||''));return}if(e.target.closest('#ckstd')){buyAdd();return}if(e.target.closest('#ckcust')){custAdd();return}const x=e.target.closest('[data-cx]');if(x){M.checklist.splice(+x.dataset.cx,1);save();renderCheck()}});
 $('#checkw').addEventListener('submit',e=>{e.preventDefault();const v=$('#ckt').value.trim();if(v){M.checklist.push({t:v,s:'todo',note:''});save();renderCheck()}});
