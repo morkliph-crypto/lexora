@@ -57,6 +57,7 @@ main{padding:0 0 60px}
 .card ol,.card ul{margin:0;padding-left:20px}.card li{margin:6px 0}
 .doc{display:inline-flex;align-items:center;font:600 13px Inter;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin:0 2px;cursor:pointer;color:var(--ink);vertical-align:1px;white-space:nowrap}
 .doc:hover{border-color:var(--red);color:var(--red)}
+.pcard{margin-bottom:16px}.pcard h3{margin-bottom:10px}.pf{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:14px;color:var(--mute);min-width:0}.pf input,.pf select,.prow input,.prow select,.psrc,.pcard textarea{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;min-width:0;font-family:inherit}.pfs{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;align-items:end}.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}.prow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.prow input{flex:1 1 220px}.pchk{display:flex;gap:6px;align-items:center;font-size:14px}@media(max-width:640px){.pfs{grid-template-columns:1fr}}
 .tag{display:inline-block;font:600 12.5px Inter;border-radius:99px;padding:2px 9px;white-space:nowrap}
 .est{background:var(--okbg);color:var(--ok)}.alleg{background:var(--amberbg);color:var(--amber)}.view_{background:var(--bluebg);color:var(--blue)}.unver{background:var(--redbg);color:var(--red)}
 .bars div{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:14px;margin:7px 0}
@@ -444,6 +445,18 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div id="crossw"></div>
   </section>
 
+  <section class="view" id="v-parcel">
+    <h2>Parcel profile</h2>
+    <p class="lede">One record for the land: where it is, who owns it, the interest being acquired, registration, encumbrances and court cases, each marked with where the fact comes from.</p>
+    <div id="parcelw"></div>
+  </section>
+
+  <section class="view" id="v-dd">
+    <h2>Due diligence report</h2>
+    <p class="lede">Where the checks on this land stand, the red flags, and the source of every fact: official record, professional report, the documents, an AI reading, or not verified.</p>
+    <div id="ddw"></div>
+  </section>
+
   <section class="view" id="v-chain">
     <h2>Root of title</h2>
     <p class="lede">Each link from the allodial owner to the person selling now, with its document and registration status. Red marks a defect or doubt.</p>
@@ -792,7 +805,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cq]');if(!
  else if(b.dataset.cq==='copy'){const t=`“${x[1]}” (${LAW.c[x[0]][0]})`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy failed'});setTimeout(()=>{b.textContent='Copy'},1800)}
  else if(b.dataset.cq==='x'){try{localStorage.setItem('lexora-cq-hide',String(cqDay()))}catch(e){}const d=b.closest('.cqd');if(d)d.remove()}});
 const VIEWS_LIT=[['overview','Overview'],['documents','Case file'],['compare','Compare versions'],['preaction','Pre-action'],['pleadings','Pleadings'],['land','Land dispute'],['readiness','Readiness'],['deadlines','Deadlines'],['diary','Court diary'],['chronology','Chronology'],['evidence','Evidence matrix'],['contradictions','Inconsistencies'],['cross','Cross-examination'],['ask','Ask your case'],['research','Ghana law research'],['strategy','Strategy'],['drafts','Drafting']];
-const VIEWS_TITLE=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['deal','Tax on the deal'],['taxadv','Tax advice'],['deadlines','Deadlines'],['diary','Court diary'],['report','Title report'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
+const VIEWS_TITLE=[['overview','Overview'],['parcel','Parcel profile'],['documents','Documents'],['compare','Compare versions'],['chain','Root of title'],['disc','Discrepancies'],['check','Searches & checklist'],['dd','Due diligence report'],['deal','Tax on the deal'],['taxadv','Tax advice'],['deadlines','Deadlines'],['diary','Court diary'],['report','Title report'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const VIEWS_ADV=[['overview','Overview'],['documents','Documents'],['compare','Compare versions'],['risks','Issues and risks'],['check','Compliance checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deal','Tax on the deal'],['tcal','Tax calendar'],['taxadv','Tax advice'],['deadlines','Deadlines'],['diary','Court diary'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const VIEWS_CO=[['overview','Overview'],['company','Company and filings'],['documents','Documents'],['compare','Compare versions'],['check','Compliance checklist'],['deal','Tax on the deal'],['tcal','Tax calendar'],['taxadv','Tax advice'],['deadlines','Deadlines'],['risks','Issues and risks'],['chronology','Key dates'],['contradictions','Inconsistencies'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
 const VIEWS_TX=[['overview','Overview'],['taxd','Tax dispute'],['taxadv','Tax advice'],['documents','Documents'],['compare','Compare versions'],['risks','Issues and risks'],['check','Checklist'],['chronology','Key dates'],['contradictions','Inconsistencies'],['deadlines','Deadlines'],['diary','Court diary'],['strategy','Strategy'],['drafts','Drafting'],['ask','Ask the file'],['research','Ghana law research']];
@@ -2928,7 +2941,7 @@ function renderChain(){const a=M.analysis,el=$('#chainw');if(!el)return;if(!a||!
 function renderCheck(){const el=$('#checkw');if(!el)return;const A=M.type==='adv';M.checklist=M.checklist||(A?(AR(M).check||[]).map(t=>({t,s:'todo',note:''})):LDA.buy.map(b=>({k:b.k,t:b.t,s:'todo',note:''})));
  $('#ckh').textContent=A?'Compliance checklist':'Searches and checklist';$('#cklede').textContent=A?'Track approvals, consents, filings and documents. LEXORA adds items it finds when it analyses the file. Record results as they come in.':'Track every search and outstanding document. Record results as they come in; the title report uses them.';
  const SS=[['todo','To do'],['done','Done'],['issue','Issue found'],['na','Not needed']];
- el.innerHTML=`<p class="note">${checkOpen()} of ${M.checklist.length} still open. ${M.sample?'':'Changes save automatically in this browser.'}</p><div class="dl">${M.checklist.map((c,i)=>`<div class="di" style="grid-template-columns:minmax(0,1fr) auto"><div>${(()=>{const b=!A&&buyOf(c),pb=i&&!A&&buyOf(M.checklist[i-1]);return b&&(!pb||pb.g!==b.g)?`<span class="kick" style="display:block;margin-bottom:4px;color:var(--red)">${esc(b.g)}</span>`:''})()}<span class="nm" style="${c.s==='done'||c.s==='na'?'text-decoration:line-through;color:var(--mute)':''}">${esc(c.t)}</span><input data-cn="${i}" value="${esc(c.note)}" placeholder="Note, reference or result" aria-label="Note for ${esc(c.t)}" style="display:block;width:100%;margin-top:6px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)">${(()=>{const b=!A&&buyOf(c);return b?(b.tip?`<p class="note" style="margin:6px 0 0">${esc(b.tip)}</p>`:'')+ldAu(b.au):''})()}</div><div class="row"><select data-cs="${i}" aria-label="Status" style="font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px;${c.s==='issue'?'color:var(--red);font-weight:600':''}">${SS.map(([k,l])=>`<option value="${k}"${k===c.s?' selected':''}>${l}</option>`).join('')}</select><button class="btn ghost sm" data-cx="${i}" aria-label="Remove">×</button></div></div>`).join('')}</div>
+ el.innerHTML=`<p class="note">${checkOpen()} of ${M.checklist.length} still open. ${M.sample?'':'Changes save automatically in this browser.'}</p><div class="dl">${M.checklist.map((c,i)=>`<div class="di" style="grid-template-columns:minmax(0,1fr) auto"><div>${(()=>{const b=!A&&buyOf(c),pb=i&&!A&&buyOf(M.checklist[i-1]);return b&&(!pb||pb.g!==b.g)?`<span class="kick" style="display:block;margin-bottom:4px;color:var(--red)">${esc(b.g)}</span>`:''})()}<span class="nm" style="${c.s==='done'||c.s==='na'?'text-decoration:line-through;color:var(--mute)':''}">${esc(c.t)}</span><input data-cn="${i}" value="${esc(c.note)}" placeholder="Note, reference or result" aria-label="Note for ${esc(c.t)}" style="display:block;width:100%;margin-top:6px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)">${(()=>{const b=!A&&buyOf(c);return b?(b.tip?`<p class="note" style="margin:6px 0 0">${esc(b.tip)}</p>`:'')+ldAu(b.au):''})()}</div><div class="row">${!A&&(c.s==='done'||c.s==='issue')?`<select data-csrc="${i}" aria-label="Source of the result" title="Source of the result" class="psrc">${pOpt(PSRC,c.src||'unv')}</select>`:''}<select data-cs="${i}" aria-label="Status" style="font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px;${c.s==='issue'?'color:var(--red);font-weight:600':''}">${SS.map(([k,l])=>`<option value="${k}"${k===c.s?' selected':''}>${l}</option>`).join('')}</select><button class="btn ghost sm" data-cx="${i}" aria-label="Remove">×</button></div></div>`).join('')}</div>
  <form id="ckadd" class="ask" style="max-width:none"><input id="ckt" placeholder="Add a check, e.g. ${A?'Obtain the signed board resolution':'Confirm vendor\'s marriage status'}" aria-label="New check"><button class="btn">Add</button></form><p class="note">The default list is a starting point. Adjust it to the transaction.${!A?' Each standard step shows the Land Act section or case behind it: open "The law" under the step.':''}</p>${!A&&buyMissing().length&&!M.sample?`<p><button class="btn ghost sm" type="button" id="ckstd">Add the ${buyMissing().length} standard steps missing from this list</button></p>`:''}${!A&&custMissing().length&&!M.sample?`<p class="note" style="margin-bottom:6px">Is the grantor a stool, skin, clan or family?</p><p><button class="btn ghost sm" type="button" id="ckcust">Add the ${custMissing().length} stool, skin and family land steps</button></p>`:''}`}
 const BUYORD=(()=>{const g=LDA.buy[0].g,n=LDA.buy.filter(b=>b.g===g).length;return LDA.buy.slice(0,n).concat(LDA.cust,LDA.buy.slice(n))})();
 const buyOf=c=>BUYORD.find(b=>b.k===c.k||b.t===c.t);
@@ -2953,7 +2966,124 @@ Provisions:${lawTxt}`;
  rctl=new AbortController();
  try{const {text}=await S(prompt,{modelTier:'complex',signal:rctl.signal,cache:false,onText:({text})=>{box.innerHTML=md(text)}});M.report={text,at:new Date().toLocaleString()};save();renderReport();$('#rst').textContent='Draft ready. Review every statement before sending.'}
  catch(e){st.textContent=errText(e);b.disabled=false}}
-function renderTitle(){if(M.type!=='title')return;renderChain();renderCheck();renderReport();renderDisc()}
+/* ---------- parcel profile and due diligence report (land title matters) ---------- */
+// Everything here stays in the lawyer's browser with the matter (Act 843). No AI: the report is built
+// only from what the lawyer records, the checklist and the document analysis, each labelled by its source.
+const PSRC=[['off','Official record'],['tp','Professional report'],['doc','From the documents'],['ai','AI reading'],['unv','Not verified']];
+const PSRCL=Object.fromEntries(PSRC),PSRCT={off:'est',tp:'est',doc:'alleg',ai:'alleg',unv:'unver'};
+const PSRCC={off:'Officially verified',tp:'From a professional report',doc:'From the documents',ai:'AI reading of the documents',unv:'Not verified'};
+const PLTYPE=[['','Not yet known'],['stool','Stool land'],['skin','Skin land'],['family','Family or clan land'],['state','State land'],['vested','Vested land'],['private','Private (individual)'],['company','Private (company or institution)']];
+const PINT=[['','Not yet known'],['freehold','Freehold'],['custfree','Customary freehold'],['usufruct','Customary law freehold / usufruct'],['lease','Leasehold'],['sublease','Sublease'],['other','Other']];
+const PREG=[['','Not yet known'],['yes','Registered'],['pending','Registration pending'],['no','Not registered']];
+const PCIT=[['','Not yet known'],['gh','Ghanaian citizen'],['non','Not a Ghanaian citizen']];
+const PENC=[['mortgage','Mortgage or charge'],['caveat','Caveat'],['lease','Existing lease or tenancy'],['easement','Easement or right of way'],['restriction','Restriction'],['other','Other']];
+const PLIT=[['pending','Pending'],['judgment','Judgment given'],['appeal','On appeal'],['closed','Ended']];
+const CUSTOMARY=t=>['stool','skin','family'].includes(t);
+function pGet(m){m=m||M;const p=m.parcel||(m.parcel={});p.src=p.src||{};p.enc=p.enc||[];p.lit=p.lit||[];p.reg=p.reg||{};p.lease=p.lease||{};
+ if(!p.ref)p.ref='LX-'+String(m.id||Date.now()).replace(/\D/g,'').slice(-6).padStart(6,'0');if(p.loc==null)p.loc=m.location||'';return p}
+const pOpt=(L,v)=>L.map(([k,l])=>`<option value="${k}"${k===(v||'')?' selected':''}>${esc(l)}</option>`).join('');
+const pSrcSel=(f,v,dis)=>`<select data-psrc="${f}" aria-label="Source" class="psrc"${dis}>${pOpt(PSRC,v||'unv')}</select>`;
+const pBadge=s=>`<span class="tag ${PSRCT[s||'unv']}">${esc(PSRCL[s||'unv'])}</span>`;
+function pLeaseEnd(p){const s=p.lease.start,t=+p.lease.term;if(!/^\d{4}-\d{2}-\d{2}$/.test(s||'')||!(t>0))return null;const d=new Date(s+'T00:00:00');d.setFullYear(d.getFullYear()+Math.floor(t));d.setDate(d.getDate()-1);return d}
+function pLeaseLine(p){const e=pLeaseEnd(p);if(!e)return'';const y=(e-new Date())/31557600000;const ds=e.toISOString().slice(0,10);
+ return y<0?`Expired on ${fmtDate(ds)}.`:`Expires on ${fmtDate(ds)}, in about ${y<1?Math.max(1,Math.round(y*12))+' month'+(Math.round(y*12)===1?'':'s'):Math.floor(y)+' year'+(Math.floor(y)===1?'':'s')}.`}
+function pFill(){const a=M.analysis,p=pGet();if(!a)return 0;let n=0;const set=(f,v,o)=>{if(!v)return;const cur=f.split('.').reduce((x,k)=>x&&x[k],p);if(cur)return;const ks=f.split('.');let o2=p;ks.slice(0,-1).forEach(k=>o2=o2[k]);o2[ks.at(-1)]=v;p.src[f]=o||'ai';n++};
+ const P=a.property||{},ch=a.chain||[],last=ch[ch.length-1];set('loc',P.location);set('area',P.acreage);set('reg.plan',P.plan_no);
+ if(ch.length)set('allodial',ch[0].from);if(last){set('grantor',last.from);const it=String(last.interest||'').toLowerCase();
+  set('interest',/sub-?lease/.test(it)?'sublease':/lease/.test(it)?'lease':/customary freehold/.test(it)?'custfree':/usufruct/.test(it)?'usufruct':/freehold/.test(it)?'freehold':'');
+  set('reg.status',{yes:'yes',no:'no'}[last.registered]||'')}
+ save();return n}
+function renderParcel(){const el=$('#parcelw');if(!el||M.type!=='title')return;const p=pGet(),dis=M.sample?' disabled':'',S_=p.src;
+ const inp=(f,lab,ph,type)=>{const v=f.split('.').reduce((x,k)=>x&&x[k],p)||'';return`<label class="pf"><span>${lab}</span><input data-pf="${f}" value="${esc(v)}"${ph?` placeholder="${esc(ph)}"`:''}${type?` type="${type}"`:''}${dis}></label>`};
+ const sel=(f,lab,L)=>{const v=f.split('.').reduce((x,k)=>x&&x[k],p)||'';return`<label class="pf"><span>${lab}</span><select data-pf="${f}"${dis}>${pOpt(L,v)}</select></label>`};
+ const withSrc=(html,f)=>`<div class="pfs">${html}<label class="pf pfsrc"><span>Source</span>${pSrcSel(f,S_[f],dis)}</label></div>`;
+ const le=pLeaseLine(p),ee=pLeaseEnd(p),warnLease=ee&&(ee-new Date())<5*31557600000;
+ el.innerHTML=`<div class="card" style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center"><b>Parcel reference ${esc(p.ref)}</b><span class="note">LEXORA's own reference for this matter. It is not a Lands Commission or title number.</span>${M.analysis&&!M.sample?`<button class="btn ghost sm" id="pfill" type="button">Fill empty fields from the document analysis</button>`:''}<span class="note" id="pfmsg"></span></div>
+ <p class="note">Record what you know about the land and where each fact comes from. The due diligence report treats a fact as verified only if you mark it as an official record or a professional report. ${M.sample?'':'Saved in this browser only.'}</p>
+ <div class="card pcard"><h3>Where the land is</h3>${withSrc(inp('loc','Location and description','e.g. Plot 12, Oyarifa, Accra'),'loc')}
+  <div class="pgrid">${inp('region','Region','e.g. Greater Accra')}${inp('district','District or municipality','e.g. Adentan Municipal')}${inp('gps','GhanaPost GPS address','e.g. GA-492-1234')}</div>
+  ${withSrc(inp('area','Size','e.g. 0.16 acre (70 ft x 100 ft)'),'area')}<p class="note" style="margin:6px 0 0">A GhanaPost GPS address locates the land. It is not a boundary: the survey plan is.</p></div>
+ <div class="card pcard"><h3>Ownership</h3>${withSrc(sel('landType','Type of land',PLTYPE),'landType')}${withSrc(inp('allodial','Allodial owner','e.g. Oyarifa Stool, or the Nii Adjei family'),'allodial')}
+  ${withSrc(inp('grantor','Grantor (the person or body granting to our client)','e.g. the head and principal members of the family'),'grantor')}${withSrc(sel('interest','Interest being acquired',PINT),'interest')}
+  <div class="pgrid">${sel('citizen','Our client (the acquirer) is',PCIT)}</div>
+  ${CUSTOMARY(p.landType)?`<p class="note" style="margin:8px 0 0">This is ${p.landType==='family'?'family':p.landType} land. Add the stool, skin and family land steps on the <a href="#check">checklist</a>.</p>`:''}</div>
+ <div class="card pcard"><h3>Lease</h3><div class="pgrid">${inp('lease.start','Term starts','', 'date')}${inp('lease.term','Term in years','e.g. 99','number')}${inp('lease.rent','Ground rent','e.g. GH₵ 200 a year')}</div>
+  ${le?`<p style="margin:8px 0 0;${warnLease?'color:var(--red);font-weight:600':''}">${esc(le)}</p>`:'<p class="note" style="margin:8px 0 0">Enter the start date and the term to see when the lease ends.</p>'}</div>
+ <div class="card pcard"><h3>Registration and survey</h3>${withSrc(sel('reg.status','Registration status',PREG),'reg.status')}
+  <div class="pgrid">${inp('reg.cert','Land Title Certificate no.','if any')}${inp('reg.deed','Deeds registry no.','if any')}${inp('reg.plan','Site plan or cadastral plan no.','')}${inp('reg.date','Date registered','','date')}</div></div>
+ <div class="card pcard"><h3>Encumbrances</h3>${p.enc.length?p.enc.map((x,i)=>`<div class="prow"><select data-pe="${i}" data-pk="kind" aria-label="Kind"${dis}>${pOpt(PENC,x.kind)}</select><input data-pe="${i}" data-pk="detail" value="${esc(x.detail||'')}" placeholder="Details: in whose favour, amount, date, registry reference" aria-label="Details"${dis}>${pSrcSel('enc.'+i,x.src,dis)}<label class="pchk"><input type="checkbox" data-pe="${i}" data-pk="gone"${x.gone?' checked':''}${dis}> Discharged</label>${M.sample?'':`<button class="btn ghost sm" data-pdel="enc.${i}" type="button" aria-label="Remove">×</button>`}</div>`).join(''):'<p class="note">None recorded. Record any mortgage, charge, caveat, lease or easement the search or documents show.</p>'}${M.sample?'':'<button class="btn ghost sm" type="button" data-padd="enc">Add an encumbrance</button>'}</div>
+ <div class="card pcard"><h3>Court cases over the land</h3>${p.lit.length?p.lit.map((x,i)=>`<div class="prow"><input data-pl="${i}" data-pk="suit" value="${esc(x.suit||'')}" placeholder="Suit no. and title" aria-label="Suit"${dis}><input data-pl="${i}" data-pk="court" value="${esc(x.court||'')}" placeholder="Court" aria-label="Court"${dis}><select data-pl="${i}" data-pk="status" aria-label="Status"${dis}>${pOpt(PLIT,x.status)}</select>${pSrcSel('lit.'+i,x.src,dis)}${M.sample?'':`<button class="btn ghost sm" data-pdel="lit.${i}" type="button" aria-label="Remove">×</button>`}</div>`).join(''):'<p class="note">None recorded. Record any suit the court registry search or the client reveals.</p>'}${M.sample?'':'<button class="btn ghost sm" type="button" data-padd="lit">Add a court case</button>'}</div>
+ <div class="card pcard"><h3>Notes</h3><textarea data-pf="notes" rows="3" placeholder="Anything else about the land: occupation, structures, neighbours, access" style="width:100%"${dis}>${esc(p.notes||'')}</textarea></div>
+ <p><a class="btn" href="#dd">See the due diligence report</a></p>`}
+function pSet(path,v){const p=pGet(),ks=path.split('.');let o=p;ks.slice(0,-1).forEach(k=>o=o[k]=o[k]||{});o[ks.at(-1)]=v}
+
+/* the report */
+const DDAREAS=[
+ ['own','Ownership and the grantor\'s capacity',['allod','consent','spouse','cgwho','cgsign','cgusuf']],
+ ['cust','Stool, skin or family grant',['cls','cgdisp','cgfree','cg267','cgdrink','cgoral','cgrent']],
+ ['reg','Registration',['lc','chain']],
+ ['survey','Survey and boundaries',['plan','overlap','inspect']],
+ ['lit','Court cases',['suits']],
+ ['enc','Encumbrances',[]],
+ ['plan','Planning and land use',['plan925']],
+ ['buyer','Our client\'s capacity to take the interest',['citizen']],
+ ['deal','The transaction documents',['write','lawyer','illit','paid','stamp','reg3']]];
+const ckKey=c=>c.k||(buyOf(c)||{}).k||'';
+const ddLaw=k=>{const b=BUYORD.find(x=>x.k===k);return b?b.au:[]};
+function ddFlags(){const p=pGet(),a=M.analysis,F=[],ck=k=>(M.checklist||[]).find(c=>ckKey(c)===k),open=k=>{const c=ck(k);return !c||c.s==='todo'},cus=CUSTOMARY(p.landType);
+ const add=(sev,area,title,why,keys,src)=>F.push({sev,area,title,why,law:(keys||[]).flatMap(ddLaw).slice(0,3),src:src||''});
+ const lc=ck('lc');
+ if(!lc||lc.s==='todo')add('high','reg','No official search result from the Lands Commission is recorded','Until the official search is done, the register has not been checked. A buyer is treated as knowing what a search would have shown.',['lc']);
+ else if(lc.s==='done'&&(lc.src||'unv')!=='off')add('medium','reg','The Lands Commission search is ticked as done, but not marked as an official record','Mark it as an official record once you hold the search report (Form 9), and note its reference.',['lc']);
+ if(p.reg.status==='no')add('high','reg','The grantor\'s interest is recorded as not registered','Check why, and whether the earlier instruments in the chain were stamped and registered.',['chain'],p.src['reg.status']);
+ if(cus){const miss=['cls','cgwho','cgsign'].filter(open);if(miss.length)add('high','cust','The land is recorded as '+(p.landType==='family'?'family':p.landType)+' land, but the customary checks are not done','Confirm the allodial owner, who must sign, and search at the Customary Land Secretariat.',miss)}
+ if(cus&&/freehold/.test(p.interest||'')&&p.interest!=='usufruct')add('high','cust','A freehold is recorded as being acquired from '+(p.landType==='family'?'family':p.landType)+' land','Check whether the grant must be a lease.',['cgfree']);
+ if(p.citizen==='non'&&(/freehold/.test(p.interest||'')||+p.lease.term>50))add('high','buyer','Our client is not a Ghanaian citizen'+(+p.lease.term>50?', and the term is more than fifty years':', and the interest is a freehold'),'A non-citizen cannot hold a freehold, and a lease to a non-citizen is limited to fifty years.',['citizen']);
+ const e=pLeaseEnd(p);if(e){const y=(e-new Date())/31557600000;if(y<0)add('high','own','The lease has expired','The interest may have ended. Check for any renewal or extension.',[],p.src.interest);else if(y<5)add('medium','own','The lease ends in less than five years','Check the renewal terms and the value of what remains of the term.',[],p.src.interest)}
+ if(p.grantor&&p.allodial&&p.grantor.trim().toLowerCase()!==p.allodial.trim().toLowerCase()&&open('consent'))add('medium','own','The grantor is not the allodial owner, and the consents are not yet confirmed','Confirm the grantor\'s own interest and the consent or concurrence it needs.',['consent','allod']);
+ p.lit.filter(x=>x.status!=='closed').forEach(x=>add('high','lit','Court case over the land: '+(x.suit||'suit number not recorded'),(x.court?x.court+'. ':'')+'Status: '+((PLIT.find(s=>s[0]===x.status)||[])[1]||'not recorded')+'. A purchaser who buys land in dispute takes it subject to the outcome.',['suits'],x.src));
+ p.enc.filter(x=>!x.gone).forEach(x=>add(x.kind==='caveat'||x.kind==='mortgage'?'high':'medium','enc',((PENC.find(s=>s[0]===x.kind)||[])[1]||'Encumbrance')+(x.detail?': '+x.detail:''),'Make sure it is discharged, withdrawn or provided for in the agreement before completion.',[],x.src));
+ (M.checklist||[]).filter(c=>c.s==='issue').forEach(c=>{const k=ckKey(c),ar=(DDAREAS.find(d=>d[2].includes(k))||['other'])[0];add('high',ar,'Issue found: '+c.t,c.note||'No details recorded.',k?[k]:[],c.src)});
+ if(a){(a.competing||[]).forEach(c=>add('high','own','Competing claim in the documents: '+c.claimant,c.basis,[],'ai'));
+  const hi=openCx().filter(([c])=>c.priority==='high');if(hi.length)add('high','own',hi.length+' high-priority discrepanc'+(hi.length===1?'y':'ies')+' across the documents still to review','See Discrepancies. Each is an AI reading of the documents until you check it.',[],'ai')}
+ const R={high:0,medium:1};return F.sort((x,y)=>R[x.sev]-R[y.sev])}
+function ddArea(ar){const p=pGet(),cus=CUSTOMARY(p.landType),items=(M.checklist||[]).filter(c=>ar[2].includes(ckKey(c)));
+ if(ar[0]==='cust'&&!cus&&!items.length)return null;
+ const facts=[];const f=(lab,v,s)=>{if(v)facts.push([lab,v,s||'unv'])};const L=(list,v)=>(list.find(x=>x[0]===v)||[])[1]||'';
+ if(ar[0]==='own'){f('Type of land',L(PLTYPE,p.landType),p.src.landType);f('Allodial owner',p.allodial,p.src.allodial);f('Grantor',p.grantor,p.src.grantor);f('Interest',L(PINT,p.interest),p.src.interest);const le=pLeaseLine(p);if(le)f('Lease',(p.lease.term?p.lease.term+' years. ':'')+le,p.src.interest)}
+ if(ar[0]==='reg'){f('Status',L(PREG,p.reg.status),p.src['reg.status']);f('Land Title Certificate',p.reg.cert,p.src['reg.status']);f('Deeds registry no.',p.reg.deed,p.src['reg.status'])}
+ if(ar[0]==='survey'){f('Location',p.loc,p.src.loc);f('Size',p.area,p.src.area);f('Plan no.',p.reg.plan,p.src['reg.plan']||p.src.area);f('GhanaPost GPS',p.gps,'unv')}
+ if(ar[0]==='lit')p.lit.forEach(x=>f('Case',[x.suit,x.court,L(PLIT,x.status)].filter(Boolean).join(' · '),x.src));
+ if(ar[0]==='enc')p.enc.forEach(x=>f(L(PENC,x.kind),(x.detail||'')+(x.gone?' (discharged)':''),x.src));
+ if(ar[0]==='buyer')f('Our client',L(PCIT,p.citizen),'unv');
+ if(ar[0]==='deal'&&M.analysis)(M.analysis.chain||[]).forEach(c=>f('Link in the chain',`${c.from} → ${c.to}${c.date?' ('+fmtDate(c.date)+')':''}${c.registered==='yes'?', registered':c.registered==='no'?', not registered':''}`,'ai'));
+ const iss=items.some(c=>c.s==='issue'),todo=items.filter(c=>c.s==='todo').length,flags=ddFlags().filter(x=>x.area===ar[0]);
+ const st=iss||flags.some(x=>x.sev==='high')?['Problem found','unver']:todo?[todo+' check'+(todo===1?'':'s')+' still to do','alleg']:items.length||facts.length?['Checks recorded','est']:['Nothing recorded','alleg'];
+ return{ar,facts,items,st}}
+function renderDD(){const el=$('#ddw');if(!el||M.type!=='title')return;const p=pGet(),F=ddFlags(),A=DDAREAS.map(ddArea).filter(Boolean);
+ const SS={todo:'To do',done:'Done',issue:'Issue found',na:'Not needed'};
+ el.innerHTML=`<div class="card" style="margin-bottom:18px;border-left:4px solid var(--red)"><b>What this report is, and is not.</b> It brings together what you have recorded for this parcel, your searches and the document analysis, and labels where each fact comes from. It does not certify title. Only facts marked "Officially verified" come from an official record, and only as far as that record goes.</div>
+ <div class="row" style="margin-bottom:16px">${M.sample?'':`<button class="btn" id="ddword" type="button">Download for the file (Word)</button><button class="btn ghost" id="ddclient" type="button">Download plain version for the client (Word)</button>`}<a class="btn ghost" href="#parcel">Edit the parcel profile</a></div>
+ <div class="card" style="margin-bottom:18px"><h3>${esc(p.loc||M.location||'Location not recorded')}</h3><p class="note" style="margin:0">LEXORA ref ${esc(p.ref)}${p.area?' · '+esc(p.area):''}${p.reg.plan?' · Plan '+esc(p.reg.plan):''} · We act for: ${esc(M.side||'')}</p></div>
+ <h3 style="margin:22px 0 10px">Where things stand</h3><div class="dl">${A.map(x=>`<div class="di" style="grid-template-columns:minmax(0,1fr) auto"><a class="nm" href="#dd-${x.ar[0]}">${esc(x.ar[1])}</a><span class="tag ${x.st[1]}">${esc(x.st[0])}</span></div>`).join('')}</div>
+ <h3 style="margin:26px 0 10px">Red flags (${F.length})</h3>${F.length?F.map(x=>`<div class="flag"><span class="sev ${x.sev}"></span><div><b>${esc(x.title)}</b>${x.src?' '+pBadge(x.src):''}<div>${esc(x.why)}</div>${ldAu(x.law)}</div></div>`).join(''):'<p class="note">None found in what is recorded. That is not a clean bill of health: check the open items below.</p>'}
+ ${A.map(x=>`<div class="card" id="dd-${x.ar[0]}" style="margin-top:18px"><div class="row" style="justify-content:space-between"><h3>${esc(x.ar[1])}</h3><span class="tag ${x.st[1]}">${esc(x.st[0])}</span></div>
+  ${x.facts.length?`<div class="dl">${x.facts.map(([l,v,s])=>`<div class="di" style="grid-template-columns:minmax(0,1fr) auto"><div><span class="note">${esc(l)}</span><div>${esc(v)}</div></div>${pBadge(s)}</div>`).join('')}</div>`:''}
+  ${x.items.length?`<div class="dl" style="margin-top:8px">${x.items.map(c=>`<div class="di" style="grid-template-columns:minmax(0,1fr) auto"><div><span class="nm">${esc(c.t)}</span>${c.note?`<div class="note">${esc(c.note)}</div>`:''}</div><div style="text-align:right"><span class="tag ${c.s==='issue'?'unver':c.s==='done'?'est':'alleg'}">${SS[c.s]}</span>${c.s==='done'||c.s==='issue'?'<br>'+pBadge(c.src):''}</div></div>`).join('')}</div>`:''}
+  ${!x.facts.length&&!x.items.length?'<p class="note">Nothing recorded yet.</p>':''}</div>`).join('')}`}
+function ddText(client){const p=pGet(),F=ddFlags(),A=DDAREAS.map(ddArea).filter(Boolean),L=[],SS=client?{todo:'Still to do',done:'Done',issue:'Problem found',na:'Not needed'}:{todo:'To do',done:'Done',issue:'Issue found',na:'Not needed'};
+ L.push(client?'# Checks on the land: where things stand':'# Due diligence report','^'+(p.loc||M.location||'Location not recorded'),'^'+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),'');
+ L.push(client?'This note sets out the checks we have made on the land, what they show so far, and what is still to be done. It is based on the searches and documents we have. It is not a guarantee of title. Where a point says "not verified", we have not yet confirmed it from an official record.':'**Note.** This report collects what has been recorded for this parcel, the searches and the document analysis, and labels the source of each fact. It does not certify title. Only facts marked "Officially verified" come from an official record, and only as far as that record goes.','');
+ L.push(client?'## Summary':'## Where things stand');A.forEach(x=>L.push(`- ${x.ar[1]}: ${x.st[0]}`));L.push('');
+ L.push(client?'## Points that need attention':'## Red flags');if(!F.length)L.push(client?'We have not found a problem in what we have checked so far. Some checks are still open (see below).':'None found in what is recorded. Check the open items below.');
+ F.forEach((x,i)=>{L.push(`**${i+1}. ${x.title}**${!client&&x.src?' ['+PSRCC[x.src]+']':''}`,x.why);if(!client)x.law.forEach(a=>L.push(`- ${ldName(a)}: "${a.q}"`));L.push('')});
+ A.forEach(x=>{L.push('## '+x.ar[1],'Status: '+x.st[0]);x.facts.forEach(([l,v,s])=>L.push(`- ${l}: ${v} (${client?(s==='off'?'confirmed from an official record':s==='tp'?'from a professional report':'not yet verified'):PSRCC[s]})`));
+  x.items.forEach(c=>L.push(`- ${c.t}: ${SS[c.s]}${c.note?'. '+c.note:''}${!client&&(c.s==='done'||c.s==='issue')?' ['+PSRCC[c.src||'unv']+']':''}`));if(!x.facts.length&&!x.items.length)L.push('Nothing recorded yet.');L.push('')});
+ const todo=(M.checklist||[]).filter(c=>c.s==='todo');if(client&&todo.length){L.push('## What we still need to do');todo.forEach(c=>L.push('- '+c.t));L.push('')}
+ L.push(client?'Please let us know if anything here does not match what you know about the land.':'Prepared with LEXORA from the matter file. Review every statement before relying on it.');return L.join('\n')}
+function ddSave(client,btn){const p=pGet();saveWord(wordFile(ddText(client),{plain:true}),((client?'Land checks for client - ':'Due diligence report - ')+(p.loc||M.name)).replace(/[^\w ,()&-]/g,'').trim().slice(0,90)+'.docx',btn)}
+
+function renderTitle(){if(M.type!=='title')return;renderParcel();renderDD();renderChain();renderCheck();renderReport();renderDisc()}
 function renderDisc(){const el=$('#discw');if(el)renderCX(el)}
 
 /* ---------- drawer ---------- */
@@ -3143,7 +3273,17 @@ $('#dclose').addEventListener('click',closeDoc);
 $('#crossw').addEventListener('click',e=>{const id=e.target.id;if(id==='xgo')runCross();if(id==='xcmp')runCompare();if(id==='xcopy'){const c=M.cross[crossSel];navigator.clipboard.writeText(crossText(c)).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Copy not allowed here')}});
 $('#crossw').addEventListener('change',e=>{if(e.target.id==='xw'){crossSel=e.target.value;renderCross()}if(e.target.id==='xa')cmpA=e.target.value;if(e.target.id==='xb')cmpB=e.target.value;if(e.target.id==='xa'||e.target.id==='xb'){if(!cmpA)cmpA=$('#xa').value;if(!cmpB)cmpB=$('#xb').value;renderCross()}});
 $('#discw').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const i=+b.dataset.r;M.reviewed=M.reviewed||[];M.reviewed=M.reviewed.includes(i)?M.reviewed.filter(x=>x!==i):M.reviewed.concat(i);save();render();location.hash='disc'});
-$('#checkw').addEventListener('change',e=>{const s=e.target.dataset.cs,n=e.target.dataset.cn;if(s!=null){M.checklist[+s].s=e.target.value;save();renderCheck()}if(n!=null){M.checklist[+n].note=e.target.value;save()}});
+$('#checkw').addEventListener('change',e=>{const s=e.target.dataset.cs,n=e.target.dataset.cn,r=e.target.dataset.csrc;if(s!=null){M.checklist[+s].s=e.target.value;save();renderCheck();if(M.type==='title')renderDD()}if(n!=null){M.checklist[+n].note=e.target.value;save();if(M.type==='title')renderDD()}if(r!=null){M.checklist[+r].src=e.target.value;save();renderDD()}});
+$('#parcelw').addEventListener('change',e=>{if(!M||M.sample)return;const t=e.target,d=t.dataset,p=pGet();
+ if(d.pf){pSet(d.pf,t.value);if(d.pf==='landType'||d.pf.startsWith('lease.'))renderParcel()}
+ else if(d.psrc){const m=d.psrc.match(/^(enc|lit)\.(\d+)$/);if(m)p[m[1]][+m[2]].src=t.value;else p.src[d.psrc]=t.value}
+ else if(d.pe!=null){p.enc[+d.pe][d.pk]=d.pk==='gone'?t.checked:t.value}
+ else if(d.pl!=null){p.lit[+d.pl][d.pk]=t.value}else return;save();renderDD()});
+$('#parcelw').addEventListener('click',e=>{if(!M||M.sample)return;const t=e.target.closest('button');if(!t)return;const p=pGet();
+ if(t.id==='pfill'){const n=pFill();renderParcel();renderDD();$('#pfmsg').textContent=n?`Filled ${n} field${n===1?'':'s'}, marked "AI reading". Check each one.`:'Nothing to fill: the fields are already filled or the analysis has nothing more.';return}
+ if(t.dataset.padd){p[t.dataset.padd].push(t.dataset.padd==='enc'?{kind:'mortgage',detail:'',src:'unv'}:{suit:'',court:'',status:'pending',src:'unv'});save();renderParcel();renderDD();return}
+ if(t.dataset.pdel){const [k,i]=t.dataset.pdel.split('.');p[k].splice(+i,1);save();renderParcel();renderDD()}});
+$('#ddw').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!M)return;if(t.id==='ddword')ddSave(false,t);if(t.id==='ddclient')ddSave(true,t)});
 $('#checkw').addEventListener('click',e=>{const o=e.target.closest('[data-ldopen]');if(o){openSrc(o.dataset.ldopen,qWords(o.dataset.ldq||''));return}if(e.target.closest('#ckstd')){buyAdd();return}if(e.target.closest('#ckcust')){custAdd();return}const x=e.target.closest('[data-cx]');if(x){M.checklist.splice(+x.dataset.cx,1);save();renderCheck()}});
 $('#checkw').addEventListener('submit',e=>{e.preventDefault();const v=$('#ckt').value.trim();if(v){M.checklist.push({t:v,s:'todo',note:''});save();renderCheck()}});
 $('#reportw').addEventListener('click',e=>{if(e.target.id==='rgo')runReport();if(e.target.id==='rcopy')navigator.clipboard.writeText(M.report.text).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Copy not allowed here')});
