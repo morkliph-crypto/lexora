@@ -6802,7 +6802,7 @@ function uQuiz(t){return t.split(/\n\s*\n/).map(b=>{const x={q:'',o:[],why:''};f
 // rich but safe renderer for units: escape first, then headings, tables, quotes, lists, bold, italics and library links
 function uInline(l){return l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g,'$1<i>$2</i>')
  .replace(/\[\[c:([^\]]+?)\]\]/g,(m,n)=>{const i=LAW.c.findIndex(c=>esc(c[0]).startsWith(n));return i<0?`<i>${n}</i>`:`<button type="button" class="ulk" data-src="c:${i}" title="${esc(LAW.c[i][0])}">${n}</button>`})
- .replace(/\[\[a:([^|\]]+)\|([^|\]]+)(?:\|([^\]]+))?\]\]/g,(m,a,sec,lab)=>{const ai=LAW.acts.findIndex(x=>esc(x[0]).startsWith(a));const L=lab||('s. '+sec);return ai<0?L:`<button type="button" class="ulk" data-src="l:${ai}:s. ${sec.replace(/^s\.\s*/,'')}" title="${esc(LAW.acts[ai][0])}">${L}</button>`})}
+ .replace(/\[\[a:([^|\]]+)\|([^|\]]+)(?:\|([^\]]+))?\]\]/g,(m,a,sec,lab)=>{const ai=LAW.acts.findIndex(x=>esc(x[0]).startsWith(a));const R=/^(Order |r\. |art\. |reg\. |s\. )/.test(sec)?sec:'s. '+sec,L=lab||R;return ai<0?L:`<button type="button" class="ulk" data-src="l:${ai}:${R}" title="${esc(LAW.acts[ai][0])}">${L}</button>`})}
 function umd(s){const lines=esc(s).split('\n');let h='',list=null,tbl=null;
  const close=()=>{if(list){h+=`</${list}>`;list=null}if(tbl){h+='<table>'+tbl.map((r,i)=>'<tr>'+r.map(c=>i===0?`<th>${uInline(c)}</th>`:`<td>${uInline(c)}</td>`).join('')+'</tr>').join('')+'</table>';tbl=null}};
  for(const l of lines){let m;
