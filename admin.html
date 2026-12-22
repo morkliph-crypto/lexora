@@ -203,14 +203,18 @@ async function sImport(e){const f=e.target.files[0];if(!f)return;let rows;try{ro
  const ok=rows.filter(x=>x&&SCOURSES[x.course]&&x.body).map(x=>({course:x.course,kind:x.kind==='note'?'note':'question',source:String(x.source||''),year:+x.year||null,number:String(x.number||''),minutes:+x.minutes||45,title:String(x.title||''),body:String(x.body),answer:String(x.answer||''),status:'draft'}));
  e.target.value='';if(!ok.length)return ssay('No questions found in that file.',1);
  // skip anything already loaded (same course and title), so loading a file twice is harmless
- const ex=await sb.from('study_items').select('course,title');if(ex.error)return ssay('Could not check what is already loaded: '+ex.error.message,1);
- const have=new Set((ex.data||[]).map(x=>x.course+'|'+x.title.trim().toLowerCase())),all=ok.length;
- const kt=x=>x.course+'|'+x.title.trim().toLowerCase();ok.splice(0,ok.length,...ok.filter(x=>!have.has(kt(x))));const skipped=all-ok.length;
- if(!ok.length)return ssay(`All ${all} in that file are already loaded. Nothing new to add.`);
+ const ex=await sb.from('study_items').select('id,course,title,source');if(ex.error)return ssay('Could not check what is already loaded: '+ex.error.message,1);
+ const kt=x=>x.course+'|'+x.title.trim().toLowerCase(),have=new Map((ex.data||[]).map(x=>[kt(x),x])),all=ok.length;
+ // learning units (LEXORA topics) are revised as new material comes in: replace the text of a topic already loaded, keeping its status
+ const UNIT='LEXORA learning unit',upd=ok.filter(x=>x.source===UNIT&&have.has(kt(x))&&have.get(kt(x)).source===UNIT);let updated=0;
+ for(const x of upd){ssay(`Updating topics… ${updated} of ${upd.length}`);const {error}=await sb.from('study_items').update({body:x.body}).eq('id',have.get(kt(x)).id);if(error){ssay(`Could not update "${x.title}": ${error.message}`,1);sLoad();return}updated++}
+ ok.splice(0,ok.length,...ok.filter(x=>!have.has(kt(x))));const skipped=all-ok.length-updated;
+ const upMsg=updated?`Updated ${updated} topic${updated===1?'':'s'} already loaded (published ones stay published: read them again). `:'';
+ if(!ok.length)return ssay(upMsg?upMsg+(skipped?`${skipped} other${skipped===1?'':'s'} already here, skipped.`:''):`All ${all} in that file are already loaded. Nothing new to add.`),sLoad();
  // big books go up a few parts at a time, so no single request is too large
  let done=0;for(let i=0;i<ok.length;i+=3){ssay(`Loading… ${done} of ${ok.length}`);const {error}=await sb.from('study_items').insert(ok.slice(i,i+3));
   if(error){ssay(`Could not load them: ${error.message}`+(done?` (${done} of ${ok.length} were loaded before the problem; load the rest again only after deleting those, or ask Claude)`:''),1);sLoad();return}done+=Math.min(3,ok.length-i)}
- ssay(`Loaded ${ok.length} as drafts${skipped?` (${skipped} already here, skipped)`:''}. Read each one, then click Publish.`);sLoad()}
+ ssay(`${upMsg}Loaded ${ok.length} as drafts${skipped?` (${skipped} already here, skipped)`:''}. Read each one, then click Publish.`);sLoad()}
 async function sLoad(){const {data,error}=await sb.from('study_items').select('*').order('course').order('year',{ascending:false}).order('number');
  if(error){$('#slist').innerHTML=`<p class="note">${/study_items/.test(error.message)?'The student section is not switched on yet. Run <b>study.sql</b> in Supabase, then reload this page.':esc(error.message)}</p>`;return}SITEMS=data||[];sDraw()}
 function sShown(){const f=$('#sfilter').value,st=$('#sstatf').value,q=$('#sfind').value.trim().toLowerCase();
