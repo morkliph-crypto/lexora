@@ -6695,6 +6695,8 @@ var STU={acc:null,sbc:null,on:false,items:{},view:{k:'home'},timer:null};
 const STU_C=[
  {k:'interp',n:'Interpretation',acts:/Interpretation Act|Constitution of the Republic/,cases:c=>/interpret/i.test(c[0]+' '+c[1]+' '+(c[4]||''))},
  {k:'constitutional',n:'Constitutional Law',acts:/Constitution of the Republic|Commission on Human Rights|Electoral Commission|Chieftaincy Act|Imposition of Restrictions|State Proceedings|Local Governance/,cases:c=>/constitutional/i.test(c[2])},
+ {k:'pil',n:'Public International Law',acts:/^$/,cases:c=>false},
+ {k:'hr',n:'Human Rights Law',acts:/Commission on Human Rights/,cases:c=>/human rights/i.test(c[0]+' '+c[1]+' '+(c[4]||''))},
  {k:'company',n:'Company and Commercial Practice',acts:/Companies Act|Incorporated Private Partnerships|Corporate Insolvency|Contracts Act|Bills of Exchange|Sale of Goods|Auction Sales|Investment Promotion|Free Zones|Banks and Specialised/,cases:c=>/compan|contract|commercial/i.test(c[2])},
  {k:'contract',n:'Law of Contract',acts:/Contracts Act|Sale of Goods|Bills of Exchange|Auction Sales|Hire Purchase|Law of Contract Act/,cases:c=>/contract/i.test(c[2])},
  {k:'tort',n:'Law of Torts',acts:/Civil Liability Act|Defamation|Law of Torts/,cases:c=>/tort/i.test(c[2])},
@@ -6708,7 +6710,7 @@ const STU_C=[
  {k:'equity',n:'Equity and Trusts',acts:/Limitation Act/,cases:c=>/equit|trust/i.test(c[1]+' '+c[2])},
  {k:'land',n:'Land, Conveyancing and Drafting',acts:/^Land Act|Rent Act|Land Use and Spatial|Stool Lands|Stamp Duty/,cases:c=>/land/i.test(c[2])}];
 // the ten Ghana School of Law courses, then the LLB subjects
-const STU_LLB=['constitutional','contract','tort','equity'];
+const STU_LLB=['constitutional','pil','hr','contract','tort','equity'];
 const STU_G=[['Ghana School of Law',STU_C.map(c=>c.k).filter(k=>!STU_LLB.includes(k))],['LLB studies',STU_LLB]];
 const stuCourse=k=>STU_C.find(c=>c.k===k);
 const stuActs=c=>LAW.acts.map((a,i)=>[a,i]).filter(([a])=>c.acts.test(a[0])).map(([,i])=>i);
