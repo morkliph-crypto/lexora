@@ -988,12 +988,13 @@ if(!HOSTED){(async()=>{try{S=await claude.use('sample')}catch(e){S=null}if(!S)$(
 setTimeout(()=>{if(!S&&!window.claude)$('#nobot').hidden=false},4000)}
 /* ---------- Hosted site: the firm's own Anthropic API key ---------- */
 const API_MODEL='claude-opus-5-5';
-Object.assign(ERR,{bad_key:'The API key was not accepted. Check it in AI connection.',no_credit:'Your firm\'s Anthropic account is out of credit or has reached its spend limit. Top up in the Anthropic console.',busy:'Claude is very busy right now. Try again in a few minutes.',offline:'Could not reach Anthropic. Check your internet connection.',no_ai:'Connect your firm\'s AI first (AI connection, bottom left).'});
+Object.assign(ERR,{stu_offline:'Could not reach LEXORA\'s AI. Check your internet connection, then try again.',stu_limit:'You have used all your AI uses for today. They come back tomorrow, or click Ask for more.',stu_noaccess:'Your Student plan is not active. Sign in with your student account, or ask LEXORA to renew your plan.',stu_paused:'Student AI is paused for a short while. Please try again later.',stu_not_set_up:'Student AI is not switched on yet. Please try again later.',bad_key:'The API key was not accepted. Check it in AI connection.',no_credit:'Your firm\'s Anthropic account is out of credit or has reached its spend limit. Top up in the Anthropic console.',busy:'Claude is very busy right now. Try again in a few minutes.',offline:'Could not reach Anthropic. Check your internet connection.',no_ai:'Connect your firm\'s AI first (AI connection, bottom left).'});
 function apiStore(){try{return JSON.parse(localStorage.getItem('lexora-api')||sessionStorage.getItem('lexora-api')||'null')}catch(e){return null}}
 let anthLoad=null;function loadAnth(){return anthLoad||(anthLoad=new Promise((ok,no)=>{if(window.Anthropic)return ok();const sc=document.createElement('script');sc.src='vendor/anthropic.min.js';sc.onload=()=>ok();sc.onerror=()=>{anthLoad=null;no({code:'offline'})};document.head.appendChild(sc)}))}
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const codeOk=async c=>!FIRM_CODES.length||FIRM_CODES.includes(await sha(String(c||'').trim().toUpperCase()));
 function apiErr(e){if(e&&e.code)return e;const st=e&&e.status,m=String(e&&e.message||'');
+ const lx=m.match(/LEXORA_STUDENT_(LIMIT|NOACCESS|PAUSED|NOT_SET_UP)/);if(lx)return{code:'stu_'+lx[1].toLowerCase()};
  if(e&&(e.name==='AbortError'||/abort/i.test(e.constructor&&e.constructor.name||'')||/aborted/i.test(m)))return{code:'cancelled'};
  if(st===401||st===403)return{code:'bad_key'};if(st===429)return{code:'rate_limited'};if(st===529||st===503||/overloaded/i.test(m))return{code:'busy'};
  if(st===413||/too long|too large|maximum context/i.test(m))return{code:'prompt_too_large'};if(/credit balance|spend limit|billing/i.test(m))return{code:'no_credit'};
@@ -1001,18 +1002,21 @@ function apiErr(e){if(e&&e.code)return e;const st=e&&e.status,m=String(e&&e.mess
 function parseJ(t){t=String(t||'').replace(/^\s*```(?:json)?\s*/i,'').replace(/\s*```\s*$/,'');try{return JSON.parse(t)}catch(e){}
  const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}throw{code:'invalid_json'}}
 async function b64(blob){const u=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
-function makeApiS(key){const cl=new Anthropic({apiKey:key,dangerouslyAllowBrowser:true,maxRetries:2});
+/* conf (Student section only): send through LEXORA's server function, signed in as the student, instead of a key */
+function makeApiS(key,conf){const cl=conf?null:new Anthropic({apiKey:key,dangerouslyAllowBrowser:true,maxRetries:2});
+ const client=async()=>conf?(await loadAnth(),new Anthropic({apiKey:null,authToken:await conf.token(),baseURL:conf.baseURL,defaultHeaders:conf.headers||{},dangerouslyAllowBrowser:true,maxRetries:1})):cl;
  async function run(input,o,json){o=o||{};
   const msgs=typeof input==='string'?[{role:'user',content:input}]:input.map(m=>({role:m.role,content:m.content}));
   if(o.images&&o.images.length){const last=msgs[msgs.length-1];const im=[];for(const bl of o.images)im.push({type:'image',source:{type:'base64',media_type:bl.type||'image/jpeg',data:await b64(bl)}});last.content=[...im,{type:'text',text:String(last.content)}]}
   const params={model:API_MODEL,max_tokens:64000,messages:msgs,output_config:{effort:o.effort||(o.modelTier==='complex'?'high':'medium')},betas:['server-side-fallback-2026-07-01'],fallbacks:'default'};
   if(json)params.system='Reply with a single JSON object and nothing else: no explanation and no code fences.';
-  try{const st=cl.beta.messages.stream(params,o.signal?{signal:o.signal}:undefined);let acc='';
+  if(conf&&o.images&&o.images.length)throw{code:'api',msg:'Pictures are not sent from the Student section.'};
+  try{const st=(await client()).beta.messages.stream(params,o.signal?{signal:o.signal}:undefined);let acc='';
    if(o.onText)st.on('text',d=>{acc+=d;try{o.onText({text:acc})}catch(x){}});
    const msg=await st.finalMessage();if(msg.stop_reason==='refusal')throw{code:'refused'};
    return{text:msg.content.filter(c=>c.type==='text').map(c=>c.text).join('')}}
-  catch(e){throw apiErr(e)}}
- const f=(i,o)=>run(i,o,false);f.json=async(i,o)=>parseJ((await run(i,o,true)).text);f.limits=async()=>({images:{maxCount:5}});f.test=async()=>{try{await cl.models.retrieve(API_MODEL)}catch(e){throw apiErr(e)}};return f}
+  catch(e){const r=apiErr(e);if(conf&&e&&e.status===404)throw{code:'stu_not_set_up'};if(conf&&r&&(r.code==='offline'||r.code==='bad_key'))throw{code:r.code==='offline'?'stu_offline':'stu_noaccess'};throw r}}
+ const f=(i,o)=>run(i,o,false);f.json=async(i,o)=>parseJ((await run(i,o,true)).text);f.limits=async()=>({images:{maxCount:conf?0:5}});f.test=async()=>{if(conf)return;try{await cl.models.retrieve(API_MODEL)}catch(e){throw apiErr(e)}};f.viaLexora=!!conf;return f}
 /* ---------- LEXORA accounts (Supabase): who may use the AI features ----------
    The server holds only firms, lawyers, invitations and subscription dates. No client files. */
 const PLANS={pilot:'Pilot',monthly_firm:'Monthly, per firm',yearly_firm:'Yearly, per firm',monthly_lawyer:'Monthly, per lawyer',yearly_lawyer:'Yearly, per lawyer',student:'Student'};
@@ -6928,7 +6932,21 @@ function stuStop(){if(STU.timer){clearInterval(STU.timer.h);STU.timer=null}}
 const stuMs=ms=>{const neg=ms<0,t=Math.abs(Math.round(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(neg?'+':'')+(h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(s).padStart(2,'0')};
 function stuHead(title,sub,back){return `<div class="stuhd"><div>${back?`<button type="button" class="btn ghost sm" data-stu="${back}">← Back</button>`:''}<p class="kick" style="margin:10px 0 2px">Student section</p><h1 style="margin:0">${esc(title)}</h1>${sub?`<p class="note" style="margin:6px 0 0">${sub}</p>`:''}</div>${STU.preview?'<button type="button" class="btn ghost sm" data-stu="close">Close preview</button>':''}</div>`}
 function stuStatus(){const a=STU.acc;if(!a||a.owner&&a.plan!=='student')return'';if(a.plan==='student'&&!(a.offline?a.expires>=todayS():a.active))return`<div class="err" style="margin-bottom:12px">Your Student plan ended on ${esc(fmtD(a.expires,true))}. Past questions are hidden until you renew. Write to info@asklexora.com.</div>`;return''}
-async function stuRender(){const v=STU.view,el=$('#stuv');el.hidden=false;stuStop();
+/* ---------- Student AI: students on a Student plan use LEXORA's own key, on the server, with a daily allowance ---------- */
+function stuStudent(){const a=STU.acc;return !!(HOSTED&&SUPA&&SUPA.url&&a&&a.plan==='student'&&a.active&&!a.offline)}
+function stuAI(){if(S&&!S.viaLexora)return S;if(!stuStudent())return null;
+ return STU.ai||(STU.ai=makeApiS(null,{baseURL:SUPA.url+'/functions/v1/student-ai',headers:{apikey:SUPA.key},token:async()=>{const c=await STU.sbc();const {data:{session}}=await c.auth.getSession();if(!session)throw{code:'stu_noaccess'};return session.access_token}}))}
+async function stuAIInfo(){const els=[...document.querySelectorAll('.stuaiq')];if(!els.length)return;
+ if(!stuStudent()||(S&&!S.viaLexora)){els.forEach(e=>e.innerHTML='');return}
+ let r=null;try{const c=await STU.sbc();const {data}=await c.rpc('stu_ai_status');r=data}catch(e){}
+ const h=!r?'':`AI uses left today: <b>${r.left}</b>${r.extra?` (including ${r.extra} extra)`:''}. ${r.waiting?'Your request for more is with LEXORA.':r.left<=3?'<button type="button" class="btn ghost sm" data-stumore>Ask for more</button>':''}`;
+ els.forEach(e=>e.innerHTML=h)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-stumore]');if(!b)return;
+ const why=prompt('Ask LEXORA for more AI uses. Why do you need them? (optional, for example "exam next week")','');if(why===null)return;
+ b.disabled=true;try{const c=await STU.sbc();const {data,error}=await c.rpc('stu_ai_request',{why:String(why).slice(0,300)});if(error||!data||!data.ok)throw error||{};toast(data.already?'Your request is already with LEXORA.':'Request sent. LEXORA will look at it soon.')}catch(x){toast('The request could not be sent. Check your connection and try again.')}
+ stuAIInfo()});
+async function stuRender(){await stuRender0();stuAIInfo()}
+async function stuRender0(){const v=STU.view,el=$('#stuv');el.hidden=false;stuStop();
  if(v.k==='home'){el.innerHTML=stuHead('Your courses','Past questions with model answers, practice under exam time, and the Acts and cases for each course. Open a course to begin.')+stuStatus()+
   STU_G.map(([h,ks])=>`<h3 class="stugh">${esc(h)}</h3><div class="stugrid">${STU_C.filter(c=>ks.includes(c.k)).map(c=>`<button type="button" class="stucard" data-course="${c.k}"><b>${esc(c.n)}</b><small>${(n=>n+(n===1?' Act or rule':' Acts and rules'))(stuActs(c).length)} · ${(n=>n+(n===1?' case':' cases'))(stuCases(c).length)}</small></button>`).join('')}</div>`).join('')+`
   <p class="note" style="margin-top:16px">Use <b>Research</b> (bottom left) to search the whole library, and <b>What's new</b> for new Acts, Bills and rules.</p>`;return}
@@ -6964,7 +6982,7 @@ async function stuRender(){const v=STU.view,el=$('#stuv');el.hidden=false;stuSto
   <div class="stutimer"><span class="clock" id="stuclk">${stuMs((x.minutes||45)*60000)}</span><label class="note">Minutes <input id="stumin" type="number" min="1" max="600" value="${x.minutes||45}" style="width:70px"></label><button type="button" class="btn red sm" id="stustart">Start timer</button><button type="button" class="btn ghost sm" id="sturst">Reset</button></div>
   <label class="note" for="stuans">Your answer (kept only on this computer)</label>
   <textarea id="stuans" class="stuans" placeholder="Write your answer here, as you would in the exam.">${esc(stuAns(x.id))}</textarea>
-  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn red" id="stufb">Get feedback on my answer</button>${x.answer?'<button type="button" class="btn ghost" id="stuma">Show model answer</button>':''}<span class="note" id="stust"></span></div>
+  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn red" id="stufb">Get feedback on my answer</button>${x.answer?'<button type="button" class="btn ghost" id="stuma">Show model answer</button>':''}<span class="note" id="stust"></span></div><p class="note stuaiq" style="margin:6px 0 0"></p>
   <div id="stufbo"></div><div id="stumao"></div>`;
   $('#stuans').oninput=e=>{try{localStorage.setItem('lexora-stu-a-'+x.id,e.target.value)}catch(er){}};
   const clk=$('#stuclk'),draw=()=>{const t=STU.timer;const left=t?t.end-Date.now():(+$('#stumin').value||45)*60000;clk.textContent=stuMs(left);clk.classList.toggle('late',left<0);if(t&&left<0&&!t.rang){t.rang=1;$('#stust').textContent='Time is up. Finish your sentence and stop.'}};
@@ -7030,7 +7048,7 @@ Rules:
 - Cite only Acts, subsidiary legislation, the Constitution and decisions of the courts. Never cite or name a textbook, article, lecture note, slide, manual or other commentary, even if the unit mentions one.
 - Plain English, short paragraphs. You may use a simple table. Keep it under 500 words.`;
 async function uTutor(c,x,u,mode,q){const out=$('#uxo'),st=$('#uxs');
- if(!S){out.innerHTML=`<div class="stuq"><p style="margin:0">The tutor uses your own AI key. Click <b>Connect your AI</b> under Account, or <button type="button" class="btn ghost sm" id="uxapi">connect it now</button>. Everything else in this topic works without it.</p></div>`;const b=$('#uxapi');if(b)b.onclick=()=>{try{openApi()}catch(e){}};return}
+ const AI=stuAI();if(!AI){out.innerHTML=`<div class="stuq"><p style="margin:0">The tutor needs AI. Sign in with your LEXORA student account (<b>Account</b> on the left), or connect your own AI key: <button type="button" class="btn ghost sm" id="uxapi">connect it now</button>. Everything else in this topic works without it.</p></div>`;const b=$('#uxapi');if(b)b.onclick=()=>{try{openApi()}catch(e){}};return}
  if(STU.ctl)STU.ctl.abort();STU.ctl=new AbortController();useLog('tutor');
  const ask=mode?UX_ASK[mode]:q;st.textContent='Finding the law for this topic…';out.innerHTML='';
  try{await loadRIX(()=>{});const acts=new Set(stuActs(c)),cas=new Set(stuCases(c));const lawSec=(u.secs.find(s=>/law in full/i.test(s.h))||u.secs[0]||{t:''}).t.replace(/\[\[|\]\]|[*>#|`]/g,' ');let src=await pickSources([x.title.replace(/^.*?topic \d+:\s*/i,'')+' '+(q||''),lawSec.slice(0,700),lawSec.slice(700,1400)],'',new Set(),{law:8,case:5,up:0,kn:0,chars:30000},stuActs(c));
@@ -7039,9 +7057,9 @@ async function uTutor(c,x,u,mode,q){const out=$('#uxo'),st=$('#uxs');
   const msg=`COURSE: ${c.n}\nTOPIC: ${x.title}\n\nWHAT THE STUDENT WANTS:\n${ask}\n\nLEARNING UNIT:\n${unitText}\n\nLIBRARY EXTRACTS:\n${srcBlock(src,0)}`;
   st.textContent='Writing…';
   const draw=t=>{out.innerHTML=`<div class="stuq usec" style="padding-top:2px">${umd(t).replace(/\[S(\d+)\]/g,(m,n)=>{const s=src[+n-1];return s?`<button type="button" class="sref" data-src="${esc(s.key)}" title="${esc(s.label)}">S${n}</button>`:m})}<p class="note" style="margin-top:10px">From the LEXORA tutor, using this topic and the library. Check every authority before you rely on it.</p></div>`};
-  const {text}=await S([{role:'user',content:R_TUTOR},{role:'assistant',content:'Understood. I will use only the unit and the numbered extracts, and mark invented examples.'},{role:'user',content:msg}],{signal:STU.ctl.signal,modelTier:'complex',onText:({text})=>draw(text)});
+  const {text}=await AI([{role:'user',content:R_TUTOR},{role:'assistant',content:'Understood. I will use only the unit and the numbered extracts, and mark invented examples.'},{role:'user',content:msg}],{signal:STU.ctl.signal,modelTier:'complex',onText:({text})=>draw(text)});
   draw(text);st.textContent=''}
- catch(e){st.textContent=errText(e)}finally{STU.ctl=null}}
+ catch(e){st.textContent=errText(e)}finally{STU.ctl=null;stuAIInfo()}}
 function stuTopics(c,items,w){const us=items.filter(stuIsUnit).sort((a,b)=>stuNum(a.title)-stuNum(b.title)||String(a.title).localeCompare(b.title));
  const st=fcAll(),due=Object.values(st).filter(x=>x.c===c.k&&x.due<=Date.now()).length;
  w.innerHTML=us.length?`<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><button type="button" class="btn red sm" data-fcr>Review flashcards</button><span class="note">${due?`${due} card${due===1?'':'s'} due for review`:'Cards you have studied come back here when they are due.'}</span></div><ul class="stulist">${us.map(x=>`<li><button type="button" class="lk" data-unit="${esc(x.id)}">${esc(x.title)}</button>${x.status!=='published'?'<span class="draftb">Draft</span>':''}</li>`).join('')}</ul><p class="note">Each topic takes you from simple words to the law, the cases, worked examples, flashcards, a quiz and an exam question.</p>`:'<p class="note">No topics for this course yet. They will appear here as they are added.</p>'}
@@ -7053,7 +7071,7 @@ async function stuUnit(c,id,el){let items;try{items=await stuLoad(c.k)}catch(e){
  el.innerHTML=stuHead(x.title,esc(c.n)+(x.status!=='published'?' <span class="draftb">Draft</span>':''),`topics:${c.k}`)+
   `<div class="umeta">${m.time?`<span>About ${esc(String(m.time))} minutes</span>`:''}${m.level?`<span>Level: ${esc(m.level)}</span>`:''}${m.before&&!/^none$/i.test(m.before)?`<span>Study first: ${esc(m.before)}</span>`:''}${m.reviewed?`<span>Law checked: ${esc(fmtD?fmtD(m.reviewed,true):m.reviewed)}</span>`:''}</div>
   <div class="utoc">${u.secs.map((s,i)=>s.h?`<a href="#us${i}" data-ut="${i}">${esc(s.h.replace(/^\d+\.\s*/,''))}</a>`:'').join('')}</div>
-  <div class="uexp"><b>Explain it differently</b> <span class="note">· uses your AI key, the topic and the library</span><div class="row" style="margin-top:8px">${UX.map(([k,l])=>`<button type="button" class="btn ghost sm" data-ux="${k}">${l}</button>`).join('')}</div><div class="row" style="margin-top:8px"><input id="uxq" placeholder="Or ask your own question about this topic"><button type="button" class="btn red sm" id="uxgo">Ask</button></div><span class="note" id="uxs"></span><div id="uxo"></div></div>`+secs.join('')+(pq=>pq.length?`<section class="usec" id="uspq"><h2>Past questions on this topic</h2><p class="note">From real past papers. Each has a model answer, and LEXORA can mark your attempt.</p><ul class="stulist">${pq.map(pqLi).join('')}</ul></section>`:'')(items.filter(y=>y.kind==='question'&&pqTopics(y).includes(stuNum(x.title))));
+  <div class="uexp"><b>Explain it differently</b> <span class="note">· uses your AI key, the topic and the library</span><div class="row" style="margin-top:8px">${UX.map(([k,l])=>`<button type="button" class="btn ghost sm" data-ux="${k}">${l}</button>`).join('')}</div><div class="row" style="margin-top:8px"><input id="uxq" placeholder="Or ask your own question about this topic"><button type="button" class="btn red sm" id="uxgo">Ask</button></div><span class="note" id="uxs"></span><p class="note stuaiq" style="margin:6px 0 0"></p><div id="uxo"></div></div>`+secs.join('')+(pq=>pq.length?`<section class="usec" id="uspq"><h2>Past questions on this topic</h2><p class="note">From real past papers. Each has a model answer, and LEXORA can mark your attempt.</p><ul class="stulist">${pq.map(pqLi).join('')}</ul></section>`:'')(items.filter(y=>y.kind==='question'&&pqTopics(y).includes(stuNum(x.title))));
  const score={n:0,ok:0};
  el.querySelectorAll('.utoc a').forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById('us'+a.dataset.ut);if(t)t.scrollIntoView({behavior:'smooth'})});
  el.querySelectorAll('[data-ux]').forEach(b=>b.onclick=()=>uTutor(c,x,u,b.dataset.ux));
@@ -7085,7 +7103,7 @@ Rules:
 Use exactly these headings: ## Mark (only when a total is given: the mark, as "12 out of 25", then one line on why), ## Overall, ## What you did well, ## What is missing or wrong (for each missing examiner's point, say what it was and where it fits in the answer), ## Law you should use, ## How to write a stronger answer. Keep it under 700 words.`;
 async function stuFeedback(x,c){const ans=$('#stuans').value.trim(),st=$('#stust'),out=$('#stufbo');
  if(ans.length<60){st.textContent='Write a fuller answer first, then ask for feedback.';return}
- if(!S){st.innerHTML='';out.innerHTML=`<div class="stuq"><p style="margin:0">Feedback uses your own AI key. Click <b>Connect your AI</b> under Account, or <button type="button" class="btn ghost sm" id="stuapi">connect it now</button>. You can still practise and read the model answer without it.</p></div>`;const b=$('#stuapi');if(b)b.onclick=()=>{try{openApi()}catch(e){}};return}
+ const AI=stuAI();if(!AI){st.innerHTML='';out.innerHTML=`<div class="stuq"><p style="margin:0">Feedback needs AI. Sign in with your LEXORA student account (<b>Account</b> on the left), or connect your own AI key: <button type="button" class="btn ghost sm" id="stuapi">connect it now</button>. You can still practise and read the model answer without it.</p></div>`;const b=$('#stuapi');if(b)b.onclick=()=>{try{openApi()}catch(e){}};return}
  const btn=$('#stufb');btn.disabled=true;STU.ctl=new AbortController();useLog('feedback');
  try{st.textContent='Finding the law for this question…';await loadRIX(()=>{});
   const acts=new Set(stuActs(c)),cas=new Set(stuCases(c));const qb=pqBody(x);let src=(await pickSources([qb.slice(0,600),qb.slice(0,300)+' '+ans.slice(0,300)],'',new Set(),{law:10,case:5,up:0,kn:0,chars:40000},stuActs(c)));
@@ -7093,9 +7111,9 @@ async function stuFeedback(x,c){const ans=$('#stuans').value.trim(),st=$('#stust
   const mk=pqMeta(x).marks,msg=`EXAM QUESTION (${c.n})${mk?', '+mk+' marks':''}:\n${pqBody(x)}\n\nSTUDENT'S ANSWER:\n${ans.slice(0,20000)}\n\n${x.answer?'APPROVED MODEL ANSWER:\n'+x.answer.slice(0,12000)+'\n\n':''}LIBRARY EXTRACTS:\n${srcBlock(src,0)}`;
   st.textContent='Reading your answer. This takes about a minute…';
   const draw=t=>{out.innerHTML=`<div class="stuq"><h3 style="margin:0 0 4px">Feedback</h3><p class="note" style="margin:0 0 8px">From LEXORA, using the library extracts listed below. Any mark is a practice guide only, not an examiner's mark.</p>${md(t).replace(/\[S(\d+)\]/g,(m,n)=>{const s=src[+n-1];return s?`<button type="button" class="sref" data-src="${esc(s.key)}" title="${esc(s.label)}">S${n}</button>`:m})}<details style="margin-top:10px"><summary class="note">Library extracts used (${src.length})</summary><ol>${src.map(s=>`<li><button type="button" class="sref" data-src="${esc(s.key)}">${esc(s.label)}</button></li>`).join('')}</ol></details></div>`};
-  const {text}=await S([{role:'user',content:R_STU},{role:'assistant',content:'Understood. I will judge the answer as an examiner and cite only the numbered extracts or the approved model answer.'},{role:'user',content:msg}],{signal:STU.ctl.signal,modelTier:'complex',onText:({text})=>draw(text)});
+  const {text}=await AI([{role:'user',content:R_STU},{role:'assistant',content:'Understood. I will judge the answer as an examiner and cite only the numbered extracts or the approved model answer.'},{role:'user',content:msg}],{signal:STU.ctl.signal,modelTier:'complex',onText:({text})=>draw(text)});
   draw(text);st.textContent='Done. Click a source number such as S1 to read the law.'}
- catch(e){st.textContent=errText(e)}finally{btn.disabled=false;STU.ctl=null}}
+ catch(e){st.textContent=errText(e)}finally{btn.disabled=false;STU.ctl=null;stuAIInfo()}}
 $('#stuv').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.course){STU.view={k:'course',c:t.dataset.course};useLog('study');stuRender();window.scrollTo(0,0);return}
  if(t.dataset.unit){STU.view={k:'unit',c:STU.view.c,id:t.dataset.unit};useLog('study');stuRender();window.scrollTo(0,0);return}
