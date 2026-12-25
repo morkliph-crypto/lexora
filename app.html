@@ -984,7 +984,7 @@ function toast(t){$('#ptext').textContent=t}
 const ERR={not_granted:'Claude access was not allowed for this page.',sampling_disabled:'Claude is not available on this account.',rate_limited:'Claude is busy or your usage limit was reached. Try again later.',session_expired:'Please sign in to claude.ai again.',refused:'Claude declined to answer this.',prompt_too_large:'This was too much text for one request.',cancelled:'Stopped.',invalid_json:'Claude\'s answer could not be read. Try again.',image_rejected:'That page image could not be read.'};
 /* anything not in ERR shows the actual reason (never the key), so it can be acted on */
 const errWhy=e=>{let m=String(e&&(e.msg||e.message)||'');const j=m.match(/"message"\s*:\s*"((?:[^"\\]|\\.)*)"/);if(j)m=j[1].replace(/\\(.)/g,'$1');return m.replace(/sk-ant-[\w-]+/g,'[key]').replace(/[<>&]/g,' ').replace(/\s+/g,' ').trim().slice(0,240)};
-const errText=e=>{if(ERR[e&&e.code])return ERR[e.code];const w=errWhy(e);return !w?'Something went wrong talking to Claude. Try again.':e.code==='api'?'Anthropic did not accept the request. Its reason: '+w:'Something went wrong inside LEXORA, not at Anthropic. Details: '+w};
+const errText=e=>{if(ERR[e&&e.code])return ERR[e.code];const w=errWhy(e);return !w?'Something went wrong and gave no reason (code '+String(e&&e.code||e&&e.name||'none').slice(0,40)+'). Try again.':e.code==='api'?'Anthropic did not accept the request. Its reason: '+w:'Something went wrong inside LEXORA, not at Anthropic. Details: '+w};
 const HOSTED=true,FIRM_CODES=["5b08b33ff82cc71c31c1c32aab6f6818fd858dfdb6c32f03cbfc862291b6c02c"],SUPA={"url": "https://mtvewacuhyhxnewzmayd.supabase.co", "key": "sb_publishable_JGfqjF8uW-7rBNNV6LShRQ_cuOju4hy"};
 if(!HOSTED){(async()=>{try{S=await claude.use('sample')}catch(e){S=null}if(!S)$('#nobot').hidden=false;render()})();
 setTimeout(()=>{if(!S&&!window.claude)$('#nobot').hidden=false},4000)}
@@ -1167,7 +1167,13 @@ function renderWatch(){if(!Array.isArray(WATCH))return;const q=norm($('#watchq')
 function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPrev=watchSeen();$('#watchq').value='';renderWatch();$('#watch').classList.add('on');
  if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
-async function hostedInit(){$('#apib').hidden=false;
+/* Browsers keep an old copy of the page. version.json is always fetched fresh; if it differs, offer the update (never reload unasked). */
+const VER='63c39c';
+async function verCheck(){if(!VER||$('#newver'))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===VER||$('#newver'))return;
+ const d=document.createElement('div');d.className='banner';d.id='newver';d.innerHTML='A newer version of LEXORA is ready. Your matters stay as they are. Finish what you are typing, then <button type="button" class="btn sm red" style="margin-left:6px">Update now</button>';
+ d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v)+location.hash};$('#nobot').before(d)}catch(e){}}
+if(HOSTED){setTimeout(verCheck,1500);setInterval(verCheck,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()})}
+async function hostedInit(){$('#apib').hidden=false;if(VER)$('#sftext').insertAdjacentHTML('afterend',' <span id="ver">Version '+VER+'.</span>');
  $('#sftext').textContent='Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm\'s own API key, only when you analyse or ask.';
  $('#welpriv').textContent='Your matters stay in this browser, on this computer. Text goes to Anthropic, on your firm\'s own API key, only when you analyse or ask.';
  const nb=$('#nobot');nb.innerHTML='AI analysis is not connected yet. You can still upload files, read them and search Ghana law. <button type="button" class="btn sm red" id="nbcon" style="margin-left:6px">Connect your firm\'s AI</button>';$('#nbcon').onclick=openApi;
