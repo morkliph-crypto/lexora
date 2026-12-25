@@ -1291,20 +1291,26 @@ async function docPageImg(d,i,scale){const b=blobs()[d.id];if(!b)return null;
  if(!await loadReader('pdf'))return null;const pdf=await docPdf(d);return i<=pdf.numPages?pdfPageImg(pdf,i,scale||2):null}
 /* Read only the pages whose text layer failed, and keep the good pages' own text. */
 function ocrMerge(base,read,n){const P=ocrSplit(base,n),R=ocrSplit(read,n);for(let i=0;i<n;i++)if((R[i]||'').trim())P[i]=R[i];return ocrJoin(P)}
-async function ocrPdfWeak(pdf,weak,o={}){const all=pdf.numPages,list=(weak&&weak.length?weak:Array.from({length:all},(_,i)=>i+1)).slice(0,40);
+async function ocrPdfWeak(pdf,weak,o={}){const all=pdf.numPages,list=(weak&&weak.length?weak:Array.from({length:all},(_,i)=>i+1));
  const text=await ocrPages(j=>pdfPageImg(pdf,list[j-1],2),list.length,{...o,nums:list,total:all});return{text,read:list,more:(weak&&weak.length?weak.length:all)>list.length}}
 async function ocr(d){
  if(!S){if(d){d.err=HOSTED?'Claude is not connected yet. Sign in to your LEXORA account and connect your firm\'s AI, then click this button again.':'Claude is not connected here.';renderDocs()}alert0();return}useLog('documents');const b=blobs()[d.id];if(!b){if(!/over 150 MB/.test(d.err||''))d.err='LEXORA no longer has this file open. Remove it and upload it again, then click Read scans with Claude.';renderDocs();return}
  d.status='ocr';d.err='';d.prog='Getting ready…';renderDocs();
+ let done=0,tot=0;
  try{let n,get,more=0;
   if(d.imgs||d.img){n=d.imgs?d.imgs.length:1;get=async j=>imgPrep(await docPageImg(d,j))}
   else{if(!await loadReader('pdf'))throw new Error('The PDF reader did not load. Check your connection and reload.');const pdf=await docPdf(d);
-   const part=d.weak&&d.weak.length&&d.weak.length<pdf.numPages&&d.text;
-   const r=await ocrPdfWeak(pdf,part?d.weak:null,{onProg:(a,z,t)=>{d.prog=progMsg(a,z,t);renderDocs()}});
-   d.text=part?ocrMerge(d.text,r.text,pdf.numPages):r.text;if(r.more)d.err=`Only ${r.read.length} of the pages that needed reading were read.`;d.status='read';d.ocr=true;d.pages=pdf.numPages;d.unclear=ocrUnclear(d.text);d.checked=!d.unclear;d.weak=[];M.stale=true;d.prog='';save();renderDocs();render();return}
+   /* Read every page that needs it, 30 at a time, keeping each batch as it is read, so a stop part-way (credit, a busy spell) loses nothing and the next click carries on. */
+   const all=pdf.numPages,todo=(d.weak&&d.weak.length?d.weak:Array.from({length:all},(_,i)=>i+1)).slice();tot=todo.length;
+   if(tot>100&&!confirm(`This scan has ${tot} pages for Claude to read. That takes a while and uses your firm's Anthropic credit. Carry on?`)){d.status='scanned';d.prog='';renderDocs();return}
+   d.text=d.text||'';
+   while(todo.length){const chunk=todo.slice(0,30);
+    const t=await ocrPages(j=>pdfPageImg(pdf,chunk[j-1],2),chunk.length,{nums:chunk,total:all,onProg:(a,z)=>{d.prog=progMsg(chunk[a-1],chunk[z-1],all);renderDocs()}});
+    d.text=ocrMerge(d.text,t,all);todo.splice(0,chunk.length);done+=chunk.length;d.weak=todo.slice();d.ocr=true;d.pages=all;M.stale=true;save()}
+   d.status='read';d.unclear=ocrUnclear(d.text);d.checked=!d.unclear;d.weak=[];d.prog='';save();renderDocs();render();return}
   const text=await ocrPages(get,n,{onProg:(a,z,t)=>{d.prog=progMsg(a,z,t);renderDocs()}});
   d.text=text;d.status='read';d.ocr=true;d.pages=d.pages||n;d.unclear=ocrUnclear(text);d.checked=!d.unclear;if(more)d.err=`Only the first ${n} of ${more} pages were read.`;M.stale=true}
- catch(e){d.status='scanned';d.err=errText(e)}d.prog='';save();renderDocs();render()}
+ catch(e){d.status='scanned';d.err=errText(e)+(done?` ${done} of ${tot} pages were read and kept. Click Carry on reading to read the rest.`:'')}d.prog='';save();renderDocs();render()}
 
 /* check-the-reading view */
 const OC={d:null,pages:[],i:0,url:'',zoom:false};
@@ -1585,7 +1591,7 @@ const DLEDE={criminal:'Add the charge sheet, statements to the police, witness s
 function renderDocs(){if(!M)return;const T=M.type==='title',A=M.type==='adv';$('#dh').textContent=T?'Title documents':A?'Documents':'Case file';$('#dlede').textContent=T?'Add indentures, leases, deeds of assignment, site plans, search reports, land certificates, consents and receipts. PDF, Word, text and photos or scans (JPG, PNG) work.':DLEDE[areaOf(M)]?DLEDE[areaOf(M)]+' PDF, Word (.docx), text and image files work. Old .doc files need saving as .docx or PDF first.':'Add the pleadings, witness statements, exhibits, correspondence and notes. PDF, Word (.docx), text and image files work. Old .doc files need saving as .docx or PDF first.';$('#analyse').textContent=T?'Analyse title documents':A?'Analyse documents':'Analyse case file';
  $('#dcount').textContent=M.docs.length?`${M.docs.length} document${M.docs.length>1?'s':''}`:'';
  $('#analyse').disabled=!!actl||M.sample;$('#smpnote').hidden=!M.sample;$('#drop').style.display=M.sample?'none':'';
- $('#dlist').innerHTML=M.docs.map(d=>`<div class="di"><span class="id">${esc(d.id)}</span><div><span class="nm">${esc(d.title||d.name)}</span><small>${[d.kind,d.date&&fmtDate(d.date),d.pages&&d.pages+' pages',d.text&&Math.round(d.text.split(/\s+/).length).toLocaleString()+' words',d.ocr&&'read from scans',d.imgs&&!d.ocr&&d.imgs.length+' photos joined'].filter(Boolean).map(esc).join(' · ')}</small><small style="color:${d.status==='error'||d.status==='scanned'?'var(--red)':'var(--mute)'}">${esc(d.prog||SLAB[d.status]||'')}${d.err?' · '+esc(d.err):''}</small>${d.ocr&&!d.checked&&ocrUnclear(d.text)&&d.status!=='ocr'?`<small style="color:#8a5a00">${ocrUnclear(d.text)} unclear word${ocrUnclear(d.text)===1?'':'s'} to check against the original</small>`:''}</div><div class="row act">${d.text?`<button class="btn ghost sm" data-open="${esc(d.id)}">Open</button>`:''}${d.ocr&&d.text&&!M.sample&&d.status!=='ocr'?`<button class="btn ${!d.checked&&ocrUnclear(d.text)?'':'ghost '}sm" data-chk="${esc(d.id)}">Check the reading</button>`:''}${d.status==='scanned'&&!M.sample?`<button class="btn sm" data-ocr="${esc(d.id)}">${d.imgs?'Read photos with Claude':d.img?'Read image with Claude':'Read scans with Claude'}</button>`:''}${M.sample?'':`<button class="btn ghost sm" data-del="${esc(d.id)}" aria-label="Remove ${esc(d.id)}">Remove</button>`}</div></div>`).join('')||'<p class="note" style="padding:14px 0">No documents yet.</p>'}
+ $('#dlist').innerHTML=M.docs.map(d=>`<div class="di"><span class="id">${esc(d.id)}</span><div><span class="nm">${esc(d.title||d.name)}</span><small>${[d.kind,d.date&&fmtDate(d.date),d.pages&&d.pages+' pages',d.text&&Math.round(d.text.split(/\s+/).length).toLocaleString()+' words',d.ocr&&'read from scans',d.imgs&&!d.ocr&&d.imgs.length+' photos joined'].filter(Boolean).map(esc).join(' · ')}</small><small style="color:${d.status==='error'||d.status==='scanned'?'var(--red)':'var(--mute)'}">${esc(d.prog||SLAB[d.status]||'')}${d.err?' · '+esc(d.err):''}</small>${d.ocr&&!d.checked&&ocrUnclear(d.text)&&d.status!=='ocr'?`<small style="color:#8a5a00">${ocrUnclear(d.text)} unclear word${ocrUnclear(d.text)===1?'':'s'} to check against the original</small>`:''}</div><div class="row act">${d.text?`<button class="btn ghost sm" data-open="${esc(d.id)}">Open</button>`:''}${d.ocr&&d.text&&!M.sample&&d.status!=='ocr'?`<button class="btn ${!d.checked&&ocrUnclear(d.text)?'':'ghost '}sm" data-chk="${esc(d.id)}">Check the reading</button>`:''}${d.status==='scanned'&&!M.sample?`<button class="btn sm" data-ocr="${esc(d.id)}">${d.imgs?'Read photos with Claude':d.img?'Read image with Claude':d.ocr&&d.weak&&d.weak.length?`Carry on reading (${d.weak.length} page${d.weak.length===1?'':'s'} left)`:'Read scans with Claude'}</button>`:''}${M.sample?'':`<button class="btn ghost sm" data-del="${esc(d.id)}" aria-label="Remove ${esc(d.id)}">Remove</button>`}</div></div>`).join('')||'<p class="note" style="padding:14px 0">No documents yet.</p>'}
 let tlf='all';
 function renderTL(){const ev=events();
  $('#tlf').innerHTML=[['all',`All ${ev.length}`],...Object.entries(ST)].map(([k,l])=>`<button class="chip${k===tlf?' on':''}" data-f="${k}">${l}</button>`).join('');
