@@ -169,7 +169,7 @@ mark{background:var(--redbg);color:inherit;padding:0 2px;border-radius:3px}
 .x{border:1px solid var(--line);background:var(--bg);border-radius:8px;width:44px;height:44px;font-size:22px;line-height:1;flex:none}
 .upd{max-height:86vh;overflow:auto}.updw{font-size:15px;margin:14px 0 6px;color:var(--mute,#666)}.updi{margin:0;padding-left:18px}.updi li{margin:0 0 10px}.updi p{margin:2px 0 0;font-size:14.5px}
 body.stu #stuv{display:block}body.stu main>*:not(#stuv){display:none!important}
-body.nomat main>.top,body.nomat main>.view,body.nomat #radarm,body.nomat #nobot,body.nomat #nav{display:none!important}
+body.nomat main>.top,body.nomat main>.view,body.nomat #radarm,body.nomat #nobot{display:none!important}
 #nomat{display:none}body.nomat:not(.stu) #nomat{display:block}
 #engw{display:flex;max-height:100%;width:min(760px,100%)}#engm form{width:100%;gap:10px}#engm h3{margin:14px 0 0}#engm label.f{margin:0}.eg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:620px){.eg2{grid-template-columns:1fr}}.engscale{background:var(--steel);border-radius:8px;padding:10px 14px;margin:6px 0 10px;font-size:14px}.engscale p{margin:4px 0}.engwarn{border-left:4px solid #e8251a;background:#fff4f2;padding:6px 12px;margin:10px 0;font-size:14px}.engwarn p{margin:6px 0}.engpv{white-space:pre-wrap;font:13px/1.5 Georgia,serif;background:#fff;border:1px solid var(--line);padding:14px;max-height:50vh;overflow:auto}
 #nomat .nmbody{padding:26px clamp(16px,3vw,36px);max-width:900px}#nomat .nmlist{display:flex;flex-direction:column;gap:8px;margin:18px 0;max-width:560px}#nomat .nmlist button{text-align:left}
@@ -206,7 +206,7 @@ body.stu .mpick,body.stu #nav,body.stu .sidelinks>button:not(#stub):not(#resb):n
 .cites{font-size:13.5px;color:var(--mute);margin-top:8px}
 @media(prefers-reduced-motion:reduce){.drawer,.prog .fill{transition:none}}
 @media(max-width:1000px){.grid2,.cols3{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
 aside{position:sticky;top:0;height:auto;z-index:10;padding:10px 12px;gap:8px;overflow:visible}
 nav{flex-direction:row;overflow-x:auto;gap:4px}nav a{flex:none;padding:8px 12px}
 .mpick{flex-direction:row;align-items:center}.mpick label{display:none}.mpick select{flex:1}.mpick button{padding:0 12px}
@@ -4839,10 +4839,12 @@ function route(){let k=(location.hash||'#overview').slice(1);if(k==='challenge'&
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===v));
  if(M&&M.type==='title'){const R={parcel:renderParcel,cust:renderCust,map:renderMap,fraud:renderFraud,tx:renderTx,conv:renderConv,dsp:renderDsp,perm:renderPerm,val:renderVal,lease:renderLs,sell:renderSl,dd:renderDD,deadlines:renderDL}[v];if(R)try{R()}catch(_){}}
  if(M&&v==='compare')try{cMatter()}catch(_){}
+ if(!M){const pl=$('#nomat .pill'),t=VIEWS_LIT.find(x=>x[0]===v);if(pl)pl.textContent=t&&location.hash?t[1]:'Matters'}
  const on=document.querySelector('nav a.on');if(on)on.parentNode.scrollLeft=on.offsetLeft-12}
-function noMatter(){M=null;try{localStorage.removeItem('lexora-m')}catch(e){}document.body.classList.add('nomat');fillMsel();const own=matters.filter(m=>!m.sample),smp=matters.filter(m=>m.sample);const li=a=>a.map(m=>`<button type="button" class="btn ghost" data-nm="${esc(m.id)}">${esc(m.name)}</button>`).join('');
+function noMatter(){M=null;try{localStorage.removeItem('lexora-m')}catch(e){}document.body.classList.add('nomat');fillMsel();
+ $('#nav').innerHTML=VIEWS_LIT.map(([k,l])=>`<a href="#${k}" data-k="${k}">${l}</a>`).join('');const own=matters.filter(m=>!m.sample),smp=matters.filter(m=>m.sample);const li=a=>a.map(m=>`<button type="button" class="btn ghost" data-nm="${esc(m.id)}">${esc(m.name)}</button>`).join('');
  $('#nomat').innerHTML=`<div class="top"><span class="pill">Matters</span><h1 style="margin-top:8px">No matter open</h1></div><div class="nmbody"><p class="lede">Choose a matter to open it, or start a new one. Nothing from any client file is on screen until you do.</p>${own.length?`<h3>Your matters</h3><div class="nmlist">${li(own)}</div>`:'<p class="note">You have no matters yet.</p>'}<div class="row" style="gap:10px"><button type="button" class="btn red" data-nmnew>New matter</button></div>${smp.length?`<details style="margin-top:22px"><summary>Sample matters</summary><div class="nmlist">${li(smp)}</div></details>`:''}</div>`;
- $('#nomat').querySelectorAll('[data-nm]').forEach(b=>b.onclick=()=>pick(b.dataset.nm));const nb=$('#nomat').querySelector('[data-nmnew]');if(nb)nb.onclick=()=>openNew()}
+ $('#nomat').querySelectorAll('[data-nm]').forEach(b=>b.onclick=()=>pick(b.dataset.nm));const nb=$('#nomat').querySelector('[data-nmnew]');if(nb)nb.onclick=()=>openNew();route()}
 function pick(id){if(!id||!matters.some(m=>m.id===id))return noMatter();document.body.classList.remove('nomat');M=matters.find(m=>m.id===id);try{localStorage.setItem('lexora-m',M.id)}catch(e){}turns=[];DYS={add:false,edit:null,out:null,msg:''};OCS={edit:null,add:false,msg:''};render()}
 function setType(){const A=AREAS[$('#f-type').value]||AREAS.civil,ty=A.ty;$('#f-side').innerHTML=A.sides.map(s=>`<option>${esc(s)}</option>`).join('');$('#f-court-l').textContent=ty==='title'?'Property location':ty==='adv'?(A.co?'Company name':'Company, project or subject (optional)'):'Court';$('#f-court').placeholder=ty==='title'?'e.g. Plot 12, Oyarifa, Accra (site plan no. if known)':A.court;$('#f-name').placeholder=ty==='title'?'e.g. Purchase of Plot 12, Oyarifa':A.name;$('#f-desc').placeholder=A.desc||'e.g. Purchase of a residential plot for the client'}
 function openNew(){EDITM=null;$('#mfh').textContent='New matter';$('#f-tywarn').hidden=true;$('#mform').reset();setType();cfFormReset();$('#f-local').closest('label').hidden=!CL.ok;$('#modal').classList.add('on');$('#f-name').focus()}
