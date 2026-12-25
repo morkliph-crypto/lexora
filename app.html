@@ -169,6 +169,10 @@ mark{background:var(--redbg);color:inherit;padding:0 2px;border-radius:3px}
 .x{border:1px solid var(--line);background:var(--bg);border-radius:8px;width:44px;height:44px;font-size:22px;line-height:1;flex:none}
 .upd{max-height:86vh;overflow:auto}.updw{font-size:15px;margin:14px 0 6px;color:var(--mute,#666)}.updi{margin:0;padding-left:18px}.updi li{margin:0 0 10px}.updi p{margin:2px 0 0;font-size:14.5px}
 body.stu #stuv{display:block}body.stu main>*:not(#stuv){display:none!important}
+body.nomat main>.top,body.nomat main>.view,body.nomat #radarm,body.nomat #nobot,body.nomat #nav{display:none!important}
+#nomat{display:none}body.nomat:not(.stu) #nomat{display:block}
+#engw{display:flex;max-height:100%;width:min(760px,100%)}#engm form{width:100%;gap:10px}#engm h3{margin:14px 0 0}#engm label.f{margin:0}.eg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:620px){.eg2{grid-template-columns:1fr}}.engscale{background:var(--steel);border-radius:8px;padding:10px 14px;margin:6px 0 10px;font-size:14px}.engscale p{margin:4px 0}.engwarn{border-left:4px solid #e8251a;background:#fff4f2;padding:6px 12px;margin:10px 0;font-size:14px}.engwarn p{margin:6px 0}.engpv{white-space:pre-wrap;font:13px/1.5 Georgia,serif;background:#fff;border:1px solid var(--line);padding:14px;max-height:50vh;overflow:auto}
+#nomat .nmbody{padding:26px clamp(16px,3vw,36px);max-width:900px}#nomat .nmlist{display:flex;flex-direction:column;gap:8px;margin:18px 0;max-width:560px}#nomat .nmlist button{text-align:left}
 body.stu .mpick,body.stu #nav,body.stu .sidelinks>button:not(#stub):not(#resb):not(#watchb):not(#updb):not(#acctsb):not(#helpb):not(#fbb){display:none!important}
 #stuv{max-width:1060px;padding:28px 36px 60px}body.stu .sidefoot,body.stu #botb,body.stu #bot{display:none!important}@media (max-width:700px){#stuv{padding:18px 16px 40px}}#stuv .stuhd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .stugh{font-size:15px;margin:18px 0 10px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
@@ -375,11 +379,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="mpick"><label for="msel">Matter</label><select id="msel"></select><button id="newm" type="button">New matter</button></div>
   <nav id="nav"></nav>
   <span id="radarslot" hidden></span><div class="radar" id="radar" hidden><div class="rhd"><span>Watch radar</span><small id="radn"></small></div><button type="button" class="rdisc" id="rdisc" aria-label="Open What's new: the legal updates LEXORA Watch has found"><svg id="rsvg" viewBox="-100 -100 200 200" aria-hidden="true"></svg><span class="rsweep"></span></button><div class="rleg" id="rleg"></div><div class="rkey"><span><i class="kv"></i>Checked</span><span><i class="ku"></i>Unverified</span></div></div>
-  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="dyb">Court diary<b id="dyn" class="wbadge" hidden></b><b id="dyna" class="wbadge wamb" hidden></b></button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="plb">Pleadings check</button><button type="button" id="lpb">Land portfolio</button><button type="button" id="cob">Company filings<b id="cobn" class="wbadge" hidden></b></button><button type="button" id="cfb" data-cfopen="new">Conflict check</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="stub" hidden>Student section</button><button type="button" id="updb">LEXORA updates<b id="updn" class="wbadge" hidden>New</b></button><button type="button" id="watchb" hidden><span class="rmini" aria-hidden="true"></span>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
+  <div class="sidelinks"><button type="button" id="acctsb" hidden>Sign in</button><button type="button" id="dyb">Court diary<b id="dyn" class="wbadge" hidden></b><b id="dyna" class="wbadge wamb" hidden></b></button><button type="button" id="resb">Research</button><button type="button" id="cmpb">Compare files</button><button type="button" id="plb">Pleadings check</button><button type="button" id="lpb">Land portfolio</button><button type="button" id="cob">Company filings<b id="cobn" class="wbadge" hidden></b></button><button type="button" id="cfb" data-cfopen="new">Conflict check</button><button type="button" id="bkb">Back up or move</button><button type="button" id="stb">Strategy</button><button type="button" id="knbtn">Knowledge</button><button type="button" id="stub" hidden>Student section</button><button type="button" id="updb">LEXORA updates<b id="updn" class="wbadge" hidden>New</b></button><button type="button" id="watchb" hidden><span class="rmini" aria-hidden="true"></span>What's new <b id="watchn" class="wbadge" hidden></b><b id="watcha" class="wbadge wamb" hidden></b></button><button type="button" id="apib" hidden>AI connection</button><button type="button" id="calcb">Limitation calculator</button><button type="button" id="engb">Engagement letter</button><button type="button" id="jurb">Which court?</button><button type="button" id="helpb">How LEXORA works</button><button type="button" id="fbb">Send feedback</button></div>
   <div class="sidefoot"><div id="cloud" class="cloud" role="status"></div><span id="sftext">Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm's own API key, only when you analyse or ask.</span> Always check findings against the source.</div>
 </aside>
 <main>
   <section id="stuv" hidden></section>
+  <section id="nomat" aria-live="polite"></section>
   <div class="top">
     <span class="pill" id="mtag">Matter</span>
     <div class="mnrow"><h1 id="mname" style="margin-top:8px">Loading…</h1><button type="button" class="btn ghost sm" id="editm" hidden>Edit details</button></div>
@@ -749,6 +754,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <p class="note" id="fbst" style="margin:0"></p>
   <div class="row" style="justify-content:flex-end;flex-wrap:wrap;gap:8px"><button type="button" class="btn ghost" id="fbcancel">Cancel</button><button type="button" class="btn ghost" id="fbcopy">Copy</button><a class="btn ghost" id="fbwa" target="_blank" rel="noopener" hidden>Send on WhatsApp</a><a class="btn red" id="fbmail" target="_blank" rel="noopener">Send by email</a></div>
  </form></div>
+<div class="modal" id="engm" role="dialog" aria-modal="true" aria-labelledby="engh"><div id="engw"></div></div>
 <div class="modal" id="calc" role="dialog" aria-modal="true" aria-labelledby="calch"><form id="calcf">
   <h2 id="calch">Limitation calculator</h2>
   <p class="note" style="margin:-6px 0 0">Under the Limitation Act, 1972 (NRCD 54). Pick the claim, enter when time started, and tick any extension that applies.</p>
@@ -1384,6 +1390,154 @@ async function runAnalysis(){
  finally{$('#analyse').disabled=false;$('#stopa').hidden=true;actl=null}}
 function alert0(){if(HOSTED){openApi();return}$('#prog').classList.add('on');toast('Open this page on claude.ai, signed in, to use Claude.')}
 
+/* ---------- engagement letter (GBA Scale of Fees 2022; L.I. 2423 rr. 16, 17, 19, 88) ---------- */
+const ENG_SRC='Ghana Bar Association Scale of Fees, adopted at the Mid-Year Review Conference on 20 April 2022 and approved by the General Legal Council on 10 June 2022';
+const ENG_BAND={sen:{n:'Senior Counsel (10+ years)',h:[2000,4000],hu:[500,1000],c:2000,cu:[500,1000]},cou:{n:'Counsel (5 to 9 years)',h:[1000,3000],hu:[375,750],c:1500,cu:[375,750]},jun:{n:'Junior Counsel (under 5 years)',h:[600,2000],hu:[250,500],c:1000,cu:[250,500]}};
+const ENG_TIER=(v,t)=>{let f=0,prev=0;for(const[cap,r]of t){const top=Math.min(v,cap);if(top>prev)f+=(top-prev)*r;prev=cap;if(v<=cap)break}return f};
+const ENG=[
+ {k:'consult',g:'Advice',n:'Initial consultation',t:'A. Initial consultation: maximum GH¢2,000 (Senior Counsel), GH¢1,500 (Counsel), GH¢1,000 (Junior Counsel); international clients US$500 to $1,000, $375 to $750, $250 to $500. Hourly rates may apply to an extended consultation.',cons:1},
+ {k:'retainer',g:'Advice',n:'Retainer for advice',t:'C. Retainer: the minimum may be GH¢8,000 per month depending on the scope of work, with free consultation and a discount of up to 20% for other legal services. Each piece of court work must be separately instructed and separately paid for.',min:8000,lit:0},
+ {k:'opinion',g:'Advice',n:'Legal opinion (within Ghana)',t:'I(d). Legal opinion writing, intra-country: minimum GH¢20,000.',min:20000},
+ {k:'opinionx',g:'Advice',n:'Legal opinion (cross-border)',t:'I(d). Legal opinion writing, cross-border: minimum US$6,000 (Ghana Cedi equivalent).',minu:6000},
+ {k:'land',g:'Litigation in the Circuit and High Courts',n:'Land litigation',t:'E(a). 10% to 20% of the value of the land, or hourly rates where the work exceeds 20% of the value.',pct:[10,20],vl:'Value of the land',lit:1},
+ {k:'labour',g:'Litigation in the Circuit and High Courts',n:'Labour litigation',t:'E(b). 10% to 20% of the total award, or hourly rates where they exceed 20% of the claim.',pct:[10,20],vl:'Amount of the claim or award',lit:1},
+ {k:'hr',g:'Litigation in the Circuit and High Courts',n:'Human rights litigation',t:'E(c). GH¢12,000 to GH¢60,000, or hourly rates where they exceed GH¢60,000.',r:[12000,60000],lit:1},
+ {k:'estate',g:'Litigation in the Circuit and High Courts',n:'Estate litigation',t:'E(d). 5% to 20% of the total value of the estate, or hourly rates where they exceed 20% of the value.',pct:[5,20],vl:'Value of the estate',lit:1},
+ {k:'maritime',g:'Litigation in the Circuit and High Courts',n:'Maritime litigation',t:'E(e). Ghana Cedi equivalent of US$30,000 to US$70,000, or hourly rates where they exceed US$70,000.',ru:[30000,70000],lit:1},
+ {k:'aviation',g:'Litigation in the Circuit and High Courts',n:'Aviation litigation',t:'E(f). Ghana Cedi equivalent of US$30,000 to US$70,000, or hourly rates where they exceed US$70,000.',ru:[30000,70000],lit:1},
+ {k:'libel',g:'Litigation in the Circuit and High Courts',n:'Libel litigation',t:'E(g). GH¢30,000 to GH¢60,000, or hourly rates where they exceed GH¢60,000.',r:[30000,60000],lit:1},
+ {k:'lt',g:'Litigation in the Circuit and High Courts',n:'Landlord and tenant litigation',t:'E(h). 5% to 15% of the value of the claim, or hourly rates where there is no value or they exceed 15% of the claim.',pct:[5,15],vl:'Value of the claim',lit:1},
+ {k:'matdiss',g:'Litigation in the Circuit and High Courts',n:'Matrimonial: dissolution and custody only',t:'E(i). GH¢30,000 to GH¢90,000, or hourly rates where they exceed GH¢90,000.',r:[30000,90000],lit:1},
+ {k:'matprop',g:'Litigation in the Circuit and High Courts',n:'Matrimonial: property settlement and financial provision (contested)',t:'E(i). 10% to 20% of the claim, or hourly rates where they exceed 20% of the claim.',pct:[10,20],vl:'Value of the claim',lit:1},
+ {k:'adopt',g:'Litigation in the Circuit and High Courts',n:'Adoption',t:'E(j). Ghana Cedi equivalent of US$2,000 to US$4,000.',ru:[2000,4000],lit:1},
+ {k:'debtlit',g:'Litigation in the Circuit and High Courts',n:'Debt recovery litigation',t:'E(k). 10% to 25% of the value of the amount.',pct:[10,25],vl:'Amount of the debt',lit:1},
+ {k:'director',g:'Litigation in the Circuit and High Courts',n:'Company: directorship litigation',t:'E(l). GH¢60,000 to GH¢120,000, or hourly rates where they exceed GH¢120,000.',r:[60000,120000],lit:1},
+ {k:'share',g:'Litigation in the Circuit and High Courts',n:'Company: shareholder rights',t:'E(l). 10% to 20% of the value of the shareholding, or hourly rates where they exceed 20%.',pct:[10,20],vl:'Value of the shareholding',lit:1},
+ {k:'windup',g:'Litigation in the Circuit and High Courts',n:'Company: winding-up application',t:'E(l). 5% of the value of the company\'s assets, or hourly rates where they exceed 5% of the asset value.',pct:[5,5],vl:'Value of the company\'s assets',lit:1},
+ {k:'insolv',g:'Litigation in the Circuit and High Courts',n:'Insolvency litigation',t:'E(m). GH¢10,000 minimum.',min:10000,lit:1},
+ {k:'insur',g:'Litigation in the Circuit and High Courts',n:'Insurance litigation',t:'E(n). 15% to 25% of the claim, or hourly rates where the hours exceed 25% of the claim.',pct:[15,25],vl:'Amount of the claim',lit:1},
+ {k:'bodies',g:'Litigation in the Circuit and High Courts',n:'Representation before a statutory body',t:'E(o). The Labour Commission, CHRAJ, a Regional House of Chiefs, quasi-judicial bodies and committees of inquiry attract the same rates as brief fees in the High Court; the National House of Chiefs attracts the rates for civil appeals in the Court of Appeal. Choose the High Court or Court of Appeal item for the kind of claim to see the figures.',lit:1},
+ {k:'bail',g:'Criminal',n:'Bail application',t:'E(p). GH¢2,500 to GH¢15,000. Hourly rates apply where the hours exceed the maximum.',r:[2500,15000],lit:1},
+ {k:'misd',g:'Criminal',n:'Misdemeanour trial',t:'E(p). GH¢30,000 to GH¢60,000. Hourly rates apply where the hours exceed the maximum.',r:[30000,60000],lit:1},
+ {k:'felony',g:'Criminal',n:'Felony trial',t:'E(p). GH¢60,000 to GH¢120,000. Hourly rates apply where the hours exceed the maximum.',r:[60000,120000],lit:1},
+ {k:'indict',g:'Criminal',n:'Indictable trial',t:'E(p). GH¢40,000 to GH¢300,000. Hourly rates apply where the hours exceed the maximum.',r:[40000,300000],lit:1},
+ {k:'watch',g:'Criminal',n:'Criminal watching brief',t:'E(q). GH¢20,000 to GH¢60,000. Hourly rates apply where the hours exceed the maximum.',r:[20000,60000],lit:1},
+ {k:'apphc',g:'Appeals',n:'Civil appeal to the High Court',t:'H. 15% of the value of the subject matter, or if no value GH¢90,000 to GH¢180,000.',pct:[15,15],vl:'Value of the subject matter (leave blank if none)',nov:[90000,180000],lit:1},
+ {k:'appca',g:'Appeals',n:'Civil appeal to the Court of Appeal',t:'H. 15% of the value, or if no value GH¢120,000 to GH¢300,000.',pct:[15,15],vl:'Value of the subject matter (leave blank if none)',nov:[120000,300000],lit:1},
+ {k:'appsc',g:'Appeals',n:'Civil appeal to the Supreme Court',t:'H. 15% of the value, or if no value GH¢300,000 to GH¢600,000.',pct:[15,15],vl:'Value of the subject matter (leave blank if none)',nov:[300000,600000],lit:1},
+ {k:'review',g:'Appeals',n:'Review application',t:'H. 20% of the value, or if no value GH¢150,000 to GH¢300,000.',pct:[20,20],vl:'Value of the subject matter (leave blank if none)',nov:[150000,300000],lit:1},
+ {k:'crhc',g:'Appeals',n:'Criminal appeal to the High Court',t:'H. GH¢60,000 to GH¢150,000.',r:[60000,150000],lit:1},
+ {k:'crca',g:'Appeals',n:'Criminal appeal to the Court of Appeal',t:'H. GH¢150,000 to GH¢240,000.',r:[150000,240000],lit:1},
+ {k:'crsc',g:'Appeals',n:'Criminal appeal to the Supreme Court',t:'H. GH¢150,000 to GH¢300,000.',r:[150000,300000],lit:1},
+ {k:'poa',g:'Documents and transactions',n:'Power of attorney',t:'I(a). A fee for two hours at most, or hourly rates where the hours exceed two.',hrs:2},
+ {k:'statdec',g:'Documents and transactions',n:'Statutory declaration',t:'I(b). A fee for two hours at most, or hourly rates where the hours exceed two.',hrs:2},
+ {k:'notary',g:'Documents and transactions',n:'Notarial work',t:'I(c). Two hours at most, or hourly rates where the hours exceed two.',hrs:2},
+ {k:'conv',g:'Documents and transactions',n:'Conveyance',t:'J. Based on the value of the property: up to GH¢40,000, 15% maximum; over GH¢40,000 and up to GH¢200,000, 15% of the first GH¢40,000 and 12% of the balance; over GH¢200,000 and up to GH¢400,000, "12% for first GH¢400,000.00 and balance at 10%"; over GH¢400,000 and up to GH¢1,000,000, 10% of the first GH¢400,000 and 7.5% of the balance; over GH¢1,000,000, 7.5% of the first GH¢1,000,000 and 5% of the balance.',vl:'Value of the property',calc:v=>v<=40000?v*.15:v<=200000?ENG_TIER(v,[[40000,.15],[200000,.12]]):v<=400000?ENG_TIER(v,[[400000,.12],[Infinity,.10]]):v<=1000000?ENG_TIER(v,[[400000,.10],[Infinity,.075]]):ENG_TIER(v,[[1000000,.075],[Infinity,.05]]),warn:v=>v>200000&&v<=400000?'The scale\'s wording for this band ("12% for first GH¢400,000.00") reads as 12% of the whole value. It may be a misprint for GH¢200,000: check it before you rely on the figure.':''},
+ {k:'tenancy',g:'Documents and transactions',n:'Tenancy agreement',t:'K. Based on the yearly rent: up to GH¢40,000 a year, 15% maximum; over GH¢40,000 and up to GH¢100,000, GH¢6,000 plus 10% maximum; over GH¢100,000 and up to GH¢200,000, GH¢6,000 plus 7.5% maximum; over GH¢200,000, GH¢6,000 plus 5% maximum. Alternatively, where practicable, one month\'s rent.',vl:'Yearly rent',calc:v=>v<=40000?v*.15:v<=100000?6000+v*.10:v<=200000?6000+v*.075:6000+v*.05,warn:v=>v>40000?'The scale does not say whether the percentage is of the whole rent or of the part over GH¢40,000. The figure shown uses the whole rent, which is the higher reading.':''},
+ {k:'partner',g:'Documents and transactions',n:'Incorporating a partnership',t:'L. Cedi equivalent of US$1,000, plus US$1,000 to US$2,000 (Cedi equivalent) for drafting the partnership agreement. Hourly rates apply where the hours exceed US$2,000.',ru:[1000,3000]},
+ {k:'company',g:'Documents and transactions',n:'Incorporating a company',t:'M. US$1,000 to US$4,000 (Cedi equivalent) for incorporation, plus US$1,000 to US$2,000 for the company\'s Regulations. Hourly rates apply where the hours exceed US$2,000.',ru:[1000,6000]},
+ {k:'commercial',g:'Documents and transactions',n:'Commercial agreement',t:'N. Hourly rates for each hour spent, or a percentage of the consideration: under GH¢20,000, not more than 15%; over GH¢20,000, not more than 10%; over GH¢100,000 but under GH¢300,000, not more than 7%; over GH¢300,000 but under GH¢1,000,000, not more than 5%; over GH¢1,000,000, not more than 3%. Conferences with the client are not included.',vl:'Consideration or lump sum in the agreement',calc:v=>v<20000?v*.15:v<=100000?v*.10:v<300000?v*.07:v<1000000?v*.05:v*.03},
+ {k:'willsim',g:'Documents and transactions',n:'Simple will',t:'O(a). Without any trust, limitation or disposition: GH¢6,000 maximum, or hourly rates where the hours exceed GH¢6,000.',r:[0,6000]},
+ {k:'willcx',g:'Documents and transactions',n:'Complicated will',t:'O(b). GH¢18,000 maximum, or hourly rates where the hours exceed GH¢18,000.',r:[0,18000]},
+ {k:'probate',g:'Documents and transactions',n:'Probate or letters of administration (non-contentious)',t:'P. Estate up to GH¢200,000: GH¢14,000 maximum. Over GH¢200,000: GH¢14,000 for the first GH¢200,000 plus up to 5% of any additional value. A vesting assent and winding up the estate are separate matters; where the same lawyer did the grant, their fee for those may not exceed 50% of the approved fee.',vl:'Value of the estate',calc:v=>v<=200000?14000:14000+(v-200000)*.05},
+ {k:'compens',g:'Documents and transactions',n:'Negotiating compensation for property acquired by government',t:'Q. Not more than 15% of the total compensation paid.',pct:[0,15],vl:'Total compensation'},
+ {k:'debtcor',g:'Documents and transactions',n:'Debt collection by correspondence',t:'R(a). Up to GH¢50,000, 10% maximum; up to GH¢200,000, 10% of the first GH¢50,000 and 7% of the balance; up to GH¢800,000, then 5%; over GH¢800,000, then 3% of the remaining balance. All expenses of recovery are borne by the client.',vl:'Amount of the debt',calc:v=>ENG_TIER(v,[[50000,.10],[200000,.07],[800000,.05],[Infinity,.03]])},
+ {k:'other',g:'Other',n:'Other work (hourly rates)',t:'B. Hourly rates, unless otherwise agreed.'}
+];
+const ENG_BASIS={fixed:'Fixed fee',fixsuc:'Fixed fee plus success fee',hourly:'Hourly fees',hrsuc:'Hourly fees plus success fee',mixed:'Fixed fee for part of the work and hourly fees for the rest'};
+const engMoney=(n,us)=>(us?'US$':'GH¢')+Number(n||0).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const engNum=v=>{const n=parseFloat(String(v||'').replace(/[^\d.]/g,''));return isFinite(n)?n:0};
+let ENGS={};
+function engFirm(){try{return JSON.parse(localStorage.getItem('lexora-engfirm')||'{}')}catch(e){return{}}}
+function openEng(){const f=engFirm(),m=M&&!M.sample?M:null;
+ const cl=m?((m.parties&&m.parties.client)||[]).filter(Boolean).join(' and '):'';
+ $('#engw').innerHTML=`<form id="engf" class="engf" autocomplete="off"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h2 id="engh" style="margin:0">Engagement letter</h2><button type="button" class="btn ghost sm" id="engx">Close</button></div><p class="note" style="margin:-6px 0 0">Builds a letter of engagement from the Ghana Bar Association Scale of Fees 2022 and the Legal Profession (Professional Conduct and Etiquette) Rules, 2020 (L.I. 2423). Pick the kind of work and the scale figure shows as you fill in the fee.</p>
+  <h3>Your firm</h3><p class="note" style="margin-top:0">Kept on this computer only, for your next letter.</p>
+  <div class="eg2"><label class="f">Firm name<input id="e-firm" value="${esc(f.firm||'')}"></label><label class="f">Lawyer signing<input id="e-law" value="${esc(f.law||'')}"></label></div>
+  <label class="f">Firm address<textarea id="e-faddr" rows="2">${esc(f.addr||'')}</textarea></label>
+  <h3>The client and the work</h3>
+  <div class="eg2"><label class="f">Client<input id="e-client" value="${esc(cl)}"></label><label class="f">Dear…<input id="e-sal" placeholder="e.g. Sir, Madam, Mr Mensah"></label></div>
+  <label class="f">Client's address<textarea id="e-caddr" rows="2"></textarea></label>
+  <label class="f">Matter<input id="e-matter" value="${esc(m?m.name:'')}"></label>
+  <label class="f">Kind of work (GBA Scale of Fees 2022)<select id="e-kind">${[...new Set(ENG.map(x=>x.g))].map(g=>`<optgroup label="${esc(g)}">${ENG.filter(x=>x.g===g).map(x=>`<option value="${x.k}"${x.k===(m&&m.type==='lit'?'land':'consult')?' selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+  <label class="chk" id="e-dcw"><input type="checkbox" id="e-dc"> The case is in a District Court (brief fees should not exceed 50% of the High Court and Circuit Court fee: scale F)</label>
+  <div class="eg2"><label class="f">Client<select id="e-intl"><option value="">Ghanaian client (GH¢)</option><option value="1">International client (US$)</option></select></label><label class="f">Lead counsel<select id="e-band">${Object.entries(ENG_BAND).map(([k,b])=>`<option value="${k}">${esc(b.n)}</option>`).join('')}</select></label></div>
+  <label class="f" id="e-vw"><span id="e-vl">Value</span><input id="e-val" inputmode="decimal" placeholder="GH¢"></label>
+  <div class="engscale" id="e-scale" role="status"></div>
+  <label class="f">Scope of the work<textarea id="e-scope" rows="3" placeholder="e.g. To issue a writ in the High Court for recovery of the land at ..., and to conduct the case to final judgment. Appeals are not included."></textarea></label>
+  <h3>Fees</h3>
+  <label class="f">Basis of the fee<select id="e-basis">${Object.entries(ENG_BASIS).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}</select></label>
+  <div class="eg2"><label class="f" id="e-fw">Agreed fixed fee<input id="e-fee" inputmode="decimal"></label><label class="f" id="e-hw">Hourly rate<input id="e-rate" inputmode="decimal"></label></div>
+  <label class="f" id="e-pw">What the fixed fee covers, and what is charged by the hour<input id="e-part" placeholder="e.g. Fixed fee for the writ and pleadings; hourly rates for the trial"></label>
+  <div id="e-sw"><div class="eg2"><label class="f">Success fee (% of what is recovered)<input id="e-spct" inputmode="decimal"></label><label class="f">Expenses deducted from the recovery<select id="e-sexp"><option value="before">Before the success fee is worked out</option><option value="after">After the success fee is worked out</option></select></label></div>
+   <label class="f">How the success fee is worked out on settlement, trial or appeal<input id="e-sdet" placeholder="e.g. The same percentage applies whether the matter ends by settlement, judgment or appeal"></label>
+   <p class="note">A contingent fee must be in writing and signed by the client, and must state the percentage, the expenses deducted and whether they are deducted before or after the fee: L.I. 2423, r. 17(3). The letter includes these.</p></div>
+  <div class="eg2"><label class="f">Deposit on firm instructions (%)<input id="e-dep" inputmode="decimal" value="50"></label><label class="f">Invoices payable within (days)<input id="e-days" inputmode="numeric" value="14"></label></div>
+  <label class="f">Deposit for out-of-pocket expenses<input id="e-exp" inputmode="decimal" placeholder="e.g. 5000"></label>
+  <div class="engwarn" id="e-warn" role="alert"></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn red" id="e-word">Download the letter (Word)</button><button type="button" class="btn ghost" id="e-copy">Copy the text</button><button type="button" class="btn ghost" id="e-prev">Preview</button></div>
+  <pre class="engpv" id="e-pv" hidden></pre>
+  <p class="note">The letter is made on this computer. Nothing you type here is sent anywhere. Check every figure against the scale and your agreement with the client before you sign.</p>
+ </form>`;
+ const F=$('#engf');F.addEventListener('input',engUpd);F.addEventListener('change',engUpd);
+ $('#e-word').onclick=e=>{engSaveFirm();const t=engText(),n=($('#e-client').value.trim()||'client');saveWord(wordFile(t,{plain:true}),('Engagement letter - '+n).replace(/[^\w ,()&-]/g,'').trim().slice(0,90)+'.docx',e.currentTarget)};
+ $('#e-copy').onclick=async e=>{engSaveFirm();try{await navigator.clipboard.writeText(engText().replace(/\*\*/g,''));toast('Letter copied.')}catch(_){toast('Could not copy. Use Preview and copy from there.')}};
+ $('#e-prev').onclick=()=>{const p=$('#e-pv');p.hidden=!p.hidden;if(!p.hidden)p.textContent=engText().replace(/\*\*/g,'')};
+ $('#engx').onclick=()=>$('#engm').classList.remove('on');engUpd();$('#engm').classList.add('on');$('#e-firm').focus()}
+function engSaveFirm(){try{localStorage.setItem('lexora-engfirm',JSON.stringify({firm:$('#e-firm').value.trim(),law:$('#e-law').value.trim(),addr:$('#e-faddr').value.trim()}))}catch(e){}}
+function engRange(){const x=ENG.find(y=>y.k===$('#e-kind').value)||ENG[0],us=!!$('#e-intl').value,b=ENG_BAND[$('#e-band').value],v=engNum($('#e-val').value),dc=x.lit&&$('#e-dc').checked;
+ let lo=null,hi=null,cur=us,note='';
+ if(x.cons){if(us){[lo,hi]=b.cu}else{lo=0;hi=b.c}}
+ else if(x.r){[lo,hi]=x.r;cur=false}
+ else if(x.ru){[lo,hi]=x.ru;cur=true;note='payable in the Ghana Cedi equivalent'}
+ else if(x.min){lo=x.min;cur=false}else if(x.minu){lo=x.minu;cur=true;note='Ghana Cedi equivalent'}
+ else if(x.hrs){const h=us?b.hu:b.h;lo=h[0]*x.hrs;hi=h[1]*x.hrs;cur=us;note='two hours at your hourly rate'}
+ else if(x.pct){if(v){lo=v*x.pct[0]/100;hi=v*x.pct[1]/100}else if(x.nov){[lo,hi]=x.nov}cur=false}
+ else if(x.calc&&v){hi=x.calc(v);lo=0;cur=false}
+ if(dc){if(hi!=null)hi=hi/2;else if(lo)hi=lo/2;lo=0;note=(note?note+'; ':'')+'District Court: not more than 50% of the High Court fee'}
+ return{x,us,b,v,lo,hi,cur,note,dc}}
+function engUpd(){const R=engRange(),{x,us,b}=R,basis=$('#e-basis').value;
+ $('#e-dcw').hidden=!x.lit;const needV=!!(x.pct||x.calc);$('#e-vw').hidden=!needV;$('#e-vl').textContent=x.vl||'Value';
+ const hr=us?b.hu:b.h,fx=basis!=='hourly'&&basis!=='hrsuc',hrly=basis!=='fixed'&&basis!=='fixsuc';
+ $('#e-fw').hidden=!fx;$('#e-hw').hidden=!hrly;$('#e-pw').hidden=basis!=='mixed';$('#e-sw').hidden=!/suc$/.test(basis);
+ $('#e-fee').placeholder=R.cur?'US$':'GH¢';$('#e-rate').placeholder=(us?'US$':'GH¢')+hr[0].toLocaleString()+' to '+hr[1].toLocaleString();
+ const fig=R.hi!=null?(R.lo?engMoney(R.lo,R.cur)+' to ':'Up to ')+engMoney(R.hi,R.cur):R.lo!=null?'At least '+engMoney(R.lo,R.cur):'';
+ $('#e-scale').innerHTML=`<b>The scale says</b><p>${esc(x.t)}</p>${fig?`<p><b>For these figures: ${esc(fig)}</b>${R.note?' <span class="note">('+esc(R.note)+')</span>':''}</p>`:needV?'<p class="note">Enter the value to see the figure.</p>':''}${x.warn&&R.v&&x.warn(R.v)?`<p class="note">${esc(x.warn(R.v))}</p>`:''}<p class="note">Hourly rate for ${esc(b.n)}: ${esc(engMoney(hr[0],us)+' to '+engMoney(hr[1],us))}${us?' (international clients)':''}.</p>`;
+ const W=[],fee=engNum($('#e-fee').value),rate=engNum($('#e-rate').value),dep=engNum($('#e-dep').value);
+ if(fx&&fee&&R.hi!=null&&fee>R.hi+0.005)W.push(`The fee of ${engMoney(fee,R.cur)} is above the scale's figure of ${engMoney(R.hi,R.cur)} for this work. The scale lets hourly rates apply where the work exceeds it, so consider the hourly basis, or record why the fee is reasonable (L.I. 2423, r. 16(2)).`);
+ if(fx&&fee&&R.lo&&fee<R.lo-0.005&&!x.cons)W.push(`The fee is below the scale's ${x.min||x.minu?'minimum':'lower figure'} of ${engMoney(R.lo,R.cur)}. The scale asks counsel to avoid charges that undervalue the service, though in legal aid cases a lower fee or none may be right.`);
+ if(hrly&&rate&&(rate<hr[0]||rate>hr[1]))W.push(`The hourly rate is outside the range of ${engMoney(hr[0],us)} to ${engMoney(hr[1],us)} for ${b.n}. The scale allows this only where it is otherwise agreed.`);
+ if(dep>50)W.push('The scale provides for a deposit of up to 50% of the agreed fee, unless the client and counsel agree otherwise. The letter records that you have agreed a higher figure.');
+ if(/suc$/.test(basis)&&!engNum($('#e-spct').value))W.push('Enter the success fee percentage: r. 17(3) of L.I. 2423 requires the agreement to state it.');
+ if(x.k==='retainer')W.push('Under the scale, a retainer covers advice only: court work must be separately instructed and separately paid for.');
+ $('#e-warn').innerHTML=W.map(w=>`<p>${esc(w)}</p>`).join('');$('#e-warn').hidden=!W.length;
+ const p=$('#e-pv');if(p&&!p.hidden)p.textContent=engText().replace(/\*\*/g,'')}
+function engText(){const R=engRange(),{x,us,b}=R,V=id=>$('#'+id).value.trim(),ph=s=>'['+s+']',basis=$('#e-basis').value;
+ const firm=V('e-firm')||ph('Firm name'),law=V('e-law')||ph('Name of lawyer'),client=V('e-client')||ph('Client'),matter=V('e-matter')||ph('Matter'),cur=R.cur;
+ const fee=engNum(V('e-fee')),rate=engNum(V('e-rate')),dep=engNum(V('e-dep')),days=engNum(V('e-days'))||14,exp=engNum(V('e-exp')),spct=engNum(V('e-spct'));
+ const d=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});const L=[];let n=0;const P=(h,t)=>{n++;L.push('',`**${n}. ${h}**`,t)};
+ L.push(`**${firm.toUpperCase()}**`,...(V('e-faddr')||ph('Firm address')).split('\n'),'',d,'','**PRIVATE AND CONFIDENTIAL**','',client,...(V('e-caddr')||ph('Client\'s address')).split('\n'),'',`Dear ${V('e-sal')||ph('Sir or Madam')},`,'',`**LETTER OF ENGAGEMENT: ${matter.toUpperCase()}**`,'',`Thank you for instructing us. This letter sets out the work we will do for you, our fees and expenses, and the terms on which we will act. It is the written statement of the scope of our work and the basis of our fees that rule 16(3) of the Legal Profession (Professional Conduct and Etiquette) Rules, 2020 (L.I. 2423) requires.`);
+ P('The work we will do',(V('e-scope')||ph('Describe the work, and what is not included'))+' Any work outside this scope, such as an appeal or a related matter, will need fresh instructions and will be the subject of a separate fee agreement.');
+ P('Who will do the work',`The work will be led by ${law}, ${b.n.replace(/ \(.*/,'')}. Other lawyers and staff in the firm may assist under that supervision where this is efficient for you.`);
+ const fx=basis!=='hourly'&&basis!=='hrsuc',hrly=basis!=='fixed'&&basis!=='fixsuc',hcur=us;
+ let ft=`We have agreed our fees with you on the following basis: ${ENG_BASIS[basis].toLowerCase()}. `;
+ if(basis==='mixed')ft+=`${V('e-part')||ph('Which part of the work is on the fixed fee and which is charged by the hour')}. `;
+ if(fx)ft+=`The fixed fee is ${fee?engMoney(fee,cur):ph('amount')}${cur&&!us?' payable in the Ghana Cedi equivalent':''}. `;
+ if(hrly)ft+=`Time spent on your matter will be charged at ${rate?engMoney(rate,hcur):ph('hourly rate')} per hour. We keep a record of the time spent, and our invoices will show it. `;
+ ft+=`Our fees have been agreed with reference to the ${ENG_SRC}.`;
+ if(us)ft+=' As you are an international client, the fees are quoted in US dollars, as the scale provides.';
+ P('Our fees',ft);
+ if(/suc$/.test(basis))P('Success fee',`In addition, a success fee of ${spct?spct+'%':ph('percentage')} of the amount recovered for you will be payable. ${V('e-sdet')||ph('How the success fee applies on settlement, at trial and on appeal')}. The expenses of the matter will be deducted from the amount recovered ${V('e-sexp')==='after'?'after':'before'} the success fee is worked out. Whether or not you succeed, you remain liable for the out-of-pocket expenses described below. At the end of the matter we will give you a written statement of the outcome and, if anything is recovered, of the amount remitted to you and how it was worked out. This paragraph is the written contingent fee agreement that rule 17 of L.I. 2423 requires, and you sign it by signing the acceptance at the end of this letter.`);
+ P('Deposit and payment',`A deposit of ${dep||50}% of the agreed fee${fx&&fee?' ('+engMoney(fee*(dep||50)/100,cur)+')':''} is payable when you give us firm instructions to begin work${dep>50?', as we have agreed with you':''}. Our invoices are payable within ${days} days of the date of the invoice.`);
+ P('Out-of-pocket expenses',`Out-of-pocket expenses are billed separately, at cost, and paid by you. They may include filing fees, stamping of documents, swearing of affidavits, service of processes, telephone, e-mail, photocopying, printing and binding, courier services, transport and accommodation, preparation of appeal records, execution of judgments and notarisation. ${exp?'Please pay a deposit of '+engMoney(exp,false)+' on account of expenses before we begin work.':'Please pay a deposit on account of expenses before we begin work; we will tell you the amount.'}`);
+ if(x.lit)P('If the case runs for a long time',hrly&&!fx?'Because the work is charged by the hour, there will be no refresher fee. We may review the hourly rate, and we will tell you in writing before any change.':'If the litigation runs for an unreasonably long time, we may renegotiate a refresher fee with you after each year, provided the delay is not caused by our default or inaction.');
+ P('Changes to our fees','We will tell you in writing of any change in the basis or rate of our fees or of the expenses you will bear (L.I. 2423, r. 16(5)).');
+ P('Confidentiality','We will keep the information about your matter confidential. We will not reveal it unless you consent, unless it is necessary to carry out the work, or unless the Rules or any other law permit it (L.I. 2423, r. 19).');
+ P('What we need from you','Please give us full and accurate instructions and all the documents that bear on the matter, tell us promptly of any change in your circumstances, and pay invoices when they fall due.');
+ P('Ending the engagement',`You may end our instructions at any time by writing to us. You will pay the fees for the work done and the expenses incurred up to that date. We may stop acting for you if fees are not paid or for other adequate cause. If we do, we will tell you in writing, give you an account of the money received from you on account of fees and expenses, and, where we are on the court's record, give written notice to the registrar that we no longer act (L.I. 2423, r. 88). We will not withdraw for non-payment where there is not enough time before a hearing for you to instruct other counsel and an adjournment cannot be obtained without harming your interests.`);
+ L.push('',`If you agree to these terms, please sign and return a copy of this letter. If anything is unclear, please ask us before you sign.`,'','Yours faithfully,','','','………………………………',law,`For: ${firm}`,'','**ACCEPTANCE**','',`I/We, ${client}, have read and understood this letter${/suc$/.test(basis)?', including the success fee agreement,':''} and accept the terms on which ${firm} will act.`,'','Signature: ………………………………','','Name: ………………………………','','Date: ………………………………');
+ return L.join('\n')}
+
 /* ---------- rendering ---------- */
 function events(){const out=[];for(const d of M.docs)for(const e of (d.events||[]))out.push({...e,doc:d.id});return out.sort((a,b)=>dateKey(a.date).localeCompare(dateKey(b.date)))}
 function openCx(){const a=M.analysis;if(!a)return[];return a.contradictions.map((c,i)=>[c,i]).filter(([,i])=>!(M.reviewed||[]).includes(i))}
@@ -1394,7 +1548,7 @@ function render(){if(!M)return;
  $('#sub').textContent=AR(M).s;cloudStatus();updNav();
  fillMsel();
  if(M.type==='title'){renderTitleOverview();renderTitle()}else if(M.type==='adv'){renderAdvOverview();renderRisks();renderCheck();renderTL();renderCX()}else{renderOverview();renderTL();renderMX();renderCX();renderCH();renderCross()}addWatchCard();addCfCard();addDyCard();addOcCard();addRdCard();addPaCard();addCoCard();coRender();coBadge();addTxCard();txRender();dxRender();tcRender();dyRender();if(M.type==='lit'){plRender('matter');rdRender();paRender();ldRender()}dyBadge();rMatter();sMatter();cMatter();renderDocs();renderDL();renderAsk();renderDrafts();route()}
-function fillMsel(){const al=watchAlerts();$('#msel').innerHTML=matters.map(m=>{const n=al.get(m.id);return`<option value="${esc(m.id)}"${m===M?' selected':''}>${esc(m.name)}${n?` · ${n} update${n===1?'':'s'} to check`:''}</option>`}).join('')}
+function fillMsel(){const al=watchAlerts();$('#msel').innerHTML=`<option value=""${M?'':' selected'}>Choose a matter…</option>`+matters.map(m=>{const n=al.get(m.id);return`<option value="${esc(m.id)}"${m===M?' selected':''}>${esc(m.name)}${n?` · ${n} update${n===1?'':'s'} to check`:''}</option>`}).join('')}
 function needAnalysis(what){return `<div class="empty"><h3>No ${what} yet</h3><p>${M.docs.length?'Run "Analyse case file" to build it from your documents.':'Start by adding the documents for this matter.'}</p><a class="btn red" href="#documents" style="display:inline-flex;align-items:center;text-decoration:none">${M.docs.length?'Go to case file':'Add documents'}</a></div>`}
 function renderOverview(){const a=M.analysis,v=$('#v-overview');
  const counts={};M.docs.forEach(d=>{const k=d.kind||'Not yet analysed';counts[k]=(counts[k]||0)+1});const mx=Math.max(1,...Object.values(counts));
@@ -4657,7 +4811,10 @@ function route(){let k=(location.hash||'#overview').slice(1);if(k==='challenge'&
  if(M&&M.type==='title'){const R={parcel:renderParcel,cust:renderCust,map:renderMap,fraud:renderFraud,tx:renderTx,conv:renderConv,dsp:renderDsp,perm:renderPerm,val:renderVal,lease:renderLs,sell:renderSl,dd:renderDD,deadlines:renderDL}[v];if(R)try{R()}catch(_){}}
  if(M&&v==='compare')try{cMatter()}catch(_){}
  const on=document.querySelector('nav a.on');if(on)on.parentNode.scrollLeft=on.offsetLeft-12}
-function pick(id){M=matters.find(m=>m.id===id)||matters[0];try{localStorage.setItem('lexora-m',M.id)}catch(e){}turns=[];DYS={add:false,edit:null,out:null,msg:''};OCS={edit:null,add:false,msg:''};render()}
+function noMatter(){M=null;try{localStorage.removeItem('lexora-m')}catch(e){}document.body.classList.add('nomat');fillMsel();const own=matters.filter(m=>!m.sample),smp=matters.filter(m=>m.sample);const li=a=>a.map(m=>`<button type="button" class="btn ghost" data-nm="${esc(m.id)}">${esc(m.name)}</button>`).join('');
+ $('#nomat').innerHTML=`<div class="top"><span class="pill">Matters</span><h1 style="margin-top:8px">No matter open</h1></div><div class="nmbody"><p class="lede">Choose a matter to open it, or start a new one. Nothing from any client file is on screen until you do.</p>${own.length?`<h3>Your matters</h3><div class="nmlist">${li(own)}</div>`:'<p class="note">You have no matters yet.</p>'}<div class="row" style="gap:10px"><button type="button" class="btn red" data-nmnew>New matter</button></div>${smp.length?`<details style="margin-top:22px"><summary>Sample matters</summary><div class="nmlist">${li(smp)}</div></details>`:''}</div>`;
+ $('#nomat').querySelectorAll('[data-nm]').forEach(b=>b.onclick=()=>pick(b.dataset.nm));const nb=$('#nomat').querySelector('[data-nmnew]');if(nb)nb.onclick=()=>openNew()}
+function pick(id){if(!id||!matters.some(m=>m.id===id))return noMatter();document.body.classList.remove('nomat');M=matters.find(m=>m.id===id);try{localStorage.setItem('lexora-m',M.id)}catch(e){}turns=[];DYS={add:false,edit:null,out:null,msg:''};OCS={edit:null,add:false,msg:''};render()}
 function setType(){const A=AREAS[$('#f-type').value]||AREAS.civil,ty=A.ty;$('#f-side').innerHTML=A.sides.map(s=>`<option>${esc(s)}</option>`).join('');$('#f-court-l').textContent=ty==='title'?'Property location':ty==='adv'?(A.co?'Company name':'Company, project or subject (optional)'):'Court';$('#f-court').placeholder=ty==='title'?'e.g. Plot 12, Oyarifa, Accra (site plan no. if known)':A.court;$('#f-name').placeholder=ty==='title'?'e.g. Purchase of Plot 12, Oyarifa':A.name;$('#f-desc').placeholder=A.desc||'e.g. Purchase of a residential plot for the client'}
 function openNew(){EDITM=null;$('#mfh').textContent='New matter';$('#f-tywarn').hidden=true;$('#mform').reset();setType();cfFormReset();$('#f-local').closest('label').hidden=!CL.ok;$('#modal').classList.add('on');$('#f-name').focus()}
 
@@ -6211,7 +6368,7 @@ $('#jlsave').addEventListener('click',e=>{const n=x=>parseFloat(String(x).replac
 $('#jai').addEventListener('click',jurAI);
 $('#jsave').addEventListener('click',()=>{if(!jurFor||!jurLast||jurLast.pending)return;jurFor.jur={court:jurLast.court,why:(jurLast.free?'From your description: ':'')+(jurLast.why[0]||''),at:fmtD(todayS(),true),input:jurInput()};if(jurFor===M){save();render()}$('#jur').classList.remove('on');toast('Saved to '+jurFor.name)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-jur]'))openJur(true)});
-$('#calcb').addEventListener('click',()=>openCalc(true));
+$('#calcb').addEventListener('click',()=>openCalc(true));$('#engb').addEventListener('click',openEng);
 $('#calmx').addEventListener('click',()=>$('#calm').classList.remove('on'));$('#calm').addEventListener('click',e=>{if(e.target.id==='calm')$('#calm').classList.remove('on')});$('#calmf').addEventListener('submit',e=>e.preventDefault());
 $('#calcf').addEventListener('input',calcUpdate);$('#calcf').addEventListener('change',calcUpdate);$('#calcf').addEventListener('submit',e=>e.preventDefault());
 $('#ccancel').addEventListener('click',()=>$('#calc').classList.remove('on'));
@@ -6463,7 +6620,7 @@ function formHint(type){const ids=FORMMAP[type]||[];const pc=allPrecs().filter(p
  return `No official form in LEXORA's library for this${pc?'':' and no firm precedent'}: Claude drafts from the usual structure${pc?', or from your precedent if you choose one below':''}.`}
 function renderDrafts(){const el=$('#drw');if(!el||!M)return;const ds=drafts(),ps=precs();
  if(DR.cur&&!ds.includes(DR.cur)){DR.cur=null;DR.stage='list'}
- const list=`<div class="dlist"><button class="btn red" id="dnew"${M.sample?' disabled':''}>New draft</button><button class="btn ghost sm" id="dsubb"${M.sample?' disabled':''}>Written submissions</button><button class="btn ghost sm" id="dformsb">Official forms</button><button class="btn ghost sm" id="dprecb">Your precedents (${ps.length})</button>
+ const list=`<div class="dlist"><button class="btn red" id="dnew"${M.sample?' disabled':''}>New draft</button><button class="btn ghost sm" id="dsubb"${M.sample?' disabled':''}>Written submissions</button><button class="btn ghost sm" id="dformsb">Official forms</button><button class="btn ghost sm" id="dengb">Engagement letter</button><button class="btn ghost sm" id="dprecb">Your precedents (${ps.length})</button>
   ${ds.length?ds.map((d,i)=>`<button class="ditem${d===DR.cur?' on':''}" data-i="${i}"><b>${esc(d.title||dtype(d.type).n)}</b><small>${d.title?esc(dtype(d.type).n)+' · ':''}${esc(d.at||'')}</small></button>`).join(''):'<p class="note">No drafts in this matter yet.</p>'}</div>`;
  let main='';
  if(M.sample)main=`<div class="banner" style="margin:0 0 16px">This is a sample matter, so drafting is switched off. Create your own matter to draft pleadings, motions, letters and agreements from its file.</div>`;
@@ -6498,7 +6655,7 @@ function renderDrafts(){const el=$('#drw');if(!el||!M)return;const ds=drafts(),p
  el.innerHTML=`<div class="dwrap">${list}<div class="dmain">${main}</div></div>`;
  const on=(id,ev,fn)=>{const x=$('#'+id);if(x)x.addEventListener(ev,fn)};
  const startNew=()=>{if(!S){alert0();return}DR.cur=null;DR.stage='setup';DR.setup=null;renderDrafts()};
- on('dnew','click',startNew);on('dnew2','click',startNew);on('dprecb','click',openPrec);on('dformsb','click',()=>{if(DR.busy)return;openForms()});
+ on('dnew','click',startNew);on('dnew2','click',startNew);on('dprecb','click',openPrec);on('dengb','click',openEng);on('dformsb','click',()=>{if(DR.busy)return;openForms()});
  on('fback','click',()=>{DR.stage='list';renderDrafts()});on('dfill','click',formFill);
  on('fq','input',e=>{DR.fq=e.target.value;const p=e.target.selectionStart;renderDrafts();const f=$('#fq');if(f){f.focus();f.setSelectionRange(p,p)}});
  on('fsrc','change',e=>{DR.fsrc=e.target.value;renderDrafts()});
@@ -6953,7 +7110,7 @@ $('#stm').addEventListener('click',e=>{if(e.target.id==='stm')$('#stm').classLis
   for(const l of by.values())if(!seen.has(l.id)&&!l.localOnly)cloudSave(l);
   saved=[...by.values()]}
  saved.sort((a,b)=>(b.created||0)-(a.created||0));for(const m of saved)for(const d of m.docs||[]){if(d.status==='working')d.status='read';if(d.status==='ocr')d.status='scanned';if(d.status==='reading'){d.status='error';d.err='Upload was interrupted. Remove and add it again.'}d.prog=''}matters=[...SAMPLES,...saved];let last=null;try{last=localStorage.getItem('lexora-m')}catch(e){}
- pick(matters.some(m=>m.id===last)?last:(saved[0]||SAMPLES[0]).id)})();
+ noMatter()})();
 }
 </script>
 </body>
