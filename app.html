@@ -1294,7 +1294,7 @@ function ocrMerge(base,read,n){const P=ocrSplit(base,n),R=ocrSplit(read,n);for(l
 async function ocrPdfWeak(pdf,weak,o={}){const all=pdf.numPages,list=(weak&&weak.length?weak:Array.from({length:all},(_,i)=>i+1)).slice(0,40);
  const text=await ocrPages(j=>pdfPageImg(pdf,list[j-1],2),list.length,{...o,nums:list,total:all});return{text,read:list,more:(weak&&weak.length?weak.length:all)>list.length}}
 async function ocr(d){
- if(!S){alert0();return}useLog('documents');const b=blobs()[d.id];if(!b){if(!/over 150 MB/.test(d.err||''))d.err='LEXORA no longer has this file open. Remove it and upload it again, then click Read scans with Claude.';renderDocs();return}
+ if(!S){if(d){d.err=HOSTED?'Claude is not connected yet. Sign in to your LEXORA account and connect your firm\'s AI, then click this button again.':'Claude is not connected here.';renderDocs()}alert0();return}useLog('documents');const b=blobs()[d.id];if(!b){if(!/over 150 MB/.test(d.err||''))d.err='LEXORA no longer has this file open. Remove it and upload it again, then click Read scans with Claude.';renderDocs();return}
  d.status='ocr';d.err='';d.prog='Getting ready…';renderDocs();
  try{let n,get,more=0;
   if(d.imgs||d.img){n=d.imgs?d.imgs.length:1;get=async j=>imgPrep(await docPageImg(d,j))}
