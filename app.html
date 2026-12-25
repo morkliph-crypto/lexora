@@ -1272,7 +1272,7 @@ async function addFiles(files){
  for(const f of files){
   const n=M.next||(M.docs.length+1);M.next=n+1;const d={id:pad(n),name:f.name,kind:'',title:f.name,date:'',text:'',pages:0,status:'reading',events:[],assertions:[]};M.docs.push(d);renderDocs();
   try{const ext=f.name.split('.').pop().toLowerCase();
-   if(ext==='pdf'){if(!await loadReader('pdf'))throw new Error('The PDF reader did not load. Check your connection and reload.');const buf=await f.arrayBuffer();const r=await readPdf(buf);d.text=r.text;d.pages=r.pages;d.weak=r.weak;if(r.scanned){d.status='scanned';if(r.weak.length<r.pages)d.err=`${r.weak.length} of ${r.pages} pages ${r.weak.length===1?'has':'have'} no readable text (scanned, or the text in the file is garbled)`;if(buf.byteLength<30e6)blobs()[d.id]=buf}else d.status='read'}
+   if(ext==='pdf'){if(!await loadReader('pdf'))throw new Error('The PDF reader did not load. Check your connection and reload.');const buf=await f.arrayBuffer();const r=await readPdf(buf);d.text=r.text;d.pages=r.pages;d.weak=r.weak;if(r.scanned){d.status='scanned';if(r.weak.length<r.pages)d.err=`${r.weak.length} of ${r.pages} pages ${r.weak.length===1?'has':'have'} no readable text (scanned, or the text in the file is garbled)`;if(buf.byteLength<150e6)blobs()[d.id]=buf;else d.err='This scan is over 150 MB, too big to read here. Save a smaller copy (for example, scan again at 200 dpi, or split it into parts) and upload that.'}else d.status='read'}
    else if(ext==='docx'){if(!await loadReader('docx'))throw new Error('The Word reader did not load. Check your connection and reload.');const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});d.text=r.value;d.status='read'}
    else if(ext==='txt'||ext==='md'){d.text=await f.text();d.status='read'}
    else if(IMGX.includes(ext)){const buf=await f.arrayBuffer();if(buf.byteLength>20e6)throw new Error('Image is over 20 MB. Use a smaller copy.');d.img=f.type||'image/jpeg';d.pages=1;blobs()[d.id]=buf;d.status='scanned'}
@@ -1294,7 +1294,7 @@ function ocrMerge(base,read,n){const P=ocrSplit(base,n),R=ocrSplit(read,n);for(l
 async function ocrPdfWeak(pdf,weak,o={}){const all=pdf.numPages,list=(weak&&weak.length?weak:Array.from({length:all},(_,i)=>i+1)).slice(0,40);
  const text=await ocrPages(j=>pdfPageImg(pdf,list[j-1],2),list.length,{...o,nums:list,total:all});return{text,read:list,more:(weak&&weak.length?weak.length:all)>list.length}}
 async function ocr(d){
- if(!S){alert0();return}useLog('documents');const b=blobs()[d.id];if(!b){d.err='Re-upload this file to read it.';renderDocs();return}
+ if(!S){alert0();return}useLog('documents');const b=blobs()[d.id];if(!b){if(!/over 150 MB/.test(d.err||''))d.err='LEXORA no longer has this file open. Remove it and upload it again, then click Read scans with Claude.';renderDocs();return}
  d.status='ocr';d.err='';d.prog='Getting ready…';renderDocs();
  try{let n,get,more=0;
   if(d.imgs||d.img){n=d.imgs?d.imgs.length:1;get=async j=>imgPrep(await docPageImg(d,j))}
