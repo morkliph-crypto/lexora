@@ -47,7 +47,7 @@ main{padding:0 0 60px}
 .lede{color:var(--mute);max-width:72ch;margin:8px 0 22px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:24px}
-.stats div{background:var(--bg);padding:16px 18px}
+.stats div,.stats a{background:var(--bg);padding:16px 18px}.stats a{display:block;color:inherit;text-decoration:none;cursor:pointer;transition:background .15s}.stats a:hover,.stats a:focus-visible{background:color-mix(in srgb,var(--bg) 93%,var(--red))}.stats a span::after{content:' \203A';opacity:.6}
 .stats b{display:block;font:600 clamp(30px,4vw,44px)/1 "Inter Tight"}
 .stats span{color:var(--mute);font-size:14px}
 .stats .hot b{color:var(--red)}
@@ -1581,7 +1581,7 @@ function fillMsel(){const al=watchAlerts();$('#msel').innerHTML=`<option value="
 function needAnalysis(what){return `<div class="empty"><h3>No ${what} yet</h3><p>${M.docs.length?'Run "Analyse case file" to build it from your documents.':'Start by adding the documents for this matter.'}</p><a class="btn red" href="#documents" style="display:inline-flex;align-items:center;text-decoration:none">${M.docs.length?'Go to case file':'Add documents'}</a></div>`}
 function renderOverview(){const a=M.analysis,v=$('#v-overview');
  const counts={};M.docs.forEach(d=>{const k=d.kind||'Not yet analysed';counts[k]=(counts[k]||0)+1});const mx=Math.max(1,...Object.values(counts));
- const stats=`<div class="stats"><div><b>${M.docs.length}</b><span>Documents</span></div><div><b>${a?a.issues.length:'–'}</b><span>Identified issues</span></div><div><b>${events().length||'–'}</b><span>Timeline events</span></div><div class="hot"><b>${a?openCx().length:'–'}</b><span>Items requiring review</span></div></div>`;
+ const stats=`<div class="stats"><a href="#documents" title="Open Case file"><b>${M.docs.length}</b><span>Documents</span></a><a href="#evidence" title="Open Evidence matrix"><b>${a?a.issues.length:'–'}</b><span>Identified issues</span></a><a href="#chronology" title="Open Chronology"><b>${events().length||'–'}</b><span>Timeline events</span></a><a href="#contradictions" class="hot" title="Open Inconsistencies"><b>${a?openCx().length:'–'}</b><span>Items requiring review</span></a></div>`;
  if(!a){v.innerHTML=`<h2>Your case intelligence</h2><p class="lede">Upload the case file, then run the analysis. LEXORA reads every document and links every finding to its source.</p>${stats}${jurCard()}${needAnalysis('analysis')}`;return}
  v.innerHTML=`<h2>Your case intelligence</h2><p class="lede">${M.sample?'Sample analysis of a made-up file. Create a new matter to analyse your own documents.':'Analysed '+esc(a.at)+'. Every statement links to its source: click a document tag to open it.'}${M.stale&&!M.sample?' <b style="color:var(--red)">Documents have changed since. Run the analysis again to update.</b>':''}</p>${stats}${jurCard()}
  <div class="grid2"><div><div class="card" style="margin-bottom:20px"><h3>Case summary</h3>${md(a.summary)}</div>
@@ -3299,7 +3299,7 @@ ${js}`;
  for(const t of (r.checklist||[]).map(String).filter(Boolean).slice(0,15))if(!have.has(norm(t))){M.checklist.push({t,s:'todo',note:'Suggested by LEXORA from the file'});have.add(norm(t))}
  M.reviewed=[];M.challenge={};M.stale=false}
 function renderAdvOverview(){const a=M.analysis,v=$('#v-overview');const hi=a?a.issues.filter(i=>i.risk==='high'):[];
- const stats=`<div class="stats"><div><b>${M.docs.length}</b><span>Documents</span></div><div><b>${a?a.issues.length:'–'}</b><span>Issues found</span></div><div class="hot"><b>${a?hi.length:'–'}</b><span>High risks</span></div><div><b>${checkOpen()}</b><span>Checklist items open</span></div></div>`;
+ const stats=`<div class="stats"><a href="#documents" title="Open Documents"><b>${M.docs.length}</b><span>Documents</span></a><a href="#risks" title="Open Issues and risks"><b>${a?a.issues.length:'–'}</b><span>Issues found</span></a><a href="#risks" class="hot" title="Open Issues and risks"><b>${a?hi.length:'–'}</b><span>High risks</span></a><a href="#check" title="Open the checklist"><b>${checkOpen()}</b><span>Checklist items open</span></a></div>`;
  const h=`<h2>${esc(AR(M).n)}: issues and risks</h2>`;
  if(!a){v.innerHTML=`${h}<p class="lede">Upload the documents, then run the analysis. LEXORA finds the issues and risks for your client, builds a compliance checklist, and links every finding to its source.</p>${stats}${needAnalysis('analysis')}${M.sample?'':`<button class="btn ghost sm" id="delm" style="margin-top:14px">Delete this matter</button>`}`;return}
  v.innerHTML=`${h}<p class="lede">Analysed ${esc(a.at)}. Every statement links to its source: click a document tag to open it.${M.stale?' <b style="color:var(--red)">Documents have changed since. Run the analysis again to update.</b>':''}</p>${stats}
@@ -3315,7 +3315,7 @@ function renderRisks(){const el=$('#riskw');if(!el)return;const a=M.analysis;if(
 const ASSESS={clear:['No major defect found so far','est'],qualified:['Title qualified: issues to resolve','alleg'],defective:['Serious defects found','unver']};
 function checkOpen(){return (M.checklist||[]).filter(c=>c.s==='todo'||c.s==='issue').length}
 function renderTitleOverview(){const a=M.analysis,v=$('#v-overview');
- const stats=`<div class="stats"><div><b>${M.docs.length}</b><span>Documents</span></div><div><b>${a?a.chain.length:'–'}</b><span>Links in the chain</span></div><div class="hot"><b>${a?openCx().length:'–'}</b><span>Discrepancies to review</span></div><div><b>${checkOpen()}</b><span>Checks outstanding</span></div></div>`;
+ const stats=`<div class="stats"><a href="#documents" title="Open Documents"><b>${M.docs.length}</b><span>Documents</span></a><a href="#chain" title="Open Root of title"><b>${a?a.chain.length:'–'}</b><span>Links in the chain</span></a><a href="#disc" class="hot" title="Open Discrepancies"><b>${a?openCx().length:'–'}</b><span>Discrepancies to review</span></a><a href="#check" title="Open Searches and checklist"><b>${checkOpen()}</b><span>Checks outstanding</span></a></div>`;
  if(!a){v.innerHTML=`<h2>Title investigation</h2><p class="lede">Upload the indentures, site plans, search reports, consents and receipts. TitleTrace traces the root of title and checks every name, date, acreage, boundary and plan number across them.</p>${stats}${needAnalysis('title analysis')}`;return}
  const as=ASSESS[a.assessment];const P=a.property;
  v.innerHTML=`<h2>Title investigation</h2><p class="lede">${M.sample?'Sample investigation of made-up documents. Create a new matter to investigate a real title.':'Analysed '+esc(a.at)+'.'}${M.stale&&!M.sample?' <b style="color:var(--red)">Documents have changed since. Run the analysis again.</b>':''}</p>
