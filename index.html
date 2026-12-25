@@ -1203,9 +1203,17 @@ const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/',LIBS={pdf:
 function loadReader(k){const[g,src]=LIBS[k];return libLoads[k]||(libLoads[k]=new Promise(ok=>{const done=()=>{if(k==='pdf'&&window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';ok(!!window[g])};if(window[g])return done();const sc=document.createElement('script');sc.src=src;sc.onload=done;sc.onerror=()=>{delete libLoads[k];ok(false)};document.head.appendChild(sc)}))}
 // start fetching the right reader as soon as a file is picked
 document.addEventListener('change',e=>{const f=e.target&&e.target.files;if(f)for(const x of f){const ext=(x.name.split('.').pop()||'').toLowerCase();if(LIBS[ext])loadReader(ext)}},true);
-async function readPdf(buf){await loadReader('pdf');const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;let out=[];
- for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();let s='';for(const it of tc.items){s+=it.str+(it.hasEOL?'\n':' ')}out.push(`[Page ${i}]\n`+s.replace(/[ \t]+/g,' ').trim())}
- const chars=out.join('').replace(/\[Page \d+\]/g,'').replace(/\s/g,'').length;return{text:out.join('\n\n'),pages:pdf.numPages,scanned:chars<pdf.numPages*60}}
+/* A page needs OCR when its text layer is missing, too thin, or garbled (fonts with no character map, or a poor scanner OCR layer). */
+const PG_COMMON=new Set('the of and to in a is that for on by be with as this at or it was shall any an are not which from court has have his her their its no been he she they we our you your all such may made under said than said plaintiff defendant applicant respondent suit high day date dated reliefs claim judge act section order'.split(' '));
+function pgBad(s){const t=String(s||'');const nz=t.replace(/\s/g,'');if(nz.length<60)return'empty';
+ const bad=(nz.match(/[\uE000-\uF8FF\uFFFD\u0000-\u001F]/g)||[]).length;if(bad/nz.length>0.02)return'garbled';
+ const ok=(nz.match(/[A-Za-z0-9.,;:'"’‘“”()\[\]\-–—\/&%£¢₵$@#!?*+=§°]/g)||[]).length;if(ok/nz.length<0.75)return'garbled';
+ const w=t.toLowerCase().match(/[a-z]{2,}/g)||[];if(w.length>=25){const v=w.filter(x=>/[aeiouy]/.test(x)).length/w.length;const c=w.filter(x=>PG_COMMON.has(x)).length/w.length;if(v<0.7||c<0.04)return'garbled'}
+ return''}
+async function pgHasImg(pg){try{const ol=await pg.getOperatorList(),O=pdfjsLib.OPS,im=[O.paintImageXObject,O.paintJpegXObject,O.paintImageMaskXObject,O.paintInlineImageXObject,O.paintImageXObjectRepeat].filter(x=>x!=null);if(ol.fnArray.some(f=>im.includes(f)))return true;let p=0;for(const f of ol.fnArray)if(f===O.constructPath&&++p>150)return true;return false}catch(e){return true}}
+async function readPdf(buf){await loadReader('pdf');const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;let out=[],weak=[];
+ for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();let s='';for(const it of tc.items){s+=it.str+(it.hasEOL?'\n':' ')}s=s.replace(/[ \t]+/g,' ').trim();const why=pgBad(s);if(why==='garbled'||(why==='empty'&&await pgHasImg(pg)))weak.push(i);out.push(`[Page ${i}]\n`+s)}
+ return{text:out.join('\n\n'),pages:pdf.numPages,scanned:weak.length>0,weak}}
 /* ---------- reading scans and handwriting ---------- */
 const OCR_RULES=`You are transcribing pages from a Ghanaian legal file. Some pages are typed; many are handwritten: court record notes, statements, affidavits, land documents and lawyers' notes.
 Rules:
@@ -1223,13 +1231,14 @@ function ocrNote(d){return d&&d.ocr?' This text was read by machine from a scan,
 function natCmp(a,b){return a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'})}
 async function imgPrep(blob){try{const bm=await createImageBitmap(blob);const k=Math.min(1,2400/Math.max(bm.width,bm.height));if(k===1&&blob.size<3.5e6&&/jpe?g|png/.test(blob.type))return blob;const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||blob),'image/jpeg',.88))}catch(e){return blob}}
 async function pdfPageImg(pdf,i,scale){const pg=await pdf.getPage(i);const vp=pg.getViewport({scale:scale||2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
-async function ocrPages(getImg,n,o={}){
+async function ocrPages(getImg,n,o={}){const PN=j=>o.nums?o.nums[j-1]:j;
  if(!S)throw new Error('Claude is not connected, so scans and photos cannot be read here yet.');
  const lim=await S.limits().catch(()=>null);const per=Math.min(lim?.images?.maxCount||0,3);if(!per)throw new Error('This view cannot send images to Claude.');
  const parts=[];for(let i=1;i<=n;i+=per){const imgs=[];for(let j=i;j<Math.min(i+per,n+1);j++)imgs.push(await getImg(j));const z=i+imgs.length-1;
   if(o.onProg)o.onProg(i,z,n);
-  const {text}=await S(OCR_RULES+`\n\n${imgs.length===1?`This image is page ${i}`:`These ${imgs.length} images are pages ${i} to ${z}, in order,`} of a document of ${n} page${n>1?'s':''}.`,{images:imgs,modelTier:'complex',signal:o.signal});
-  let t=String(text||'').trim();if(!/\[Page \d+\]/.test(t))t=`[Page ${i}]\n`+t;parts.push(t)}
+  const nums=imgs.map((_,k)=>PN(i+k)),tot=o.total||n,cont=nums.every((x,k)=>!k||x===nums[k-1]+1);
+  const {text}=await S(OCR_RULES+`\n\n${imgs.length===1?`This image is page ${nums[0]}`:cont?`These ${imgs.length} images are pages ${nums[0]} to ${nums[nums.length-1]}, in order,`:`These ${imgs.length} images are pages ${nums.slice(0,-1).join(', ')} and ${nums[nums.length-1]}, in that order,`} of a document of ${tot} page${tot>1?'s':''}.`,{images:imgs,modelTier:'complex',signal:o.signal});
+  let t=String(text||'').trim();if(!/\[Page \d+\]/.test(t))t=`[Page ${nums[0]}]\n`+t;parts.push(t)}
  return parts.join('\n\n')}
 function ocrSplit(text,n){const pages=[];let cur=0;const re=/\[Page (\d+)\]\n?/g;let m,last=0,lastN=1;const t=text||'';
  while((m=re.exec(t))){const seg=t.slice(last,m.index);if(cur||seg.trim())pages[lastN-1]=((pages[lastN-1]||'')+seg).trim();lastN=+m[1]||lastN+1;last=re.lastIndex;cur=1}
@@ -1240,7 +1249,7 @@ function ocrWarn(r){return r&&r.unclear?` ${r.unclear} word${r.unclear===1?' was
 async function readImageFiles(fs,onProg){for(const f of fs)if(f.size>20e6)throw new Error(f.name+' is over 20 MB. Use a smaller copy.');const text=await ocrPages(j=>imgPrep(fs[j-1]),fs.length,{onProg});return{text,unclear:ocrUnclear(text),ocr:true}}
 async function readAnyFile(f,onProg){const ext=(f.name.split('.').pop()||'').toLowerCase();
  if(ext==='pdf'){if(!await loadReader('pdf'))throw new Error('The PDF reader did not load. Check your connection and reload.');const buf=await f.arrayBuffer();const r=await readPdf(buf);if(!r.scanned)return{text:r.text,unclear:0};
-  const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;const n=Math.min(pdf.numPages,40);const text=await ocrPages(j=>pdfPageImg(pdf,j,2),n,{onProg});return{text,unclear:ocrUnclear(text),ocr:true,more:pdf.numPages>n?pdf.numPages:0}}
+  const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;const part=r.weak.length<pdf.numPages;const o=await ocrPdfWeak(pdf,part?r.weak:null,{onProg});const text=part?ocrMerge(r.text,o.text,pdf.numPages):o.text;return{text,unclear:ocrUnclear(text),ocr:true,more:o.more?pdf.numPages:0}}
  if(ext==='docx'){if(!await loadReader('docx'))throw new Error('The Word reader did not load. Check your connection and reload.');return{text:(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value,unclear:0}}
  if(ext==='txt'||ext==='md')return{text:await f.text(),unclear:0};
  if(IMGX.includes(ext))return readImageFiles([f],onProg);
@@ -1260,7 +1269,7 @@ async function addFiles(files){
  for(const f of files){
   const n=M.next||(M.docs.length+1);M.next=n+1;const d={id:pad(n),name:f.name,kind:'',title:f.name,date:'',text:'',pages:0,status:'reading',events:[],assertions:[]};M.docs.push(d);renderDocs();
   try{const ext=f.name.split('.').pop().toLowerCase();
-   if(ext==='pdf'){if(!await loadReader('pdf'))throw new Error('The PDF reader did not load. Check your connection and reload.');const buf=await f.arrayBuffer();const r=await readPdf(buf);d.text=r.text;d.pages=r.pages;if(r.scanned){d.status='scanned';if(buf.byteLength<30e6)blobs()[d.id]=buf}else d.status='read'}
+   if(ext==='pdf'){if(!await loadReader('pdf'))throw new Error('The PDF reader did not load. Check your connection and reload.');const buf=await f.arrayBuffer();const r=await readPdf(buf);d.text=r.text;d.pages=r.pages;d.weak=r.weak;if(r.scanned){d.status='scanned';if(r.weak.length<r.pages)d.err=`${r.weak.length} of ${r.pages} pages ${r.weak.length===1?'has':'have'} no readable text (scanned, or the text in the file is garbled)`;if(buf.byteLength<30e6)blobs()[d.id]=buf}else d.status='read'}
    else if(ext==='docx'){if(!await loadReader('docx'))throw new Error('The Word reader did not load. Check your connection and reload.');const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});d.text=r.value;d.status='read'}
    else if(ext==='txt'||ext==='md'){d.text=await f.text();d.status='read'}
    else if(IMGX.includes(ext)){const buf=await f.arrayBuffer();if(buf.byteLength>20e6)throw new Error('Image is over 20 MB. Use a smaller copy.');d.img=f.type||'image/jpeg';d.pages=1;blobs()[d.id]=buf;d.status='scanned'}
@@ -1277,12 +1286,19 @@ async function docPageImg(d,i,scale){const b=blobs()[d.id];if(!b)return null;
  if(d.imgs)return b[i-1]?new Blob([b[i-1]],{type:d.imgs[i-1]||'image/jpeg'}):null;
  if(d.img)return new Blob([b],{type:d.img});
  if(!await loadReader('pdf'))return null;const pdf=await docPdf(d);return i<=pdf.numPages?pdfPageImg(pdf,i,scale||2):null}
+/* Read only the pages whose text layer failed, and keep the good pages' own text. */
+function ocrMerge(base,read,n){const P=ocrSplit(base,n),R=ocrSplit(read,n);for(let i=0;i<n;i++)if((R[i]||'').trim())P[i]=R[i];return ocrJoin(P)}
+async function ocrPdfWeak(pdf,weak,o={}){const all=pdf.numPages,list=(weak&&weak.length?weak:Array.from({length:all},(_,i)=>i+1)).slice(0,40);
+ const text=await ocrPages(j=>pdfPageImg(pdf,list[j-1],2),list.length,{...o,nums:list,total:all});return{text,read:list,more:(weak&&weak.length?weak.length:all)>list.length}}
 async function ocr(d){
  if(!S){alert0();return}useLog('documents');const b=blobs()[d.id];if(!b){d.err='Re-upload this file to read it.';renderDocs();return}
  d.status='ocr';d.err='';d.prog='Getting ready…';renderDocs();
  try{let n,get,more=0;
   if(d.imgs||d.img){n=d.imgs?d.imgs.length:1;get=async j=>imgPrep(await docPageImg(d,j))}
-  else{if(!await loadReader('pdf'))throw new Error('The PDF reader did not load. Check your connection and reload.');const pdf=await docPdf(d);n=Math.min(pdf.numPages,40);if(pdf.numPages>n)more=pdf.numPages;get=j=>pdfPageImg(pdf,j,2)}
+  else{if(!await loadReader('pdf'))throw new Error('The PDF reader did not load. Check your connection and reload.');const pdf=await docPdf(d);
+   const part=d.weak&&d.weak.length&&d.weak.length<pdf.numPages&&d.text;
+   const r=await ocrPdfWeak(pdf,part?d.weak:null,{onProg:(a,z,t)=>{d.prog=progMsg(a,z,t);renderDocs()}});
+   d.text=part?ocrMerge(d.text,r.text,pdf.numPages):r.text;if(r.more)d.err=`Only ${r.read.length} of the pages that needed reading were read.`;d.status='read';d.ocr=true;d.pages=pdf.numPages;d.unclear=ocrUnclear(d.text);d.checked=!d.unclear;d.weak=[];M.stale=true;d.prog='';save();renderDocs();render();return}
   const text=await ocrPages(get,n,{onProg:(a,z,t)=>{d.prog=progMsg(a,z,t);renderDocs()}});
   d.text=text;d.status='read';d.ocr=true;d.pages=d.pages||n;d.unclear=ocrUnclear(text);d.checked=!d.unclear;if(more)d.err=`Only the first ${n} of ${more} pages were read.`;M.stale=true}
  catch(e){d.status='scanned';d.err=errText(e)}d.prog='';save();renderDocs();render()}
