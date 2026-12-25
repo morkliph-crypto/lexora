@@ -988,7 +988,7 @@ if(!HOSTED){(async()=>{try{S=await claude.use('sample')}catch(e){S=null}if(!S)$(
 setTimeout(()=>{if(!S&&!window.claude)$('#nobot').hidden=false},4000)}
 /* ---------- Hosted site: the firm's own Anthropic API key ---------- */
 const API_MODEL='claude-opus-5-5';
-Object.assign(ERR,{stu_offline:'Could not reach LEXORA\'s AI. Check your internet connection, then try again.',stu_limit:'You have used all your AI uses for today. They come back tomorrow, or click Ask for more.',stu_noaccess:'Your Student plan is not active. Sign in with your student account, or ask LEXORA to renew your plan.',stu_paused:'Student AI is paused for a short while. Please try again later.',stu_not_set_up:'Student AI is not switched on yet. Please try again later.',bad_key:'The API key was not accepted. Check it in AI connection.',no_credit:'Your firm\'s Anthropic account is out of credit or has reached its spend limit. Top up in the Anthropic console.',busy:'Claude is very busy right now. Try again in a few minutes.',offline:'Could not reach Anthropic. Check your internet connection.',no_ai:'Connect your firm\'s AI first (AI connection, bottom left).'});
+Object.assign(ERR,{stalled:'Claude stopped answering. Check your internet connection, then try again.',stu_offline:'Could not reach LEXORA\'s AI. Check your internet connection, then try again.',stu_limit:'You have used all your AI uses for today. They come back tomorrow, or click Ask for more.',stu_noaccess:'Your Student plan is not active. Sign in with your student account, or ask LEXORA to renew your plan.',stu_paused:'Student AI is paused for a short while. Please try again later.',stu_not_set_up:'Student AI is not switched on yet. Please try again later.',bad_key:'The API key was not accepted. Check it in AI connection.',no_credit:'Your firm\'s Anthropic account is out of credit or has reached its spend limit. Top up in the Anthropic console.',busy:'Claude is very busy right now. Try again in a few minutes.',offline:'Could not reach Anthropic. Check your internet connection.',no_ai:'Connect your firm\'s AI first (AI connection, bottom left).'});
 function apiStore(){try{return JSON.parse(localStorage.getItem('lexora-api')||sessionStorage.getItem('lexora-api')||'null')}catch(e){return null}}
 let anthLoad=null;function loadAnth(){return anthLoad||(anthLoad=new Promise((ok,no)=>{if(window.Anthropic)return ok();const sc=document.createElement('script');sc.src='vendor/anthropic.min.js';sc.onload=()=>ok();sc.onerror=()=>{anthLoad=null;no({code:'offline'})};document.head.appendChild(sc)}))}
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -1012,8 +1012,9 @@ function makeApiS(key,conf){const cl=conf?null:new Anthropic({apiKey:key,dangero
   if(json)params.system='Reply with a single JSON object and nothing else: no explanation and no code fences.';
   if(conf&&o.images&&o.images.length)throw{code:'api',msg:'Pictures are not sent from the Student section.'};
   try{const st=(await client()).beta.messages.stream(params,o.signal?{signal:o.signal}:undefined);let acc='';
+   let quiet=0,mute=false;const alive=()=>{clearTimeout(quiet);quiet=setTimeout(()=>{mute=true;st.abort()},480000)};alive();st.on('streamEvent',alive);
    if(o.onText)st.on('text',d=>{acc+=d;try{o.onText({text:acc})}catch(x){}});
-   const msg=await st.finalMessage();if(msg.stop_reason==='refusal')throw{code:'refused'};
+   let msg;try{msg=await st.finalMessage()}catch(x){if(mute)throw{code:'stalled'};throw x}finally{clearTimeout(quiet)}if(msg.stop_reason==='refusal')throw{code:'refused'};
    return{text:msg.content.filter(c=>c.type==='text').map(c=>c.text).join('')}}
   catch(e){const r=apiErr(e);if(conf&&e&&e.status===404)throw{code:'stu_not_set_up'};if(conf&&r&&(r.code==='offline'||r.code==='bad_key'))throw{code:r.code==='offline'?'stu_offline':'stu_noaccess'};throw r}}
  const f=(i,o)=>run(i,o,false);f.json=async(i,o)=>parseJ((await run(i,o,true)).text);f.limits=async()=>({images:{maxCount:conf?0:5}});f.test=async()=>{if(conf)return;try{await cl.models.retrieve(API_MODEL)}catch(e){throw apiErr(e)}};f.viaLexora=!!conf;return f}
@@ -1640,7 +1641,9 @@ const lawCache={};
 function actCur(ai){const a=LAW.acts[ai]||[];return a[2]||['Check amendments','Our copy does not say whether later amendments are included. Check for amendments before quoting.',0]}
 function curBadge(ai){const l=actCur(ai)[0];const c=l==='Study guide'?'gde':l==='Foreign law'?'rep':/^Repealed/.test(l)?'rep':/^Not up/.test(l)?'old':/^Amended/.test(l)?'upd':'';return `<span class="curb ${c}" title="${esc(actCur(ai)[1])}">${esc(l)}</span>`}
 function secAmend(ai,ref){const a=LAW.acts[ai];return a&&a[3]&&a[3][String(ref).replace(/ \(\d+\)$/,'')]||''}
-async function actText(ai){if(lawCache[ai])return lawCache[ai];const r=await fetch(`law/a${ai}.json`);if(!r.ok)throw new Error('not found');return lawCache[ai]=await r.json()}
+/* a library file that stalls gives up after 30 seconds instead of holding the page for ever */
+const lfetch=u=>fetch(u,window.AbortSignal&&AbortSignal.timeout?{signal:AbortSignal.timeout(30000)}:undefined);
+async function actText(ai){if(lawCache[ai])return lawCache[ai];const r=await lfetch(`law/a${ai}.json`);if(!r.ok)throw new Error('not found');return lawCache[ai]=await r.json()}
 /* ---------- challenge ---------- */
 let mode='opp';const MODES={opp:'Opposing counsel',str:'Strongest case for my client'};
 function renderCH(){const a=M.analysis,el=$('#chal');el.className=mode==='str'?'mode2':'';
@@ -4727,7 +4730,7 @@ async function openCase(i,pass){const c=LAW.c[i];if(!c)return;lastFocus=document
   +(c[3]?`<div class="cpane" data-cp="a" hidden><div id="cbo">${cbGet(i)?cbHtml(i,cbGet(i)):''}</div><button type="button" class="btn sm" id="cbgo"${cbGet(i)?' hidden':''}>Write the analysis</button></div>
   <div class="cpane" data-cp="q" hidden><form id="caf" class="row" style="gap:8px;align-items:flex-start"><textarea id="caq" rows="2" style="flex:1;min-width:220px" placeholder="e.g. What did the court say about the burden of proof?"></textarea><button class="btn sm red" id="cago">Ask</button></form><p class="note" style="margin:6px 0 10px">Answers come only from this judgment, with exact quotations that LEXORA checks.</p><div id="caqo">${caAll(i).map(caHtml).join('')}</div></div>`:'');
  $('#dbody').innerHTML=head+'<div class="paper">Loading…</div>';dr.classList.add('on');$('#dclose').focus();
- let t='';try{if(!caseCache[i]){const r=await fetch(`law/cases/c${i}.json`);if(!r.ok)throw 0;caseCache[i]=(await r.json()).t}t=caseCache[i]}catch(e){}
+ let t='';try{if(!caseCache[i]){const r=await lfetch(`law/cases/c${i}.json`);if(!r.ok)throw 0;caseCache[i]=(await r.json()).t}t=caseCache[i]}catch(e){}
  if(!dr.classList.contains('on')||$('#dtitle').textContent!==c[0])return;
  let body=esc(t||'The judgment could not be loaded here. Open LEXORA from its claude.ai link to read cases in full.');
  const q=pass?[]:RHL.map(w=>reRx(esc(w))+'\\w*');
@@ -5411,12 +5414,12 @@ const qWords=q=>[...new Set(norm(q).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!B
    loads only the best-matching Acts and cases; what is loaded stays loaded for this visit. */
 const IXF={},TCache={},GDF={},GCDF={},LOADED_A=new Set(),LOADED_C=new Set();
 const ixShard=w=>{let h=0;for(const ch of w)h=(Math.imul(h,31)+ch.codePointAt(0))>>>0;return h%LAW.ix.n};
-async function ixGet(w){const k=ixShard(w);if(!IXF[k])IXF[k]=fetch(`law/ix/${k}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete IXF[k];return{}});return (await IXF[k])[w]||null}
-async function actTitles(ai){if(TCache[ai])return TCache[ai];const r=await fetch(`law/t${ai}.json`);if(!r.ok)throw new Error('not found');return TCache[ai]=await r.json()}
+async function ixGet(w){const k=ixShard(w);if(!IXF[k])IXF[k]=lfetch(`law/ix/${k}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete IXF[k];return{}});return (await IXF[k])[w]||null}
+async function actTitles(ai){if(TCache[ai])return TCache[ai];const r=await lfetch(`law/t${ai}.json`);if(!r.ok)throw new Error('not found');return TCache[ai]=await r.json()}
 async function loadAct(ai){if(LOADED_A.has(ai)||!LAW.acts[ai])return;LOADED_A.add(ai);
  try{const [t,tl]=await Promise.all([actText(ai),actTitles(ai)]);for(const [ref,title] of tl){const body=t[ref];if(body==null)continue;LIB.docs.push({ai,ref,title,body,tx:norm((title?title+' ':'')+body)})}}catch(e){LOADED_A.delete(ai)}}
 async function loadCase(i){if(LOADED_C.has(i)||!LAW.c[i]||!LAW.c[i][3])return;LOADED_C.add(i);
- try{const t=caseCache[i]||(caseCache[i]=(await (await fetch(`law/cases/c${i}.json`)).json()).t);paras(t,1500).forEach((b,p)=>RCASES.push({k:'case',i,p,title:LAW.c[i][0],body:b,tx:norm(b)}))}catch(e){LOADED_C.delete(i)}}
+ try{const t=caseCache[i]||(caseCache[i]=(await (await lfetch(`law/cases/c${i}.json`)).json()).t);paras(t,1500).forEach((b,p)=>RCASES.push({k:'case',i,p,title:LAW.c[i][0],body:b,tx:norm(b)}))}catch(e){LOADED_C.delete(i)}}
 // Load the Acts and cases that best match these questions. o: {acts, cases (how many per question), also: [Act numbers], alsoC: [case numbers], st}
 async function want(qs,o){o=o||{};await loadLib();if(!RCASES)RCASES=[];const aS=new Set(o.also||[]),cS=new Set(o.alsoC||[]);
  for(const q of [].concat(qs)){const ws=qWords(q).slice(0,40);if(!ws.length)continue;const es=await Promise.all(ws.map(ixGet));const la=new Map(),lc=new Map();
@@ -5441,7 +5444,7 @@ function libSearch(q,max){if(!LIB)return[];const ws=qWords(q);if(!ws.length)retu
  const out=[],per={};let tot=0;for(const [,d] of sc){if((per[d.ai]=(per[d.ai]||0)+1)>4)continue;const b=d.body.slice(0,2600);if(tot+b.length>max)break;out.push({...d,body:b});tot+=b.length;if(out.length>=10)break}return out}
 async function caseSearch(q,max){const ws=qWords(q);if(!ws.length)return[];
  const sc=LAW.c.map((c,i)=>{const t=norm(c[0]+' '+c[1]+' '+c[2]+' '+(c[4]||''));let k=0;for(const w of ws)if(t.includes(w))k++;return[k,i]}).filter(x=>x[0]>=Math.min(2,ws.length)).sort((a,b)=>b[0]-a[0]).slice(0,3);
- const out=[];for(const [,i] of sc){const c=LAW.c[i];let ex='';if(c[3]){try{const t=caseCache[i]||(caseCache[i]=(await (await fetch(`law/cases/c${i}.json`)).json()).t);const nt=norm(t);let best=0,bi=0;for(let p=0;p<t.length;p+=600){const w=nt.slice(p,p+2400);let k=0;for(const x of ws)if(w.includes(x))k++;if(k>best){best=k;bi=p}}ex=t.slice(bi,bi+Math.floor(max/3))}catch(e){}}out.push({name:c[0],cite:c[1],ex})}return out}
+ const out=[];for(const [,i] of sc){const c=LAW.c[i];let ex='';if(c[3]){try{const t=caseCache[i]||(caseCache[i]=(await (await lfetch(`law/cases/c${i}.json`)).json()).t);const nt=norm(t);let best=0,bi=0;for(let p=0;p<t.length;p+=600){const w=nt.slice(p,p+2400);let k=0;for(const x of ws)if(w.includes(x))k++;if(k>best){best=k;bi=p}}ex=t.slice(bi,bi+Math.floor(max/3))}catch(e){}}out.push({name:c[0],cite:c[1],ex})}return out}
 function matterBrief(q){if(!M)return'';const a=M.analysis,lines=[`Open matter: ${M.name}${M.sample?' (a sample matter)':''}. ${matterLine(M)}. We act for: ${M.side}.`];
  if(M.desc)lines.push('Description: '+M.desc);if(a&&a.summary)lines.push('Summary from the analysis: '+a.summary);
  if(a&&a.issues&&a.issues.length)lines.push('Issues: '+a.issues.map(i=>i.issue+(i.position?' ('+i.position+')':i.risk?' ('+i.risk+' risk)':'')).join('; '));
@@ -6512,12 +6515,20 @@ ${tagged?`- Law: cite only the numbered library sources [S1], [S2] …. Wherever
 - Follow Ghanaian court practice and conveyancing usage, in British English. ${t.how}
 - Where the sources do not settle a formal requirement (a form number, a time, a fee, a stamp), use standard Ghanaian practice and flag it in the notes.${tagged?'\n- In the notes, list every authority you cited with its tag, and every [VERIFY] point.':''}`}
 // library law for an ordinary draft: Acts, rules and cases, numbered [S1] … so each citation can be checked
-async function dSources(t,instr){try{await loadRIX(()=>{});
+/* running clock beside the message, so a long wait never looks frozen */
+let dClk=0;function dClock(on){clearInterval(dClk);dClk=0;if(!on)return;const t0=Date.now();dClk=setInterval(()=>{const c=$('#dclk');if(!c)return;const n=Math.round((Date.now()-t0)/1000);c.textContent=(n<60?n+' s':Math.floor(n/60)+' min '+n%60+' s')+(n>=20?'. Still working: Claude can take a few minutes on a full pleading.':'')},1000)}
+function dWaitUI(st){st.innerHTML='<span id="dstm"></span> <span id="dclk"></span> <button type="button" class="btn sm ghost" id="dstop2">Stop</button>';$('#dstop2').onclick=()=>{if(DR.ctl)DR.ctl.abort()};dClock(1);return m=>{const x=$('#dstm');if(x)x.textContent=m}}
+const dStopped=sig=>new Promise((_,no)=>{if(sig.aborted)no({code:'cancelled'});sig.addEventListener('abort',()=>no({code:'cancelled'}))});
+const DNOLIB='- **No law cited:** the law library did not load in time, so this draft cites no law. Check your connection and draft again if you need the authorities.\n';
+/* gives the library 45 seconds, then uses whatever has loaded */
+async function dSources(t,instr){let got;const late=new Promise(r=>setTimeout(()=>r('late'),45000));got=await Promise.race([dSources1(t,instr),late]);if(got!=='late')return got;
+ try{rixDocs();const q=[t.n+' '+(instr||''),t.n+' '+t.f];const x=RIX?pickSources0(q,'',new Set(),{law:8,case:6,up:3,kn:2,chars:50000}):[];return x}catch(e){return []}}
+async function dSources1(t,instr){try{await loadRIX(()=>{});
  const base=[instr,M.desc].filter(Boolean).join(' ').slice(0,700);
  return await pickSources([t.n+' '+(instr||''),t.n+' '+t.f,base||t.n].filter(Boolean),'',new Set(),{law:8,case:6,up:3,kn:2,chars:50000})}catch(e){return null}}
 async function dContext(t,instr,useFile,precText,src){
  const q=t.n+' '+t.f+' '+(instr||'');let lib='';
- if(!src)try{await loadLib();lib=(await libFind(q,12000)).map(x=>`[${LAW.acts[x.ai][0]} | ${x.ref}${x.title?' — '+x.title:''}]\n${x.body}`).join('\n\n')}catch(e){}
+ if(!src)try{await loadLib();lib=(await Promise.race([libFind(q,12000),new Promise(r=>setTimeout(()=>r(libSearch(q,12000)),45000))])).map(x=>`[${LAW.acts[x.ai][0]} | ${x.ref}${x.title?' — '+x.title:''}]\n${x.body}`).join('\n\n')}catch(e){}
  const parts=[];
  if(useFile)parts.push('MATTER INFORMATION AND CASE FILE\n'+matterBrief(q)+(M.analysis&&M.analysis.property?'\nProperty details from the title analysis: '+JSON.stringify(M.analysis.property):'')+'\nDocuments in the file: '+M.docs.map(d=>`${d.id} ${d.title||d.name}${d.kind?' ('+d.kind+')':''}${d.date?' '+d.date:''}`).join('; '));
  else parts.push(`MATTER: ${M.name}. ${matterLine(M)}. We act for: ${M.side}.`);
@@ -6677,7 +6688,7 @@ function renderDrafts(){const el=$('#drw');if(!el||!M)return;const ds=drafts(),p
   main+=`<div class="card ded"><div class="dhead"><div><h3 style="margin:0">${esc(d.title||t.n)}</h3><small class="note">${d.form?'Official form'+(d.kept!=null?` · ${d.kept}% of the form's wording unchanged`:''):esc(t.n)}${d.precName?' · follows your precedent "'+esc(d.precName)+'"':d.form?'':' · no precedent: drafted from the usual structure'}</small></div>
    <div class="row dtools"><div class="seg"><button class="${DR.tab==='preview'?'on':''}" data-tab="preview">Read</button><button class="${DR.tab==='edit'?'on':''}" data-tab="edit">Edit</button></div>
    ${d.form&&!busy?`<button class="btn sm ghost" id="dfill">Fill the blanks from this matter</button>`:''}<button class="btn sm red" id="dword"${busy||!d.text?' disabled':''}>Download Word</button><button class="btn sm ghost" id="dcopy"${busy||!d.text?' disabled':''}>Copy</button>${d.hist&&d.hist.length?`<button class="btn sm ghost" id="dundo"${busy?' disabled':''}>Undo last change</button>`:''}<button class="btn sm ghost" id="ddel"${busy?' disabled':''}>Delete</button></div></div>
-   ${busy?`<div class="row" style="gap:10px;margin:10px 0"><span class="note" id="dst">${esc(DR.msg||'Drafting…')}</span><button class="btn sm ghost" id="dstop">Stop</button></div>`:''}
+   ${busy?`<div class="row" style="gap:10px;margin:10px 0"><span class="note"><span id="dst">${esc(DR.msg||'Drafting…')}</span> <span id="dclk"></span></span><button class="btn sm ghost" id="dstop">Stop</button></div>`:''}
    ${DR.tab==='edit'&&!busy?`<textarea id="dedit" class="dedit" spellcheck="true">${esc(d.text)}</textarea><p class="note">Marks: "# " centred bold heading, "## " bold heading, "^ " centred line, "> " right-aligned line, **bold**, [blank to fill]. Changes save as you type.</p>`:`<div class="dpaper" id="dprev">${draftHtml(d.text+(busy?'':authList(d)),d)||'<p class="note">Writing…</p>'}</div>`}
    ${!busy&&d.text?`<form class="ask" id="drf" style="margin-top:14px"><input id="drq" placeholder="Ask for changes, e.g. Add a claim for interest at the bank rate; shorten paragraph 7" aria-label="Ask for changes"><button class="btn">Revise</button></form>`:''}
    ${d.notes&&!busy?`<div class="card dnotes"><h3>For you to check</h3>${md(d.notes)}</div>`:''}${(d.sub||d.src)&&!busy?subSrcPanel(d):''}
@@ -6711,35 +6722,37 @@ function renderDrafts(){const el=$('#drw');if(!el||!M)return;const ds=drafts(),p
  on('ddel','click',()=>{if(!confirm('Delete this draft? This cannot be undone.'))return;M.drafts=drafts().filter(x=>x!==DR.cur);DR.cur=null;DR.stage='list';save();renderDrafts()});
  on('dstop','click',()=>{if(DR.ctl)DR.ctl.abort()});
  on('drf','submit',e=>{e.preventDefault();const q=$('#drq').value.trim();if(q)dRevise(q)})}
-async function dPrepare(){if(!S){alert0();return}const s=DR.setup,t=dtype(s.type),st=$('#dst'),b=$('#dprep');b.disabled=true;st.textContent=s.use?'Reading the file for the details this document needs…':'Working out what this document needs…';
- const prec=allPrecs().find(p=>p.id===s.prec);
+async function dPrepare(){if(!S){alert0();return}const s=DR.setup,t=dtype(s.type),st=$('#dst'),b=$('#dprep');b.disabled=true;const nb=$('#dnow');if(nb)nb.disabled=true;const ctl=DR.ctl=new AbortController();dWaitUI(st)(s.use?'Reading the file for the details this document needs…':'Working out what this document needs…');
+ try{const prec=allPrecs().find(p=>p.id===s.prec);
  const prompt=`You are preparing to draft a ${t.n} for a Ghanaian lawyer. Before drafting, list the details the document needs and fill in each one from the material below. A ${t.n} typically needs: ${t.f}.
 Return JSON only: {"fields":[{"label":"short label, e.g. Plaintiff's full name","value":"the value found, or empty string","source":"the case-file tag like D03 where you found it, or empty string"}],"questions":["questions only the lawyer can answer, e.g. which reliefs to claim or the interest rate"]}
 Rules: at most 18 fields and 6 questions. Use only what the material says; never guess a value. Ask a question only where the lawyer must decide or supply something the file does not contain.
 Lawyer's instructions: ${s.instr||'(none)'}
-${await dContext(t,s.instr,s.use,prec&&prec.text)}`;
- try{const r=await S.json(prompt,{modelTier:'default'});
+${await Promise.race([dContext(t,s.instr,s.use,prec&&prec.text),dStopped(ctl.signal)])}`;
+  const r=await Promise.race([S.json(prompt,{modelTier:'default',signal:ctl.signal}),dStopped(ctl.signal)]);
   DR.prep={fields:(Array.isArray(r.fields)?r.fields:[]).slice(0,18).map(f=>({label:String(f.label||'').slice(0,120),value:String(f.value||''),source:String(f.source||'')})).filter(f=>f.label),questions:(Array.isArray(r.questions)?r.questions:[]).slice(0,6).map(String)};
   DR.stage='fill';renderDrafts()}
- catch(e){b.disabled=false;st.textContent=errText(e)}}
+ catch(e){b.disabled=false;if(nb)nb.disabled=false;st.textContent=errText(e)}
+ finally{if(DR.ctl===ctl){DR.ctl=null;dClock(0)}}}
 async function dWrite(){if(!S){alert0();return}useLog('drafting');const s=DR.setup,t=dtype(s.type),prec=allPrecs().find(p=>p.id===s.prec);
  const d={id:'r'+Date.now(),type:t.k,title:s.title,instr:s.instr,prec:prec?prec.id:'',precName:prec?prec.name:'',text:'',notes:'',hist:[],at:new Date().toLocaleString()};
- drafts().unshift(d);DR.cur=d;DR.stage='edit';DR.tab='preview';DR.busy=true;DR.msg='Gathering the file and the law…';
+ drafts().unshift(d);DR.cur=d;DR.stage='edit';DR.tab='preview';DR.busy=true;DR.msg='Gathering the file and the law…';const ctl=DR.ctl=new AbortController();dClock(1);
  if(s.pa&&paOn(M)){d.pa=s.pa;paGet(M).L[s.pa].draft=d.id;try{paRender();addPaCard()}catch(_){}}renderDrafts();
  const p=DR.prep;const det=p?`CONFIRMED DETAILS (from the lawyer; blank means not known, so use a [placeholder]):\n${p.fields.map(f=>`- ${f.label}: ${f.value||'[blank]'}`).join('\n')}${p.answers&&p.answers.length?'\nANSWERS TO QUESTIONS:\n'+p.answers.map(x=>`- ${x.q}: ${x.a||'[no answer: use a placeholder]'}`).join('\n'):''}`:'';
- const src=await dSources(t,s.instr);if(src)d.src=src;
- const prompt=`${draftRules(t,!!src)}\n\n${DFMT}\n\nLAWYER'S INSTRUCTIONS: ${s.instr||'(none beyond the document type)'}\n\n${det}\n\n${await dContext(t,s.instr,s.use,prec&&prec.text,src)}\n\nNow write the complete ${t.n}, then the notes.`;
+ let prompt;try{const src=await Promise.race([dSources(t,s.instr),dStopped(ctl.signal)]);if(src)d.src=src;if(src&&!src.length)d.nolib=1;
+ prompt=`${draftRules(t,!!src)}\n\n${DFMT}\n\nLAWYER'S INSTRUCTIONS: ${s.instr||'(none beyond the document type)'}\n\n${det}\n\n${await Promise.race([dContext(t,s.instr,s.use,prec&&prec.text,src),dStopped(ctl.signal)])}\n\nNow write the complete ${t.n}, then the notes.`}
+ catch(e){M.drafts=drafts().filter(x=>x!==d);DR.cur=null;DR.stage='setup';DR.busy=false;DR.ctl=null;dClock(0);save();renderDrafts();const st=$('#dst');if(st)st.textContent=errText(e);return}
  await dRun(d,prompt)}
 async function dRevise(q){const d=DR.cur,t=dtype(d.type),prec=allPrecs().find(p=>p.id===d.prec);d.hist.push({text:d.text,notes:d.notes});if(d.hist.length>10)d.hist.shift();
  DR.busy=true;DR.msg='Revising…';renderDrafts();
  if(d.sub){await dRun(d,`${subRules(t)}\n\n${DFMT}\n\nThe lawyer wants this change to the submissions below: ${q}\nMake that change and anything that follows from it, keep everything else as it is, and return the complete revised document, then the notes (list every authority cited with its tag, and every [AUTHORITY NEEDED] and [VERIFY] point).\n\nCURRENT DRAFT:\n${d.text}\n\n${subContext(d.instr+' '+q,d.src||[],d.auth||[],true)}${prec?'\n\nFIRM PRECEDENT (house style only):\n'+prec.text.slice(0,20000):''}`);return}
  const prompt=`${draftRules(t,!!d.src)}\n\n${DFMT}\n\nThe lawyer wants this change to the draft below: ${q}\nMake that change and anything that follows from it, keep everything else as it is, keep the source tags as they are, and return the complete revised document, then the notes.\n\nCURRENT DRAFT:\n${d.text}\n\n${await dContext(t,d.instr+' '+q,true,prec&&prec.text,d.src)}`;
  await dRun(d,prompt)}
-async function dRun(d,prompt){DR.ctl=new AbortController();const keep={text:d.text,notes:d.notes};DR.msg='Drafting… you can read it as it is written.';renderDrafts();
+async function dRun(d,prompt){DR.ctl=new AbortController();dClock(1);const keep={text:d.text,notes:d.notes};DR.msg='Claude is reading and planning. The draft appears here as it is written.';renderDrafts();
  try{const {text}=await S(prompt,{modelTier:'complex',signal:DR.ctl.signal,cache:false,onText:({text})=>{const x=dSplit(text);d.text=x.text;const pv=$('#dprev');if(pv&&DR.cur===d)pv.innerHTML=draftHtml(d.text,d)}});
-  const x=dSplit(text);d.text=x.text;d.notes=x.notes;d.at=new Date().toLocaleString();if(d.sub||d.src)subCheck(d)}
- catch(e){if(keep.text||(d.hist&&d.hist.length)){const h=d.hist.pop();if(h){d.text=h.text;d.notes=h.notes}}else if(!d.text){M.drafts=drafts().filter(x=>x!==d);DR.cur=null;DR.stage='setup'}toast(errText(e));$('#prog').classList.add('on')}
- DR.busy=false;DR.ctl=null;save();renderDrafts()}
+  const x=dSplit(text);d.text=x.text;d.notes=x.notes;d.at=new Date().toLocaleString();if(d.sub||d.src)subCheck(d);if(d.nolib){d.notes=DNOLIB+d.notes;delete d.nolib}}
+ catch(e){if(keep.text||(d.hist&&d.hist.length)){const h=d.hist.pop();if(h){d.text=h.text;d.notes=h.notes}}else if(!d.text){M.drafts=drafts().filter(x=>x!==d);DR.cur=null;DR.stage='setup'}toast(errText(e));$('#prog').classList.add('on');DR.fail=errText(e)}
+ DR.busy=false;DR.ctl=null;dClock(0);save();renderDrafts();if(DR.fail){const st=$('#dst');if(st)st.textContent=DR.fail;DR.fail=''}}
 // ---- Written submissions: outline first, then the full draft. Law comes only from the library sources [S#] and the lawyer's own authorities [A#].
 function subRules(t){return `You are an experienced Ghanaian advocate writing a ${t.n} for a colleague.
 RULES:
