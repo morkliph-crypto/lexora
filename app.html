@@ -6909,6 +6909,11 @@ async function stuLoad(k,force){if(STU.items[k]&&!force)return STU.items[k];cons
   c.from('study_items').select('id,course,kind,title,source,year,number,status').eq('course',k).eq('kind','note').order('title')]);
  if(q.error)throw q.error;if(n.error)throw n.error;return STU.items[k]=[...(q.data||[]),...(n.data||[])]}
 async function stuBody(x){if(typeof x.body==='string')return x.body;const c=await STU.sbc();const {data,error}=await c.from('study_items').select('body').eq('id',x.id).single();if(error)throw error;return x.body=data.body||''}
+const pqMeta=x=>{const m=String(x&&x.body||'').match(/^\s*<!--pq\s*(\{[\s\S]*?\})\s*-->/);if(!m)return{};try{return JSON.parse(m[1])||{}}catch(e){return{}}};
+const pqBody=x=>String(x&&x.body||'').replace(/^\s*<!--pq\s*\{[\s\S]*?\}\s*-->\s*/,'');
+const pqTopics=x=>{const t=pqMeta(x).topic;return(Array.isArray(t)?t:t!=null?[t]:[]).map(Number).filter(n=>n>0)};
+const pqLabel=x=>`${x.source||'Past question'}${x.year?' '+x.year:''}${x.number?', question '+x.number:''}`;
+const pqLi=x=>{const mk=pqMeta(x).marks;return `<li><button type="button" class="lk" data-q="${x.id}">${esc(pqLabel(x))}</button>${mk?` <small class="note">· ${esc(String(mk))} marks</small>`:''}${x.status!=='published'?'<span class="draftb">Draft</span>':''}${stuAns(x.id)?' <small class="note">· you have an answer saved</small>':''}<div class="note" style="margin-top:3px">${esc(x.title||pqBody(x).replace(/\s+/g,' ').slice(0,180))}</div></li>`};
 const stuAns=id=>{try{return localStorage.getItem('lexora-stu-a-'+id)||''}catch(e){return''}};
 function stuStop(){if(STU.timer){clearInterval(STU.timer.h);STU.timer=null}}
 const stuMs=ms=>{const neg=ms<0,t=Math.abs(Math.round(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(neg?'+':'')+(h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(s).padStart(2,'0')};
@@ -6936,12 +6941,17 @@ async function stuRender(){const v=STU.view,el=$('#stuv');el.hidden=false;stuSto
   if(tab==='n'){w.innerHTML=list.length?list.map(x=>`<details class="stuq stun"><summary><b>${esc(x.title||'Note')}</b>${x.status!=='published'?'<span class="draftb">Draft</span>':''}${x.source?` <small class="note">· ${esc(x.source)}</small>`:''}</summary><div class="stunb" data-nid="${esc(x.id)}" style="margin-top:8px"><p class="note">Opening…</p></div></details>`).join(''):'<p class="note">No notes for this course yet.</p>';
    w.querySelectorAll('details.stun').forEach(d=>d.addEventListener('toggle',async()=>{const b=d.querySelector('.stunb');if(!d.open||b.dataset.done)return;b.dataset.done='1';const x=list.find(y=>String(y.id)===b.dataset.nid);
     try{b.innerHTML=md(await stuBody(x))}catch(e){delete b.dataset.done;b.innerHTML=`<p class="note">Could not open this note: ${esc(e.message||String(e))}. Close it and try again.</p>`}}));return}
-  w.innerHTML=list.length?`<ul class="stulist">${list.map(x=>`<li><button type="button" class="lk" data-q="${x.id}">${esc(x.source||'Past question')}${x.year?' '+x.year:''}${x.number?', question '+esc(x.number):''}</button>${x.status!=='published'?'<span class="draftb">Draft</span>':''}${stuAns(x.id)?' <small class="note">· you have an answer saved</small>':''}<div class="note" style="margin-top:3px">${esc(x.title||String(x.body).replace(/\s+/g,' ').slice(0,180))}</div></li>`).join('')}</ul>`:'<p class="note">No past questions for this course yet. They will appear here as they are added.</p>';return}
+  if(!list.length){w.innerHTML='<p class="note">No past questions for this course yet. They will appear here as they are added.</p>';return}
+  const us=items.filter(stuIsUnit),tn=n=>{const u=us.find(y=>stuNum(y.title)===n);return u?u.title.replace(/^.*?topic \d+:\s*/i,''):''},g=new Map();
+  for(const x of list){const t=pqTopics(x)[0]||0;if(!g.has(t))g.set(t,[]);g.get(t).push(x)}
+  const ks=[...g.keys()].sort((a,b)=>(a||999)-(b||999));
+  w.innerHTML=(ks.length===1&&!ks[0]?`<ul class="stulist">${list.map(pqLi).join('')}</ul>`:ks.map(k=>`<h3 class="stugh">${k?`Topic ${k}${tn(k)?': '+esc(tn(k)):''}`:'Other questions'} <small class="note">· ${g.get(k).length} question${g.get(k).length===1?'':'s'}</small></h3><ul class="stulist">${g.get(k).map(pqLi).join('')}</ul>`).join(''))+'<p class="note">Questions are from real past papers. Try one under exam time, then ask for a mark and feedback, or read the model answer.</p>';return}
  if(v.k==='unit')return stuUnit(c,v.id,el);
  if(v.k==='cards')return stuReview(c,el);
  if(v.k==='q'){const x=(STU.items[c.k]||[]).find(y=>y.id===v.id);if(!x){STU.view={k:'course',c:c.k};return stuRender()}
-  el.innerHTML=stuHead(`${x.source||'Past question'}${x.year?' '+x.year:''}${x.number?', question '+x.number:''}`,esc(c.n),x.unit?`unit:${x.unit}`:`course:${c.k}`)+
-  `<div class="stuq">${md(x.body)}</div>
+  const pm=pqMeta(x),fmt=s=>'topic' in pm?umd(s):md(s),mk=pm.marks,back=x.unit?`unit:${x.unit}`:STU.qFrom?`unit:${STU.qFrom}`:`course:${c.k}`;
+  el.innerHTML=stuHead(pqLabel(x),esc(c.n)+(mk?` · ${esc(String(mk))} marks`:''),back)+
+  `<div class="stuq usec">${fmt(pqBody(x))}</div>
   <div class="stutimer"><span class="clock" id="stuclk">${stuMs((x.minutes||45)*60000)}</span><label class="note">Minutes <input id="stumin" type="number" min="1" max="600" value="${x.minutes||45}" style="width:70px"></label><button type="button" class="btn red sm" id="stustart">Start timer</button><button type="button" class="btn ghost sm" id="sturst">Reset</button></div>
   <label class="note" for="stuans">Your answer (kept only on this computer)</label>
   <textarea id="stuans" class="stuans" placeholder="Write your answer here, as you would in the exam.">${esc(stuAns(x.id))}</textarea>
@@ -6953,7 +6963,7 @@ async function stuRender(){const v=STU.view,el=$('#stuv');el.hidden=false;stuSto
   $('#stustart').onclick=()=>{const b=$('#stustart');if(STU.timer&&!STU.timer.paused){STU.timer.left=STU.timer.end-Date.now();STU.timer.paused=1;clearInterval(STU.timer.h);b.textContent='Resume';return}
    const left=STU.timer?STU.timer.left:(+$('#stumin').value||45)*60000;stuStop();STU.timer={end:Date.now()+left,h:setInterval(draw,500)};b.textContent='Pause';$('#stuans').focus();draw()};
   $('#sturst').onclick=()=>{stuStop();$('#stustart').textContent='Start timer';$('#stust').textContent='';draw()};
-  if(x.answer)$('#stuma').onclick=()=>{if(STU.timer&&!STU.timer.paused&&!confirm('Your timer is still running. Show the model answer anyway?'))return;$('#stumao').innerHTML=`<div class="stuq"><h3 style="margin:0 0 4px">Model answer</h3><p class="note" style="margin:0 0 8px">An outline of a good answer, checked by the LEXORA team. Check every authority in the library before you rely on it.</p>${md(x.answer)}</div>`;$('#stuma').hidden=true};
+  if(x.answer)$('#stuma').onclick=()=>{if(STU.timer&&!STU.timer.paused&&!confirm('Your timer is still running. Show the model answer anyway?'))return;$('#stumao').innerHTML=`<div class="stuq"><h3 style="margin:0 0 4px">Model answer</h3><p class="note" style="margin:0 0 8px">An outline of a good answer, checked by the LEXORA team. Check every authority in the library before you rely on it.</p><div class="usec" style="padding:0;border:0;background:none;margin:0">${fmt(x.answer)}</div></div>`;$('#stuma').hidden=true};
   $('#stufb').onclick=()=>stuFeedback(x,c);return}}
 /* ---------- Learning units: notes written to the LEXORA learning blueprint (simple words, analogy, the law, cases, flashcards, quiz, exam question) ---------- */
 const STU_UNIT='LEXORA learning unit',stuIsUnit=x=>x&&x.kind==='note'&&x.source===STU_UNIT;
@@ -7034,7 +7044,7 @@ async function stuUnit(c,id,el){let items;try{items=await stuLoad(c.k)}catch(e){
  el.innerHTML=stuHead(x.title,esc(c.n)+(x.status!=='published'?' <span class="draftb">Draft</span>':''),`topics:${c.k}`)+
   `<div class="umeta">${m.time?`<span>About ${esc(String(m.time))} minutes</span>`:''}${m.level?`<span>Level: ${esc(m.level)}</span>`:''}${m.before&&!/^none$/i.test(m.before)?`<span>Study first: ${esc(m.before)}</span>`:''}${m.reviewed?`<span>Law checked: ${esc(fmtD?fmtD(m.reviewed,true):m.reviewed)}</span>`:''}</div>
   <div class="utoc">${u.secs.map((s,i)=>s.h?`<a href="#us${i}" data-ut="${i}">${esc(s.h.replace(/^\d+\.\s*/,''))}</a>`:'').join('')}</div>
-  <div class="uexp"><b>Explain it differently</b> <span class="note">· uses your AI key, the topic and the library</span><div class="row" style="margin-top:8px">${UX.map(([k,l])=>`<button type="button" class="btn ghost sm" data-ux="${k}">${l}</button>`).join('')}</div><div class="row" style="margin-top:8px"><input id="uxq" placeholder="Or ask your own question about this topic"><button type="button" class="btn red sm" id="uxgo">Ask</button></div><span class="note" id="uxs"></span><div id="uxo"></div></div>`+secs.join('');
+  <div class="uexp"><b>Explain it differently</b> <span class="note">· uses your AI key, the topic and the library</span><div class="row" style="margin-top:8px">${UX.map(([k,l])=>`<button type="button" class="btn ghost sm" data-ux="${k}">${l}</button>`).join('')}</div><div class="row" style="margin-top:8px"><input id="uxq" placeholder="Or ask your own question about this topic"><button type="button" class="btn red sm" id="uxgo">Ask</button></div><span class="note" id="uxs"></span><div id="uxo"></div></div>`+secs.join('')+(pq=>pq.length?`<section class="usec" id="uspq"><h2>Past questions on this topic</h2><p class="note">From real past papers. Each has a model answer, and LEXORA can mark your attempt.</p><ul class="stulist">${pq.map(pqLi).join('')}</ul></section>`:'')(items.filter(y=>y.kind==='question'&&pqTopics(y).includes(stuNum(x.title))));
  const score={n:0,ok:0};
  el.querySelectorAll('.utoc a').forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById('us'+a.dataset.ut);if(t)t.scrollIntoView({behavior:'smooth'})});
  el.querySelectorAll('[data-ux]').forEach(b=>b.onclick=()=>uTutor(c,x,u,b.dataset.ux));
@@ -7061,18 +7071,19 @@ Rules:
 - Cite law only from the numbered extracts, as [S1], [S2]. You may also refer to authorities named in the approved model answer. Never name any other case, statute or section. If the answer needs law that is not in the extracts, say "look this up in the library" instead of naming it.
 - If the student cites a case or section that is not in the extracts or the model answer, say you could not check it in the library. Do not call it wrong unless the extracts show it is.
 - Judge the answer as an examiner would: issues spotted, law stated accurately, law applied to the facts, conclusion, structure.
-- Be direct and encouraging, in plain English. Do not give a numerical mark.
-Use exactly these headings: ## Overall, ## What you did well, ## What is missing or wrong, ## Law you should use, ## How to write a stronger answer. Keep it under 650 words.`;
+- Be direct and encouraging, in plain English.
+- If the question states its marks, give an indicative mark out of that total. Where the model answer lists what the examiner looks for, with marks, mark against that list: give credit for each point the student makes correctly, even in other words, and none for points they miss. Be fair, not generous. If no total is given, do not give a number.
+Use exactly these headings: ## Mark (only when a total is given: the mark, as "12 out of 25", then one line on why), ## Overall, ## What you did well, ## What is missing or wrong (for each missing examiner's point, say what it was and where it fits in the answer), ## Law you should use, ## How to write a stronger answer. Keep it under 700 words.`;
 async function stuFeedback(x,c){const ans=$('#stuans').value.trim(),st=$('#stust'),out=$('#stufbo');
  if(ans.length<60){st.textContent='Write a fuller answer first, then ask for feedback.';return}
  if(!S){st.innerHTML='';out.innerHTML=`<div class="stuq"><p style="margin:0">Feedback uses your own AI key. Click <b>Connect your AI</b> under Account, or <button type="button" class="btn ghost sm" id="stuapi">connect it now</button>. You can still practise and read the model answer without it.</p></div>`;const b=$('#stuapi');if(b)b.onclick=()=>{try{openApi()}catch(e){}};return}
  const btn=$('#stufb');btn.disabled=true;STU.ctl=new AbortController();useLog('feedback');
  try{st.textContent='Finding the law for this question…';await loadRIX(()=>{});
-  const acts=new Set(stuActs(c)),cas=new Set(stuCases(c));let src=(await pickSources([x.body.slice(0,600),x.body.slice(0,300)+' '+ans.slice(0,300)],'',new Set(),{law:10,case:5,up:0,kn:0,chars:40000},stuActs(c)));
+  const acts=new Set(stuActs(c)),cas=new Set(stuCases(c));const qb=pqBody(x);let src=(await pickSources([qb.slice(0,600),qb.slice(0,300)+' '+ans.slice(0,300)],'',new Set(),{law:10,case:5,up:0,kn:0,chars:40000},stuActs(c)));
   const inC=src.filter(s=>s.k==='law'?acts.has(s.ai):s.k==='case'?cas.has(s.i):false);if(inC.length>=3)src=inC;src=src.slice(0,12);
-  const msg=`EXAM QUESTION (${c.n}):\n${x.body}\n\nSTUDENT'S ANSWER:\n${ans.slice(0,20000)}\n\n${x.answer?'APPROVED MODEL ANSWER:\n'+x.answer.slice(0,12000)+'\n\n':''}LIBRARY EXTRACTS:\n${srcBlock(src,0)}`;
+  const mk=pqMeta(x).marks,msg=`EXAM QUESTION (${c.n})${mk?', '+mk+' marks':''}:\n${pqBody(x)}\n\nSTUDENT'S ANSWER:\n${ans.slice(0,20000)}\n\n${x.answer?'APPROVED MODEL ANSWER:\n'+x.answer.slice(0,12000)+'\n\n':''}LIBRARY EXTRACTS:\n${srcBlock(src,0)}`;
   st.textContent='Reading your answer. This takes about a minute…';
-  const draw=t=>{out.innerHTML=`<div class="stuq"><h3 style="margin:0 0 4px">Feedback</h3><p class="note" style="margin:0 0 8px">From LEXORA, using the library extracts listed below. It is practice guidance, not a mark.</p>${md(t).replace(/\[S(\d+)\]/g,(m,n)=>{const s=src[+n-1];return s?`<button type="button" class="sref" data-src="${esc(s.key)}" title="${esc(s.label)}">S${n}</button>`:m})}<details style="margin-top:10px"><summary class="note">Library extracts used (${src.length})</summary><ol>${src.map(s=>`<li><button type="button" class="sref" data-src="${esc(s.key)}">${esc(s.label)}</button></li>`).join('')}</ol></details></div>`};
+  const draw=t=>{out.innerHTML=`<div class="stuq"><h3 style="margin:0 0 4px">Feedback</h3><p class="note" style="margin:0 0 8px">From LEXORA, using the library extracts listed below. Any mark is a practice guide only, not an examiner's mark.</p>${md(t).replace(/\[S(\d+)\]/g,(m,n)=>{const s=src[+n-1];return s?`<button type="button" class="sref" data-src="${esc(s.key)}" title="${esc(s.label)}">S${n}</button>`:m})}<details style="margin-top:10px"><summary class="note">Library extracts used (${src.length})</summary><ol>${src.map(s=>`<li><button type="button" class="sref" data-src="${esc(s.key)}">${esc(s.label)}</button></li>`).join('')}</ol></details></div>`};
   const {text}=await S([{role:'user',content:R_STU},{role:'assistant',content:'Understood. I will judge the answer as an examiner and cite only the numbered extracts or the approved model answer.'},{role:'user',content:msg}],{signal:STU.ctl.signal,modelTier:'complex',onText:({text})=>draw(text)});
   draw(text);st.textContent='Done. Click a source number such as S1 to read the law.'}
  catch(e){st.textContent=errText(e)}finally{btn.disabled=false;STU.ctl=null}}
@@ -7081,7 +7092,7 @@ $('#stuv').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
  if(t.dataset.unit){STU.view={k:'unit',c:STU.view.c,id:t.dataset.unit};useLog('study');stuRender();window.scrollTo(0,0);return}
  if(t.dataset.fcr!==undefined){STU.view={k:'cards',c:STU.view.c};stuRender();window.scrollTo(0,0);return}
  if(t.dataset.stab){STU.view={...STU.view,tab:t.dataset.stab};stuRender();return}
- if(t.dataset.q){STU.view={k:'q',c:STU.view.c,id:t.dataset.q};stuRender();window.scrollTo(0,0);return}
+ if(t.dataset.q){STU.qFrom=STU.view.k==='unit'?STU.view.id:null;STU.view={k:'q',c:STU.view.c,id:t.dataset.q};stuRender();window.scrollTo(0,0);return}
  if(t.dataset.src){openSrc(t.dataset.src);return}
  const d=t.dataset.stu;if(!d)return;if(d==='close'){stuClose();return}if(d==='home'){STU.view={k:'home'};stuRender();return}
  if(d.startsWith('course:')){STU.view={k:'course',c:d.slice(7)};stuRender();return}
