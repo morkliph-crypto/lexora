@@ -1168,7 +1168,7 @@ function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPr
  if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
 /* Browsers keep an old copy of the page. version.json is always fetched fresh; if it differs, offer the update (never reload unasked). */
-const VER='ce6992';
+const VER='ffc351';
 async function verCheck(){if(!VER||$('#newver'))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===VER||$('#newver'))return;
  const d=document.createElement('div');d.className='banner';d.id='newver';d.innerHTML='A newer version of LEXORA is ready. Your matters stay as they are. Finish what you are typing, then <button type="button" class="btn sm red" style="margin-left:6px">Update now</button>';
  d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v)+location.hash};$('#nobot').before(d)}catch(e){}}
@@ -6928,9 +6928,10 @@ const STU_C=[
  {k:'crimpro',n:'Criminal Procedure',acts:/Criminal and Other Offences|Courts Act|Juvenile Justice|Economic and Organised|Evidence Act|Constitution of the Republic|Supreme Court Rules|Court of Appeal Rules/,cases:c=>/criminal/i.test(c[2])},
  {k:'family',n:'Family Law and Succession',acts:/Children's|Domestic Violence|Matrimonial Causes|Wills Act|Intestate Succession|^Marriages Act|Administration of Estates|Customary Marriage and Divorce/,cases:c=>/family|succession/i.test(c[2])},
  {k:'equity',n:'Equity and Trusts',acts:/Limitation Act/,cases:c=>/equit|trust/i.test(c[1]+' '+c[2])},
- {k:'land',n:'Land, Conveyancing and Drafting',acts:/^Land Act|Rent Act|Land Use and Spatial|Stool Lands|Stamp Duty/,cases:c=>/land/i.test(c[2])}];
+ {k:'land',n:'Land, Conveyancing and Drafting',acts:/^Land Act|Rent Act|Land Use and Spatial|Stool Lands|Stamp Duty/,cases:c=>/land/i.test(c[2])},
+ {k:'labour',n:'Labour Law',acts:/^Labour Act|Constitution of the Republic|^Children's Act, 1998/,cases:c=>/labour|employ/i.test(c[2])||/Ghana Railway Corporation|State Fishing Corporation|Awuni v West/.test(c[0])}];
 // the Ghana School of Law courses, then the LLB subjects
-const STU_LLB=['constitutional','pil','hr','contract','tort','equity'];
+const STU_LLB=['constitutional','pil','hr','contract','tort','equity','labour'];
 const STU_G=[['Ghana School of Law',STU_C.map(c=>c.k).filter(k=>!STU_LLB.includes(k))],['LLB studies',STU_LLB]];
 const stuCourse=k=>STU_C.find(c=>c.k===k);
 const stuActs=c=>LAW.acts.map((a,i)=>[a,i]).filter(([a])=>c.acts.test(a[0])).map(([,i])=>i);
