@@ -1168,7 +1168,7 @@ function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPr
  if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
 /* Browsers keep an old copy of the page. version.json is always fetched fresh; if it differs, offer the update (never reload unasked). */
-const VER='5cb3e2';
+const VER='360294';
 async function verCheck(){if(!VER||$('#newver'))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===VER||$('#newver'))return;
  const d=document.createElement('div');d.className='banner';d.id='newver';d.innerHTML='A newer version of LEXORA is ready. Your matters stay as they are. Finish what you are typing, then <button type="button" class="btn sm red" style="margin-left:6px">Update now</button>';
  d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v)+location.hash};$('#nobot').before(d)}catch(e){}}
@@ -4736,7 +4736,7 @@ async function openCase(i,pass){const c=LAW.c[i];if(!c)return;lastFocus=document
  $('#dbody').innerHTML=head+'<div class="paper">Loading…</div>';dr.classList.add('on');$('#dclose').focus();
  let t='';try{if(!caseCache[i]){const r=await lfetch(`law/cases/c${i}.json`);if(!r.ok)throw 0;caseCache[i]=(await r.json()).t}t=caseCache[i]}catch(e){}
  if(!dr.classList.contains('on')||$('#dtitle').textContent!==c[0])return;
- let body=esc(t||(/House of Lords|Privy Council/.test(c[0])?'This foreign judgment is listed by citation only. Read it in the official law report before you cite it. It is persuasive in Ghana, not binding.':'The judgment could not be loaded. Check your connection and try again.'));
+ let body=esc(t||(!c[3]?(/House of Lords|Privy Council|English/.test(c[0])?'This foreign judgment is listed by citation only. Read it in the official law report before you cite it. It is persuasive in Ghana, not binding.':'This judgment is listed by citation only. Read it in the official law report before you cite it.'):'The judgment could not be loaded. Check your connection and try again.'));
  const q=pass?[]:RHL.map(w=>reRx(esc(w))+'\\w*');
  if(t&&pass){try{const re=new RegExp(esc(pass).trim().split(/\s+/).map(reRx).join('\\s+'));body=body.replace(re,m=>`<mark id="hit">${m}</mark>`)}catch(e){}}
  if(t&&q.length){try{const re=new RegExp('\\b('+q.join('|')+')','gi');let first=true;body=body.replace(re,m=>{const h=`<mark${first?' id="hit"':''}>${m}</mark>`;first=false;return h})}catch(e){}}
@@ -6911,7 +6911,7 @@ var STU={acc:null,sbc:null,on:false,items:{},view:{k:'home'},timer:null};
 const STU_SUCC=/^Agyentoa v Owusu|^Owusu and Another v Agyentoa|^Eid v Eid|^Hayford v Moses|^In re Kofi Antubam|^In re Koranteng-Addow|^Kells and Another|^Quagraine v Edu|^Tamakloe and Another|^Kwakye v Tuba|^Bamgbose v Daniel/;
 const STU_C=[
  {k:'interp',n:'Interpretation',acts:/Interpretation Act|Constitution of the Republic|Wills Act|Illiterates|^Land Act/,cases:c=>/interpret/i.test(c[0]+' '+c[1]+' '+(c[4]||''))},
- {k:'constitutional',n:'Constitutional Law',acts:/Constitution of the Republic|Commission on Human Rights|Electoral Commission|Chieftaincy Act|Imposition of Restrictions|State Proceedings|Local Governance/,cases:c=>/constitutional/i.test(c[2])},
+ {k:'constitutional',n:'Constitutional Law',acts:/Constitution of the Republic|Commission on Human Rights|Electoral Commission|Chieftaincy Act|Imposition of Restrictions|State Proceedings|Local Governance|Citizenship Act|Petroleum Revenue Management/,cases:c=>/constitutional/i.test(c[2])||/Faroe Atlantic|Kpebu|Exton Cubic|Asare v (The )?Attorney-General|Balogun|Afoko|Baffoe-Bonnie|Akainyah|Fattal/i.test(c[0])},
  {k:'pil',n:'Public International Law',acts:/Diplomatic Relations Act|Constitution of the Republic|State Proceedings|^Courts Act|Maritime Authority|Anti-Money Laundering|Investment Promotion Authority/,cases:c=>/Bulgarian Embassy|^Banful|Faroe Atlantic|Exton Cubic|^New Patriotic Party v Inspector|^Awuni|^Ezuame Mannan|^Kells and|^Appiah v The Republic|^Ahumah Ocansey|Baffoe-Bonnie & 4|^Amidu v Kufuor/i.test(c[0])},
  {k:'hr',n:'Human Rights Law',acts:/Commission on Human Rights|Constitution of the Republic|Children.s Act|Domestic Violence|Juvenile Justice|Labour Act|Cybersecurity|High Court \(Civil Procedure\) Rules|Land Act, 2020|Criminal Offences Act|State Proceedings|Environmental Protection Act, 2025/,cases:c=>/human rights|Inspector-General of Police|Ocansey|Cubagee|Agyei Twum|Adjei-Ampofo|Akoto|Edusei|Kpebu|Baffoe-Bonnie|Awuni|Mannan|Agbemava|Tehn-Addy|Arthur \(No 1\)|Anas Aremeyaw|Center for Public Interest Law|Asare v Attorney-General and General Legal/i.test(c[0]+' '+c[1]+' '+(c[4]||''))},
  {k:'company',n:'Company and Commercial Practice',acts:/Companies Act|Incorporated Private Partnerships|Corporate Insolvency|Contracts Act|Bills of Exchange|Sale of Goods|Auction Sales|Investment Promotion|Free Zones|Banks and Specialised/,cases:c=>/compan|contract|commercial/i.test(c[2])},
