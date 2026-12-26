@@ -1168,7 +1168,7 @@ function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPr
  if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
 /* Browsers keep an old copy of the page. version.json is always fetched fresh; if it differs, offer the update (never reload unasked). */
-const VER='8de080';
+const VER='ac00f5';
 async function verCheck(){if(!VER||$('#newver'))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===VER||$('#newver'))return;
  const d=document.createElement('div');d.className='banner';d.id='newver';d.innerHTML='A newer version of LEXORA is ready. Your matters stay as they are. Finish what you are typing, then <button type="button" class="btn sm red" style="margin-left:6px">Update now</button>';
  d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v)+location.hash};$('#nobot').before(d)}catch(e){}}
@@ -6930,9 +6930,10 @@ const STU_C=[
  {k:'labour',n:'Labour Law',acts:/^Labour Act|Constitution of the Republic|^Children's Act, 1998/,cases:c=>/labour|employ/i.test(c[2])||/Ghana Railway Corporation|State Fishing Corporation|Awuni v West/.test(c[0])},
  {k:'commercial',n:'Commercial Law',acts:/Sale of Goods|Hire-Purchase|Bills of Exchange|Auction Sales|^Contracts Act|Payment Systems|Banks and Specialised|Electronic Transactions|Incorporated Private Partnerships/,cases:c=>/commercial|banking/i.test(c[2])||/Hayford v Moses|Adjeley v Sowa/.test(c[0])},
  {k:'environment',n:'Environmental Law',acts:/^Environmental Protection Act|^Fisheries and Aquaculture|^Water Resources Commission|^Minerals and Mining Act|^Forestry Commission|^Ghana Maritime Authority|Constitution of the Republic|Local Governance/,cases:c=>/environment/i.test(c[2])&&!/Exton Cubic/.test(c[0])},
- {k:'natres',n:'Natural Resources Law',acts:/^Minerals|^Petroleum|^Ghana Gold Board|^Timber Resources|^Forests Act|^Forestry Commission|^Water Resources Commission|Constitution of the Republic|Administrator of Stool Lands|^Land Act/,cases:c=>/Exton Cubic/.test(c[0])}];
+ {k:'natres',n:'Natural Resources Law',acts:/^Minerals|^Petroleum|^Ghana Gold Board|^Timber Resources|^Forests Act|^Forestry Commission|^Water Resources Commission|Constitution of the Republic|Administrator of Stool Lands|^Land Act/,cases:c=>/Exton Cubic/.test(c[0])},
+{k:'writing',n:'Legal Research and Writing',acts:/^Interpretation Act, 2009|^Copyright Act|^Legal Profession \(Professional Conduct|^Supreme Court Rules|^Court of Appeal Rules|^High Court \(Civil Procedure\) Rules, 2026|^Courts Act|^Limitation Act|^Illiterates|Constitution of the Republic/,cases:c=>/^(Bassil v Raad|Aboagye v Kumasi Brewery|Antwi v NTHC|Fofie v Zanyo|Martin Kpebu \(No\. 2\)|Amuzu v Oklikah|Hansen v Ankrah|Kwami v Quaynor|Solomon v Ackon|Darkurugu|Lambert Sackey|Baidoo v Sam|Hungarotex|Fink v Coelho|Kwakye v Attorney|Marmah|Ama Serwaa|New Patriotic Party v Attorney-General \[1993-94\] 2 GLR 35|Rowland Kofi Dwamena)/.test(c[0])}];
 // the Ghana School of Law courses, then the LLB subjects
-const STU_LLB=['constitutional','pil','hr','contract','tort','equity','labour','commercial','environment','natres'];
+const STU_LLB=['constitutional','pil','hr','contract','tort','equity','labour','commercial','environment','natres','writing'];
 const STU_G=[['Ghana School of Law',STU_C.map(c=>c.k).filter(k=>!STU_LLB.includes(k))],['LLB studies',STU_LLB]];
 const stuCourse=k=>STU_C.find(c=>c.k===k);
 const stuActs=c=>LAW.acts.map((a,i)=>[a,i]).filter(([a])=>c.acts.test(a[0])).map(([,i])=>i);
@@ -7047,7 +7048,7 @@ function umd(s){const lines=esc(s).split('\n');let h='',list=null,tbl=null;
   if(m=l.match(/^###\s+(.+)$/)){close();h+=`<h4>${uInline(m[1])}</h4>`;continue}
   if(m=l.match(/^&gt;\s?(.*)$/)){close();h+=`<blockquote>${uInline(m[1])}</blockquote>`;continue}
   if(m=l.match(/^\s*([-*•])\s+(.*)$/)){if(list!=='ul'){close();h+='<ul>';list='ul'}h+=`<li>${uInline(m[2])}</li>`;continue}
-  if(m=l.match(/^\s*(\d+)[.)]\s+(.*)$/)){if(list!=='ol'){close();h+='<ol>';list='ol'}h+=`<li>${uInline(m[2])}</li>`;continue}
+  if(m=l.match(/^\s*(\d+)[.)]\s+(.*)$/)){if(list!=='ol'){close();h+=+m[1]>1?`<ol start="${+m[1]}">`:'<ol>';list='ol'}h+=`<li>${uInline(m[2])}</li>`;continue}
   close();if(l.trim())h+=`<p>${uInline(l)}</p>`}
  close();return h.replace(/<\/blockquote><blockquote>/g,'<br>')}
 function uFlow(t){return '<div class="uflow">'+t.split('\n').filter(l=>l.trim()).map((l,i,a)=>{if(/^\s+/.test(l))return `<div class="br">↳ ${uInline(esc(l.trim()))}</div>`;const d=/^\?\s*/.test(l);const nx=a.slice(i+1).find(z=>!/^\s+/.test(z));return `${i&&!/^\s+/.test(l)?'<div class="ar">↓</div>':''}<div class="ust${d?' d':''}">${uInline(esc(l.replace(/^\?\s*/,'')))}</div>`}).join('')+'</div>'}
