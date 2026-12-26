@@ -1168,7 +1168,7 @@ function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPr
  if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
 /* Browsers keep an old copy of the page. version.json is always fetched fresh; if it differs, offer the update (never reload unasked). */
-const VER='45b778';
+const VER='cd7d2b';
 async function verCheck(){if(!VER||$('#newver'))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===VER||$('#newver'))return;
  const d=document.createElement('div');d.className='banner';d.id='newver';d.innerHTML='A newer version of LEXORA is ready. Your matters stay as they are. Finish what you are typing, then <button type="button" class="btn sm red" style="margin-left:6px">Update now</button>';
  d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v)+location.hash};$('#nobot').before(d)}catch(e){}}
@@ -7036,7 +7036,7 @@ function uCards(t){const out=[];let q=null;for(const l of t.split('\n')){const m
 function uQuiz(t){return t.split(/\n\s*\n/).map(b=>{const x={q:'',o:[],why:''};for(const l of b.split('\n')){let m;if(m=l.match(/^Q:\s*(.*)$/))x.q=m[1];else if(m=l.match(/^([*-])\s+(.*)$/))x.o.push({t:m[2],ok:m[1]==='*'});else if(m=l.match(/^>\s*(.*)$/))x.why+=(x.why?' ':'')+m[1];else if(l.trim()&&!x.o.length)x.q+=' '+l.trim()}return x}).filter(x=>x.q&&x.o.length)}
 // rich but safe renderer for units: escape first, then headings, tables, quotes, lists, bold, italics and library links
 function uInline(l){return l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g,'$1<i>$2</i>')
- .replace(/\[\[c:([^\]]+?)\]\]/g,(m,n)=>{const i=LAW.c.findIndex(c=>esc(c[0]).startsWith(n));return i<0?`<i>${n}</i>`:`<button type="button" class="ulk" data-src="c:${i}" title="${esc(LAW.c[i][0])}">${n}</button>`})
+ .replace(/\[\[c:((?:[^\[\]]|\[[^\]]*\])+?)\]\]/g,(m,n)=>{const i=LAW.c.findIndex(c=>esc(c[0]).startsWith(n));return i<0?`<i>${n}</i>`:`<button type="button" class="ulk" data-src="c:${i}" title="${esc(LAW.c[i][0])}">${n}</button>`})
  .replace(/\[\[a:([^|\]]+)\|([^|\]]+)(?:\|([^\]]+))?\]\]/g,(m,a,sec,lab)=>{const ai=LAW.acts.findIndex(x=>esc(x[0]).startsWith(a));const R=/^(Order |r\. |art\. |reg\. |s\. )/.test(sec)?sec:'s. '+sec,L=lab||R;return ai<0?L:`<button type="button" class="ulk" data-src="l:${ai}:${R}" title="${esc(LAW.acts[ai][0])}">${L}</button>`})}
 function umd(s){const lines=esc(s).split('\n');let h='',list=null,tbl=null;
  const close=()=>{if(list){h+=`</${list}>`;list=null}if(tbl){h+='<table>'+tbl.map((r,i)=>'<tr>'+r.map(c=>i===0?`<th>${uInline(c)}</th>`:`<td>${uInline(c)}</td>`).join('')+'</tr>').join('')+'</table>';tbl=null}};
