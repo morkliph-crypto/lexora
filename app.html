@@ -1168,7 +1168,7 @@ function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPr
  if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
 /* Browsers keep an old copy of the page. version.json is always fetched fresh; if it differs, offer the update (never reload unasked). */
-const VER='d081b9';
+const VER='dcf9be';
 async function verCheck(){if(!VER||$('#newver'))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===VER||$('#newver'))return;
  const d=document.createElement('div');d.className='banner';d.id='newver';d.innerHTML='A newer version of LEXORA is ready. Your matters stay as they are. Finish what you are typing, then <button type="button" class="btn sm red" style="margin-left:6px">Update now</button>';
  d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v)+location.hash};$('#nobot').before(d)}catch(e){}}
@@ -6915,7 +6915,7 @@ const STU_C=[
  {k:'pil',n:'Public International Law',acts:/Diplomatic Relations Act|Constitution of the Republic|State Proceedings|^Courts Act|Maritime Authority|Anti-Money Laundering|Investment Promotion Authority/,cases:c=>/Bulgarian Embassy|^Banful|Faroe Atlantic|Exton Cubic|^New Patriotic Party v Inspector|^Awuni|^Ezuame Mannan|^Kells and|^Appiah v The Republic|^Ahumah Ocansey|Baffoe-Bonnie & 4|^Amidu v Kufuor/i.test(c[0])},
  {k:'hr',n:'Human Rights Law',acts:/Commission on Human Rights|Constitution of the Republic|Children.s Act|Domestic Violence|Juvenile Justice|Labour Act|Cybersecurity|High Court \(Civil Procedure\) Rules|Land Act, 2020|Criminal Offences Act|State Proceedings|Environmental Protection Act, 2025/,cases:c=>/human rights|Inspector-General of Police|Ocansey|Cubagee|Agyei Twum|Adjei-Ampofo|Akoto|Edusei|Kpebu|Baffoe-Bonnie|Awuni|Mannan|Agbemava|Tehn-Addy|Arthur \(No 1\)|Anas Aremeyaw|Center for Public Interest Law|Asare v Attorney-General and General Legal/i.test(c[0]+' '+c[1]+' '+(c[4]||''))},
  {k:'company',n:'Company and Commercial Practice',acts:/Companies Act|Incorporated Private Partnerships|Corporate Insolvency|Contracts Act|Bills of Exchange|Sale of Goods|Auction Sales|Investment Promotion|Free Zones|Banks and Specialised/,cases:c=>/compan|contract|commercial/i.test(c[2])},
- {k:'contract',n:'Law of Contract',acts:/Contracts Act|Sale of Goods|Bills of Exchange|Auction Sales|Hire Purchase|Hire-Purchase|Illiterates|Law of Contract Act/,cases:c=>/contract/i.test(c[2])},
+ {k:'contract',n:'Law of Contract',acts:/Contracts Act|Sale of Goods|Bills of Exchange|Auction Sales|Hire Purchase|Hire-Purchase|Illiterates|Law of Contract Act|^Land Act, 2020|Electronic Transactions Act|Children.s Act|^Limitation Act|Evidence Act, 1975/,cases:c=>/contract/i.test(c[2])||/^Akuteye|^Ama Serwaa|^Amuzu v|^Fofie v Zanyo/.test(c[0])},
  {k:'tort',n:'Law of Torts',acts:/Civil Liability Act|Defamation|Law of Torts/,cases:c=>/tort/i.test(c[2])},
  {k:'adr',n:'Alternative Dispute Resolution',acts:/Alternative Dispute Resolution/,cases:c=>/arbitrat|mediat|alternative dispute/i.test(c[0]+' '+c[1]+' '+(c[4]||''))},
  {k:'advocacy',n:'Advocacy and Legal Ethics',acts:/Legal Profession|Evidence Act|Law of Evidence in Ghana/,cases:c=>/legal profession|ethic/i.test(c[2])},
