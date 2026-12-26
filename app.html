@@ -1168,7 +1168,7 @@ function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPr
  if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
 /* Browsers keep an old copy of the page. version.json is always fetched fresh; if it differs, offer the update (never reload unasked). */
-const VER='360294';
+const VER='2f68eb';
 async function verCheck(){if(!VER||$('#newver'))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===VER||$('#newver'))return;
  const d=document.createElement('div');d.className='banner';d.id='newver';d.innerHTML='A newer version of LEXORA is ready. Your matters stay as they are. Finish what you are typing, then <button type="button" class="btn sm red" style="margin-left:6px">Update now</button>';
  d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v)+location.hash};$('#nobot').before(d)}catch(e){}}
@@ -6921,7 +6921,7 @@ const STU_C=[
  {k:'advocacy',n:'Advocacy and Legal Ethics',acts:/Legal Profession|Evidence Act|Law of Evidence in Ghana/,cases:c=>/legal profession|ethic/i.test(c[2])},
  {k:'lpm',n:'Law Practice Management',acts:/Legal Profession|Labour Act|Income Tax Act|Value Added Tax|Anti-Money|Electronic Transactions/,cases:c=>/legal profession|ethic/i.test(c[2])},
  {k:'civil',n:'Civil Procedure',acts:/Courts Act|Civil Procedure|Supreme Court Rules|Court of Appeal Rules|District Court Rules|Award of Interest|Limitation Act|State Proceedings/,cases:c=>/civil procedure/i.test(c[2])},
- {k:'evidence',n:'Law of Evidence',acts:/Evidence Act|Law of Evidence in Ghana/,cases:c=>/evidence/i.test(c[2])},
+ {k:'evidence',n:'Law of Evidence',acts:/Evidence Act|Electronic Transactions Act|Courts Act/,cases:c=>/evidence/i.test(c[2])||/Cubagee|Anas Aremeyaw|Asamoah Gyan|Idrisu Gonja|Anani Fiadzo|Ametewee|Ali Kassena|Duah v The Rep|Gligah|Yaw Pramang|Crentsil|Amankwanor|Akuteye|Dadzie and Boateng|Yoguo|Ngmati|Blewudzi|Maley Nai|Dwamena v Richard|Akpawey|Amartey v The State|Kobina v The|Kwaku Ofori|Bruce-Konuah|Nyameneba|Russel v The|James Town \(Alata|Fofie v Zanyo|Arthur v The Rep|Koranteng-Addow|Banful|Baffoe-Bonnie|Okoe v The|Akainyah|Torto v The|Achare|Boakye and Another v Boateng|Marmah|Randolph v Captan|Trust Bank Ltd v G K|Dzamboe|Serwah v Kesse|Oteng v The State|State v Otchere|State v Brobbey|Prince Jefri|Woledzi/i.test(c[0])},
  {k:'criminal',n:'Criminal Law',acts:/Criminal Offences|Criminal and Other Offences|Economic and Organised|Anti-Money|Cybersecurity Act|Electronic Transactions|Domestic Violence|^Marriages Act|^Companies Act|^Environmental Protection Act, 2025|Constitution of the Republic/,cases:c=>/criminal/i.test(c[2])},
  {k:'crimpro',n:'Criminal Procedure',acts:/Criminal and Other Offences|Courts Act|Juvenile Justice|Economic and Organised|Evidence Act|Constitution of the Republic|Supreme Court Rules|Court of Appeal Rules/,cases:c=>/criminal/i.test(c[2])},
  {k:'family',n:'Family Law',acts:/Children's|Domestic Violence|Matrimonial Causes|^Marriages Act|Customary Marriage and Divorce/,cases:c=>/family/i.test(c[2])&&!STU_SUCC.test(c[0])},
