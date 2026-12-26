@@ -1168,7 +1168,7 @@ function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPr
  if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
 /* Browsers keep an old copy of the page. version.json is always fetched fresh; if it differs, offer the update (never reload unasked). */
-const VER='ef400e';
+const VER='889b65';
 async function verCheck(){if(!VER||$('#newver'))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===VER||$('#newver'))return;
  const d=document.createElement('div');d.className='banner';d.id='newver';d.innerHTML='A newer version of LEXORA is ready. Your matters stay as they are. Finish what you are typing, then <button type="button" class="btn sm red" style="margin-left:6px">Update now</button>';
  d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v)+location.hash};$('#nobot').before(d)}catch(e){}}
@@ -6911,6 +6911,8 @@ $('#fbcopy').addEventListener('click',async()=>{try{await navigator.clipboard.wr
    Past questions, model answers and notes live in Supabase (study_items) and are readable only by students and the owner.
    The student's own answers stay in this browser. ---------- */
 var STU={acc:null,sbc:null,on:false,items:{},view:{k:'home'},timer:null};
+// succession cases sit in the family part of the library but belong to Equity and Succession in the student section
+const STU_SUCC=/^Agyentoa v Owusu|^Owusu and Another v Agyentoa|^Eid v Eid|^Hayford v Moses|^In re Kofi Antubam|^In re Koranteng-Addow|^Kells and Another|^Quagraine v Edu|^Tamakloe and Another|^Kwakye v Tuba|^Bamgbose v Daniel/;
 const STU_C=[
  {k:'interp',n:'Interpretation',acts:/Interpretation Act|Constitution of the Republic|Wills Act|Illiterates|^Land Act/,cases:c=>/interpret/i.test(c[0]+' '+c[1]+' '+(c[4]||''))},
  {k:'constitutional',n:'Constitutional Law',acts:/Constitution of the Republic|Commission on Human Rights|Electoral Commission|Chieftaincy Act|Imposition of Restrictions|State Proceedings|Local Governance/,cases:c=>/constitutional/i.test(c[2])},
@@ -6926,8 +6928,8 @@ const STU_C=[
  {k:'evidence',n:'Law of Evidence',acts:/Evidence Act|Law of Evidence in Ghana/,cases:c=>/evidence/i.test(c[2])},
  {k:'criminal',n:'Criminal Law and Procedure',acts:/Criminal Offences|Criminal and Other Offences|Juvenile Justice|Economic and Organised|Anti-Money|Evidence Act|Law of Evidence in Ghana/,cases:c=>/criminal/i.test(c[2])},
  {k:'crimpro',n:'Criminal Procedure',acts:/Criminal and Other Offences|Courts Act|Juvenile Justice|Economic and Organised|Evidence Act|Constitution of the Republic|Supreme Court Rules|Court of Appeal Rules/,cases:c=>/criminal/i.test(c[2])},
- {k:'family',n:'Family Law and Succession',acts:/Children's|Domestic Violence|Matrimonial Causes|Wills Act|Intestate Succession|^Marriages Act|Administration of Estates|Customary Marriage and Divorce/,cases:c=>/family|succession/i.test(c[2])},
- {k:'equity',n:'Equity and Trusts',acts:/Limitation Act/,cases:c=>/equit|trust/i.test(c[1]+' '+c[2])},
+ {k:'family',n:'Family Law',acts:/Children's|Domestic Violence|Matrimonial Causes|^Marriages Act|Customary Marriage and Divorce/,cases:c=>/family/i.test(c[2])&&!STU_SUCC.test(c[0])},
+ {k:'equity',n:'Equity and Succession',acts:/Limitation Act|Wills Act|Intestate Succession|Administration of Estates/,cases:c=>/equit|trust/i.test(c[1]+' '+c[2])||STU_SUCC.test(c[0])||/^Adade v Dade|^Boardman v Phipps|^Lambert Sackey|^Ama Serwaa v Gariba/.test(c[0])},
  {k:'land',n:'Land, Conveyancing and Drafting',acts:/^Land Act|Rent Act|Land Use and Spatial|Stool Lands|Stamp Duty/,cases:c=>/land/i.test(c[2])},
  {k:'labour',n:'Labour Law',acts:/^Labour Act|Constitution of the Republic|^Children's Act, 1998/,cases:c=>/labour|employ/i.test(c[2])||/Ghana Railway Corporation|State Fishing Corporation|Awuni v West/.test(c[0])},
  {k:'commercial',n:'Commercial Law',acts:/Sale of Goods|Hire-Purchase|Bills of Exchange|Auction Sales|^Contracts Act|Payment Systems|Banks and Specialised|Electronic Transactions|Incorporated Private Partnerships/,cases:c=>/commercial|banking/i.test(c[2])||/Hayford v Moses|Adjeley v Sowa/.test(c[0])}];
