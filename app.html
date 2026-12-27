@@ -1063,10 +1063,17 @@ async function delGo(b){const er=$('#delerr'),bad=m=>{er.textContent=m;er.hidden
  try{await c.auth.signOut({scope:'local'})}catch(e){}
  if(st)try{Object.keys(localStorage).filter(k=>k.startsWith('lexora-stu-')||k==='lexora-fc').forEach(k=>localStorage.removeItem(k))}catch(e){}
  STU.items={};ACC=null;accCache(null);stuSet(null,sbc);acctState();$('#acctb').innerHTML='<p class="okline">Your account has been deleted.</p><div class="row" style="justify-content:flex-end"><button type="button" class="btn red" id="acctdone">Close</button></div>'}
+/* The law library and Research need an account with a current plan (hosted site only). Every way in goes through libAsk. */
+let acctWhy='';const libOk=()=>!ACCT()||accessOk()||!!(ACC&&ACC.owner);
+async function libAsk(fn){if(!ACC){try{await refreshAccess()}catch(e){}acctState();if(libOk())return fn()}
+ acctWhy=ACC?'The law library and Research need a current LEXORA plan.':'The law library and Research are for LEXORA account holders. Sign in, or create an account.';return openAcct(fn)}
+const libLock=()=>`<div class="empty"><h3>${ACC?'Research needs a current plan':'Sign in to use Research'}</h3><p>${esc(ACC?(accessMsg()||'Start your free student trial, or ask your firm to add you.'):'The law library and Research are for LEXORA account holders.')}</p><div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button type="button" class="btn red" data-libin>${ACC?'Open my account':'Sign in or create an account'}</button>${RNOTES.length?'<button type="button" class="btn ghost" data-libsave>Save my research notes to a file</button>':''}</div></div>`;
+document.addEventListener('click',e=>{if(e.target.closest('[data-libin]')){libAsk(()=>{});return}const b=e.target.closest('[data-libsave]');
+ if(b)saveFile(new Blob([RNOTES.map(n=>'QUESTION: '+(n.q||'')+'\n'+new Date(n.at).toLocaleDateString('en-GB')+'\n\n'+(n.turns||[]).map(x=>x.role==='user'?'Q: '+x.q:x.text).join('\n\n')+'\n\nSOURCES\n'+(n.src||[]).map((s,i)=>'[S'+(i+1)+'] '+s.label).join('\n')).join('\n\n----------------------------------------\n\n')],{type:'text/plain'}),'LEXORA-research-notes.txt',b)});
 const dmy=s=>s?fmtD(String(s).slice(0,10),true):'';
-function acctView(){const b=$('#acctb');if(!ACC){b.innerHTML=acctForm();return}
+function acctView(){const b=$('#acctb');const why=acctWhy&&!libOk()?`<p class="okline" style="margin:0">${esc(acctWhy)}</p>`:'';if(!ACC){b.innerHTML=(acctMode==='in'||acctMode==='up'?why:'')+acctForm();return}
  const st=accessOk()?`<span class="due fine">${ACC.ti&&ACC.ti.trial?'Free trial until':'Active until'} ${dmy(ACC.expires)}</span>`:ACC.firm?`<span class="due over">Ended ${dmy(ACC.expires)}</span>`:'';
- b.innerHTML=`<div class="card" style="margin:0"><div class="note">Signed in as</div><b>${esc(ACC.name||ACC.uname||ACC.email)}</b><div class="note">${esc(ACC.email)}</div>
+ b.innerHTML=why+`<div class="card" style="margin:0"><div class="note">Signed in as</div><b>${esc(ACC.name||ACC.uname||ACC.email)}</b><div class="note">${esc(ACC.email)}</div>
   ${ACC.firm?`<div style="margin-top:10px"><b>${esc(ACC.firm)}</b> · ${esc(PLANS[ACC.plan]||ACC.plan||'')} · ${ACC.plan==='student'?'Law student':ACC.role==='admin'?'Firm administrator':'Lawyer'}</div><div style="margin-top:6px">${st}</div>`:''}
   ${ACC.offline?'<p class="note">Could not reach the LEXORA server. Showing what this computer last knew.</p>':''}
   ${accessMsg()?`<p class="err" style="margin-top:10px">${esc(accessMsg())}</p>`:''}</div>
@@ -1104,7 +1111,7 @@ async function acctTeam(){const w=$('#acctteam');if(!w)return;const c=await sbc(
  acctUsage(c,m.data)}
 async function openAcct(after){acctAfter=after||null;$('#acctm').classList.add('on');$('#acctb').innerHTML='<p class="note">Checking your account…</p>';
  try{await refreshAccess()}catch(e){ACC=null}if(acctMode==='reset'&&ACC)ACC=null;acctView();setTimeout(()=>{const f=$('#acctb input');if(f)f.focus()},30)}
-function closeAcct(){$('#acctm').classList.remove('on');acctMode='in';const a=acctAfter;acctAfter=null;if(a&&accessOk())a()}
+function closeAcct(){$('#acctm').classList.remove('on');acctMode='in';const a=acctAfter,w=acctWhy;acctAfter=null;acctWhy='';if(a&&(accessOk()||w&&libOk()))a()}
 async function acctSubmit(e){e.preventDefault();const go=$('#acgo');if(!go)return;const m=go.dataset.m,er=$('#acerr'),em=($('#acem')||{}).value,pw=($('#acpw')||{}).value;
  const fail=t=>{er.textContent=t;er.hidden=false;go.disabled=false};er.hidden=true;go.disabled=true;
  const SBERR=x=>{const s=String(x&&x.message||x||'');if(/invalid login/i.test(s))return'The email or password is not right.';if(/not confirmed/i.test(s))return'Please confirm your email first: open the link we sent you.';if(/already registered|already exists/i.test(s))return'There is already an account with this email. Sign in instead.';if(/rate limit|too many/i.test(s))return'Too many attempts. Wait a few minutes and try again.';if(/password/i.test(s)&&/(short|least|weak)/i.test(s))return'Choose a longer password (at least 8 characters).';if(/fetch|network/i.test(s))return'Could not reach the LEXORA server. Check your internet connection.';return s||'Something went wrong. Try again.'};
@@ -1118,7 +1125,7 @@ async function acctSubmit(e){e.preventDefault();const go=$('#acgo');if(!go)retur
   await refreshAccess();acctView();acctState()}
  catch(x){fail(SBERR(x))}}
 // Sidebar label and AI banner follow the account state
-function acctState(){if(!ACCT())return;$('#acctsb').textContent=ACC&&ACC.email?'Account':'Sign in';
+function acctState(){if(!ACCT())return;try{for(const h of ['gen','matter','tax'])if(rHost(h)&&rHost(h).innerHTML)renderRes(h)}catch(e){}if(!libOk()){$('#resm').classList.remove('on');if(/^(Case|Act|Law)/.test($('#dmeta').textContent)||LAW.acts.some(a=>a[0]===$('#dmeta').textContent))dr.classList.remove('on')}$('#acctsb').textContent=ACC&&ACC.email?'Account':'Sign in';
  if(accessOk()||(ACC&&ACC.owner)){if(!watchP)watchP=loadWatch()}else{WATCH=null;watchP=null;watchState()}
  if(S&&!accessOk()){S=null;const nb=$('#nobot');if(nb)nb.hidden=false;render()}}
 
@@ -1192,7 +1199,7 @@ function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPr
  if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
 /* Browsers keep an old copy of the page. version.json is always fetched fresh; if it differs, offer the update (never reload unasked). */
-const VER='43c25b';
+const VER='708d10';
 async function verCheck(){if(!VER||$('#newver'))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===VER||$('#newver'))return;
  const d=document.createElement('div');d.className='banner';d.id='newver';d.innerHTML='A newer version of LEXORA is ready. Your matters stay as they are. Finish what you are typing, then <button type="button" class="btn sm red" style="margin-left:6px">Update now</button>';
  d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v)+location.hash};$('#nobot').before(d)}catch(e){}}
@@ -1200,7 +1207,7 @@ if(HOSTED){setTimeout(verCheck,1500);setInterval(verCheck,600000);document.addEv
 async function hostedInit(){$('#apib').hidden=false;if(VER)$('#sftext').insertAdjacentHTML('afterend',' <span id="ver">Version '+VER+'.</span>');
  $('#sftext').textContent='Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm\'s own API key, only when you analyse or ask.';
  $('#welpriv').textContent='Your matters stay in this browser, on this computer. Text goes to Anthropic, on your firm\'s own API key, only when you analyse or ask.';
- const nb=$('#nobot');nb.innerHTML='AI analysis is not connected yet. You can still upload files, read them and search Ghana law. <button type="button" class="btn sm red" id="nbcon" style="margin-left:6px">Connect your firm\'s AI</button>';$('#nbcon').onclick=openApi;
+ const nb=$('#nobot');nb.innerHTML='AI analysis is not connected yet. You can still upload files and read them. <button type="button" class="btn sm red" id="nbcon" style="margin-left:6px">Connect your firm\'s AI</button>';$('#nbcon').onclick=openApi;
  CL.state='site';cloudStatus();const st=apiStore();
  if(ACCT()){$('#acctsb').hidden=false;try{await refreshAccess()}catch(e){ACC=null}acctState();
   const ask=new URLSearchParams(location.search).get('account');let seen=true;try{seen=sessionStorage.getItem('lexora-trial-ask');if(ACC&&ACC.ti&&ACC.ti.can)sessionStorage.setItem('lexora-trial-ask','1')}catch(e){}
@@ -4755,7 +4762,7 @@ function openDoc(id,quote){const d=docById(id);if(!d)return;lastFocus=document.a
  dr.classList.add('on');$('#dclose').focus();const h=$('#hit');if(h)h.scrollIntoView({block:'center'})}
 $('#dbody').addEventListener('click',e=>{const b=e.target.closest('[data-ochk]');if(b)openCheck(b.dataset.ochk)});
 const caseCache={};
-async function openCase(i,pass){const c=LAW.c[i];if(!c)return;lastFocus=document.activeElement;
+async function openCase(i,pass){const c=LAW.c[i];if(!c)return;if(!libOk())return libAsk(()=>openCase(i,pass));lastFocus=document.activeElement;
  $('#dmeta').textContent='Case · '+(c[2]||'');$('#dtitle').textContent=c[0];
  const head=`<div class="card" style="margin-bottom:14px"><p style="margin:0">${esc(c[1])}</p></div>${CNOTES[i]?`<p class="rwarn" role="note" style="margin:0 0 12px"><b>Note:</b> ${esc(CNOTES[i])}</p>`:''}<p class="note">Judgment text only: the law reporter's headnote, catchwords and notes are left out. Check the official report before you cite it.</p><div class="row" style="margin-bottom:12px;align-items:center">${c[3]?`<div class="seg ctabs"><button type="button" class="on" data-ct="j">Judgment</button><button type="button" data-ct="a">Analysis</button><button type="button" data-ct="q">Ask about this case</button></div>`:''}<button type="button" class="btn ghost sm" data-citcase="${i}">Who cites this case, and how</button></div>`
   +(c[3]?`<div class="cpane" data-cp="a" hidden><div id="cbo">${cbGet(i)?cbHtml(i,cbGet(i)):''}</div><button type="button" class="btn sm" id="cbgo"${cbGet(i)?' hidden':''}>Write the analysis</button></div>
@@ -5382,6 +5389,7 @@ const JTOPIC=[[/\b(chief|chieftaincy|stool|skin|enstool|destool|paramount|tradit
 const JCORE=[2,3,4,5,11,15,16,20,21,39,42,43,44,47,48,49,50,57].map(n=>CA(n));
 async function jurFree(){const o=jurInput(),q=o.free.trim(),out=$('#jres'),btn=$('#jask');
  if(q.length<12){out.innerHTML='<p class="note" style="color:var(--red)">Say a little more about the case first.</p>';$('#jfree').focus();return}
+ if(!libOk()){libAsk(jurFree);return}
  btn.disabled=true;const seq=++jurSeq;out.innerHTML='<p class="note">Searching your library…</p>';
  try{await loadLib();const ctx=[o.kind==='crim'?'criminal offence trial':o.kind==='appeal'?'appeal':'',(o.kind==='crim'&&o.u18)?'juvenile under eighteen':''].join(' ');
   const hits=(await libFind(q+' '+ctx+' jurisdiction court',9000)).filter(h=>!(LAW.acts[h.ai][0].startsWith(JACT.courts)&&JCORE.some(c=>c.ref===h.ref)));
@@ -5676,7 +5684,7 @@ const rHost=h=>document.querySelector(`.rhost[data-rh="${h}"]`);
 const rMat=h=>h==='matter'||h==='tax'?M:null;
 function rCounts(){return `${LAW.n.toLocaleString()} provisions from ${LAW.acts.length} Acts and rules, ${LAW.c.length} cases${RUPS.length?`, ${RUPS.length} text${RUPS.length===1?'':'s'} you added`:''}${knLive().length?`, ${knLive().length} firm knowledge item${knLive().length===1?'':'s'}`:''}`}
 function rFilterOpts(f){return `<option value="">All sources</option><option value="law"${f==='law'?' selected':''}>Acts and rules</option><option value="case"${f==='case'?' selected':''}>Cases</option><option value="up"${f==='up'?' selected':''}>Your uploads</option><option value="kn"${f==='kn'?' selected':''}>Firm knowledge</option>${ARTS.length?`<option value="ar"${f==='ar'?' selected':''}>Articles (commentary)</option>`:''}<option value="tax"${f==='tax'?' selected':''}>Tax Acts and tax cases</option><optgroup label="One Act or set of rules">${LAW.acts.map((a,i)=>`<option value="a${i}"${f==='a'+i?' selected':''}>${esc(a[0])}</option>`).join('')}</optgroup>`}
-function renderRes(h){const el=rHost(h);if(!el)return;const s=rst(h),m=rMat(h);
+function renderRes(h){const el=rHost(h);if(!el)return;if(!libOk()){el.innerHTML=libLock();return}const s=rst(h),m=rMat(h);
  const saved=m&&!m.sample?(m.research||[]).length:0;
  const tabs=[['res','Search results'],...(h==='tax'?[]:[['sub','Browse by subject']]),...(h==='tax'||!ARTS_ON()?[]:[['art','Articles']]),['note',h==='tax'?'Tax advice note':'Research note'],['hist',`History (${RNOTES.length})`],['ups',`Your uploads (${RUPS.length})`],['cit','Citator']];if(m)tabs.splice(2,0,['saved',`Saved to this matter (${saved})`]);
  el.innerHTML=(h==='gen'?cqHtml():'')+`<div class="rbar"><textarea rows="2" data-r="q" placeholder="${h==='tax'?'Ask the tax question with the facts, e.g. My client, a Ghanaian resident, is selling a house in Accra he has owned for 10 years for GHS 2 million. Is the gain taxable, how much, and is there any exemption?':'Ask a question or type words to search, e.g. Can an employer end a contract without notice?'}" aria-label="Your research question">${esc(s.q)}</textarea>
@@ -5790,7 +5798,7 @@ async function addUploads(h,files){const el=rHost(h);const st=()=>el.querySelect
    const u={id:rid(),name:f.name,title:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim(),text:text.slice(0,3000000),at:Date.now()};if(r.ocr)u.ocr=1;await ridb('u','readwrite',s=>s.put(u));RUPS.unshift(u);ok++}
   catch(e){errs.push(`${f.name} ${e.message&&/^[a-z]/.test(e.message)?e.message:': '+(e.message||'could not be read.')}`)}}
  RIX=null;for(const k in RS)RS[k].res=null;rAll();const p=st();if(p)p.textContent=(ok?`Added ${ok} file${ok===1?'':'s'}.`:'')+warn+(errs.length?' '+errs.join(' '):'')}
-async function openSrc(key,hl){const [k,a,...rest]=key.split(':');RHL=hl||RHL;lastFocus=document.activeElement;dr.style.zIndex=modalOn()?'40':'';
+async function openSrc(key,hl){const [k,a,...rest]=key.split(':');if((k==='l'||k==='c')&&!libOk())return libAsk(()=>openSrc(key,hl));RHL=hl||RHL;lastFocus=document.activeElement;dr.style.zIndex=modalOn()?'40':'';
  if(k==='c'){openCase(+a);return}
  if(k==='a'){arOpen(a);return}
  let meta='',title='',body='',extra='';
@@ -5837,7 +5845,7 @@ function rWire(el){const h=el.dataset.rh;
   if(r==='copy'){try{await navigator.clipboard.writeText(noteWord(n).replace(/^[#^]+\s/gm,''));flashBtn(b,'Copied')}catch(x){flashBtn(b,'Copy not allowed here')}}})}
 function rMatter(){const s=rst('matter');if(M&&s.mid!==M.id){if(s.ctl)s.ctl.abort();Object.assign(s,{mid:M.id,q:'',res:null,note:null,tab:'res',msg:'',live:null})}renderRes('matter');
  const t=rst('tax');if(M&&t.mid!==M.id){if(t.ctl)t.ctl.abort();Object.assign(t,{mid:M.id,q:'',f:'tax',res:null,note:null,tab:'note',msg:'',live:null})}renderRes('tax')}
-function openRes(){$('#resm').classList.add('on');renderRes('gen');const t=rHost('gen').querySelector('[data-r="q"]');if(t)t.focus();if(S||RIX)loadRIX().catch(()=>{})}
+function openRes(){if(!libOk()){libAsk(openRes);return}$('#resm').classList.add('on');renderRes('gen');const t=rHost('gen').querySelector('[data-r="q"]');if(t)t.focus();if(S||RIX)loadRIX().catch(()=>{})}
 
 /* ---------- Citator: check a document's citations, case treatment, who cites a case, is this law still good ----------
    Everything is checked against the library, the lawyer's uploads and LEXORA Watch. Nothing outside is guessed. */
@@ -6027,7 +6035,7 @@ async function citCaseRun(h,q){const s=rst(h),c=s.ccase||(s.ccase={});if(q!=null
  try{c.res=await citCase(c.q);rSet(h,'')}catch(e){rSet(h,'The library could not be loaded. Check your connection and try again.')}renderRes(h)}
 async function citLawRun(h){const s=rst(h),c=s.claw||(s.claw={});const el=rHost(h);c.ai=+el.querySelector('[data-c="lai"]').value;c.sec=el.querySelector('[data-c="lsec"]').value;rSet(h,'Checking…');
  try{c.res=await citLaw(c.ai,c.sec);rSet(h,'')}catch(e){rSet(h,'The library could not be loaded. Check your connection and try again.')}renderRes(h)}
-function citGo(mode,val){let h=$('#resm').classList.contains('on')?'gen':(location.hash==='#research'?'matter':null);if(!h){openRes();h='gen'}
+function citGo(mode,val){if(!libOk()){libAsk(()=>citGo(mode,val));return}let h=$('#resm').classList.contains('on')?'gen':(location.hash==='#research'?'matter':null);if(!h){openRes();h='gen'}
  if(dr.classList.contains('on'))closeDoc();const s=rst(h);s.tab='cit';s.cm=mode;
  if(mode==='case'){renderRes(h);citCaseRun(h,val)}else if(mode==='law'){const [ai,ref]=String(val).split('|');s.claw={ai:+ai,sec:ref||''};renderRes(h);citLawRun(h)}else renderRes(h)}
 function citWire(el){const h=el.dataset.rh;
