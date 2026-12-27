@@ -182,6 +182,7 @@ body.stu .mpick,body.stu #nav,body.stu .sidelinks>button:not(#stub):not(#resb):n
 .stucard:hover{border-color:#e8251a}.stucard b{display:block;font-size:16px;margin-bottom:6px}.stucard small{color:var(--mute,#666)}
 .stutabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}.stutabs button{border:1px solid var(--line,#ddd);background:none;border-radius:20px;padding:6px 14px;font:inherit;cursor:pointer}.stutabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .stulist{list-style:none;padding:0;margin:0}.stulist li{border-bottom:1px solid var(--line,#eee);padding:10px 0}.stulist button.lk{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;font-weight:600}.stulist button.lk:hover{color:#e8251a;color:light-dark(#e8251a,#f09994)}
+.airep{margin-top:12px}
 .stuq{background:var(--card);border:1px solid var(--line,#ddd);border-radius:12px;padding:16px;margin:10px 0}
 .stutimer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.stutimer .clock{font:600 22px/1 ui-monospace,monospace;min-width:90px}.stutimer .clock.late{color:#e8251a;color:light-dark(#e8251a,#f09994)}
 #stuv textarea.stuans{width:100%;min-height:320px;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line,#ccc)}
@@ -993,7 +994,7 @@ if(!HOSTED){(async()=>{try{S=await claude.use('sample')}catch(e){S=null}if(!S)$(
 setTimeout(()=>{if(!S&&!window.claude)$('#nobot').hidden=false},4000)}
 /* ---------- Hosted site: the firm's own Anthropic API key ---------- */
 const API_MODEL='claude-opus-5-5';
-Object.assign(ERR,{no_model:'This API key cannot use the Claude model LEXORA needs. In the Anthropic console, check that the key\'s workspace allows it, or create a new key.',stalled:'Claude stopped answering. Check your internet connection, then try again.',stu_offline:'Could not reach LEXORA\'s AI. Check your internet connection, then try again.',stu_limit:'You have used all your AI uses for today. They come back tomorrow, or click Ask for more.',stu_noaccess:'Your Student plan is not active. Sign in with your student account, or ask LEXORA to renew your plan.',stu_paused:'Student AI is paused for a short while. Please try again later.',stu_not_set_up:'Student AI is not switched on yet. Please try again later.',bad_key:'The API key was not accepted. Check it in AI connection.',spend_limit:'A spending limit on this API key has been reached, even if there is credit left. In the Anthropic console, look at Limits, and at the limit on the workspace the key belongs to.',no_credit:'Anthropic says the account this API key belongs to is out of credit. Check that the key was made in the same account, or organisation, where you see the balance.',busy:'Claude is very busy right now. Try again in a few minutes.',offline:'Could not reach Anthropic. Check your internet connection.',no_ai:'Connect your firm\'s AI first (AI connection, bottom left).'});
+Object.assign(ERR,{no_model:'This API key cannot use the Claude model LEXORA needs. In the Anthropic console, check that the key\'s workspace allows it, or create a new key.',stalled:'Claude stopped answering. Check your internet connection, then try again.',stu_offline:'Could not reach LEXORA\'s AI. Check your internet connection, then try again.',stu_limit:'There are no AI uses left for you today. They come back tomorrow, or click Ask for more.',stu_noaccess:'Your Student plan is not active. Sign in with your student account, or ask LEXORA to renew your plan.',stu_paused:'Student AI is paused for a short while. Please try again later.',stu_not_set_up:'Student AI is not switched on yet. Please try again later.',bad_key:'The API key was not accepted. Check it in AI connection.',spend_limit:'A spending limit on this API key has been reached, even if there is credit left. In the Anthropic console, look at Limits, and at the limit on the workspace the key belongs to.',no_credit:'Anthropic says the account this API key belongs to is out of credit. Check that the key was made in the same account, or organisation, where you see the balance.',busy:'Claude is very busy right now. Try again in a few minutes.',offline:'Could not reach Anthropic. Check your internet connection.',no_ai:'Connect your firm\'s AI first (AI connection, bottom left).'});
 function apiStore(){try{return JSON.parse(localStorage.getItem('lexora-api')||sessionStorage.getItem('lexora-api')||'null')}catch(e){return null}}
 let anthLoad=null;function loadAnth(){return anthLoad||(anthLoad=new Promise((ok,no)=>{if(window.Anthropic)return ok();const sc=document.createElement('script');sc.src='vendor/anthropic.min.js';sc.onload=()=>ok();sc.onerror=()=>{anthLoad=null;no({code:'offline'})};document.head.appendChild(sc)}))}
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -1036,29 +1037,49 @@ const accCache=v=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('
 /* usage counts for the firm's administrator: the tool used and the day, never any content */
 function useLog(k){try{if(!HOSTED||!SUPA||!ACC||!ACC.firm_id||ACC.offline)return;sbc().then(c=>c.rpc('log_use',{k})).then(()=>{},()=>{})}catch(e){}}
 async function refreshAccess(){const c=await sbc();const {data:{session}}=await c.auth.getSession();if(!session){ACC=null;accCache(null);stuSet(null,sbc);return null}
- try{await c.rpc('claim_invite');const {data,error}=await c.rpc('my_access');if(error)throw error;ACC={...(data||{}),email:session.user.email,uname:session.user.user_metadata&&session.user.user_metadata.name};accCache({firm:ACC.firm,expires:ACC.expires,active:ACC.active,email:ACC.email,role:ACC.role,owner:ACC.owner,plan:ACC.plan});if(ACC.firm_id&&localStorage.getItem('lexora-use-day')!==todayS()){localStorage.setItem('lexora-use-day',todayS());useLog('open')}}
+ try{await c.rpc('claim_invite');const {data,error}=await c.rpc('my_access');if(error)throw error;ACC={...(data||{}),email:session.user.email,uname:session.user.user_metadata&&session.user.user_metadata.name};if(!ACC.firm||ACC.plan==='student'){try{const r=await c.rpc('stu_trial_info');if(!r.error&&r.data)ACC.ti=r.data}catch(x){}}accCache({firm:ACC.firm,expires:ACC.expires,active:ACC.active,email:ACC.email,role:ACC.role,owner:ACC.owner,plan:ACC.plan});if(ACC.firm_id&&localStorage.getItem('lexora-use-day')!==todayS()){localStorage.setItem('lexora-use-day',todayS());useLog('open')}}
  catch(e){const k=accCache();ACC=k&&k.email===session.user.email?{...k,offline:true}:{email:session.user.email,offline:true}}
  stuSet(ACC,sbc);return ACC}
 const accessOk=()=>!!(ACC&&ACC.firm&&(ACC.offline?ACC.expires>=todayS():ACC.active));
 function accessMsg(){if(!ACC)return'Sign in to your LEXORA account to connect your firm\'s AI.';
- if(!ACC.firm)return ACC.owner?'You are signed in as the LEXORA owner, but you are not a member of a firm. Add yourself to a firm on the admin page to use the AI features.':'Your email is not on any firm\'s list yet. Ask your firm\'s LEXORA administrator to add '+ACC.email+', then sign in again.';
- if(!accessOk())return`${ACC.firm}'s LEXORA subscription ended on ${fmtD(ACC.expires,true)}. Contact us to renew.`;return''}
+ if(!ACC.firm&&ACC.ti&&ACC.ti.can)return'';if(!ACC.firm)return ACC.owner?'You are signed in as the LEXORA owner, but you are not a member of a firm. Add yourself to a firm on the admin page to use the AI features.':'Your email is not on any firm\'s list yet. Ask your firm\'s LEXORA administrator to add '+ACC.email+', then sign in again.';
+ if(!accessOk()&&ACC.plan==='student')return stuEnded(ACC);if(!accessOk())return`${ACC.firm}'s LEXORA subscription ended on ${fmtD(ACC.expires,true)}. Contact us to renew.`;return''}
+const stuEnded=a=>`Your ${a.ti&&a.ti.trial?'free trial':'Student plan'} ended on ${fmtD(a.expires,true)}. ${a.ti&&a.ti.pay_note||'To carry on, write to info@asklexora.com.'}`;
+const nDays=n=>n+' day'+(n===1?'':'s'),nAI=n=>n?`${n} AI use${n===1?'':'s'} a day`:'';
+function trialCard(){const i=ACC&&!ACC.firm&&!ACC.owner&&!ACC.offline?ACC.ti:null;if(!i)return'';
+ if(i.can)return`<div class="card" style="margin:0"><b>Are you a law student?</b><p style="margin:6px 0">Start your free ${i.days}-day trial: all the course notes, past questions and model answers${i.ai?', plus '+nAI(i.ai):''}. No payment details needed. It ends by itself, and you can only have one.</p><button type="button" class="btn red" id="trialgo">Start my free trial</button></div><p class="note" style="margin:0">Work in a law firm? Don't start a trial. Ask your firm's LEXORA administrator to add ${esc(ACC.email)}, then sign in again.</p>`;
+ return i.used?`<p class="note" style="margin:0">This email has already had its free student trial. ${esc(i.pay_note||'')}</p>`:''}
+async function trialOffer(){try{const c=await sbc(),{data,error}=await c.rpc('stu_trial_offer'),e=$('#actrial');if(!error&&data&&data.open&&e){e.innerHTML='<b>Law student?</b> You don\'t need an invitation. Create your account, confirm your email, then start your free '+data.days+'-day trial.';e.hidden=false}}catch(x){}}
+const TRIALWHY={closed:'The free trial is not open right now.',used:'This email has already had its free trial.',confirm:'Please confirm your email first: open the link we sent you.',member:'This account already has a plan.',invited:'Your firm has already invited you. Sign out and sign in again to join it.'};
+async function trialStart(b){b.disabled=true;let d=null;try{const c=await sbc();const r=await c.rpc('stu_trial_start');if(!r.error)d=r.data}catch(e){}
+ if(!d||!d.ok){b.disabled=false;toast(TRIALWHY[d&&d.why]||'The trial could not be started. Check your connection and try again.');return}
+ await refreshAccess();acctState();closeAcct();toast('Your free trial has started. It runs until '+dmy(d.expires)+'.')}
+/* Delete my account: removes the sign-in and what the server holds. Matters live only in this browser and stay. */
+const DELWHY={owner:'The LEXORA owner\'s account cannot be deleted here.',last_admin:'You are the only administrator of your firm. Make someone else the administrator first, or remove the other lawyers.'};
+function delView(){const st=ACC&&ACC.plan==='student';$('#acctb').innerHTML=`<h3 style="margin:0">Delete my account</h3><p style="margin:0">This deletes your sign-in, your name and email, your usage counts and any requests or reports you sent to LEXORA. ${st?'Your practice answers and flashcards on this device are deleted too. If you have paid, the rest of your plan is lost.':'Matters are kept only in this browser. They are not on our server and will not be deleted.'}</p><p style="margin:0"><b>This cannot be undone.</b></p><label class="f">Type DELETE to confirm<input id="deltxt" autocomplete="off" autocapitalize="characters"></label><p class="err" id="delerr" hidden></p><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="delno">Keep my account</button><button type="button" class="btn red" id="delgo">Delete my account</button></div>`}
+async function delGo(b){const er=$('#delerr'),bad=m=>{er.textContent=m;er.hidden=false;b.disabled=false};if($('#deltxt').value.trim().toUpperCase()!=='DELETE')return bad('Type DELETE in the box first.');
+ b.disabled=true;er.hidden=true;const st=ACC&&ACC.plan==='student';let d=null,c;try{c=await sbc();const r=await c.rpc('delete_my_account');if(!r.error)d=r.data}catch(e){}
+ if(!d||!d.ok)return bad(DELWHY[d&&d.why]||'Your account could not be deleted. Check your connection and try again, or write to info@asklexora.com and we will delete it for you.');
+ try{await c.auth.signOut({scope:'local'})}catch(e){}
+ if(st)try{Object.keys(localStorage).filter(k=>k.startsWith('lexora-stu-')||k==='lexora-fc').forEach(k=>localStorage.removeItem(k))}catch(e){}
+ STU.items={};ACC=null;accCache(null);stuSet(null,sbc);acctState();$('#acctb').innerHTML='<p class="okline">Your account has been deleted.</p><div class="row" style="justify-content:flex-end"><button type="button" class="btn red" id="acctdone">Close</button></div>'}
 const dmy=s=>s?fmtD(String(s).slice(0,10),true):'';
 function acctView(){const b=$('#acctb');if(!ACC){b.innerHTML=acctForm();return}
- const st=accessOk()?`<span class="due fine">Active until ${dmy(ACC.expires)}</span>`:ACC.firm?`<span class="due over">Ended ${dmy(ACC.expires)}</span>`:'';
+ const st=accessOk()?`<span class="due fine">${ACC.ti&&ACC.ti.trial?'Free trial until':'Active until'} ${dmy(ACC.expires)}</span>`:ACC.firm?`<span class="due over">Ended ${dmy(ACC.expires)}</span>`:'';
  b.innerHTML=`<div class="card" style="margin:0"><div class="note">Signed in as</div><b>${esc(ACC.name||ACC.uname||ACC.email)}</b><div class="note">${esc(ACC.email)}</div>
   ${ACC.firm?`<div style="margin-top:10px"><b>${esc(ACC.firm)}</b> · ${esc(PLANS[ACC.plan]||ACC.plan||'')} · ${ACC.plan==='student'?'Law student':ACC.role==='admin'?'Firm administrator':'Lawyer'}</div><div style="margin-top:6px">${st}</div>`:''}
   ${ACC.offline?'<p class="note">Could not reach the LEXORA server. Showing what this computer last knew.</p>':''}
   ${accessMsg()?`<p class="err" style="margin-top:10px">${esc(accessMsg())}</p>`:''}</div>
+  ${trialCard()}
   ${ACC.role==='admin'&&!ACC.offline?'<div id="acctteam"><p class="note">Loading your lawyers…</p></div>':''}
-  <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px">${ACC.owner?'<a class="btn ghost" href="admin.html" target="_blank" rel="noopener">Open the admin page</a>':'<span></span>'}<span class="row" style="gap:8px"><button type="button" class="btn ghost" id="acctout">Sign out</button><button type="button" class="btn red" id="acctdone">${acctAfter&&accessOk()?'Continue':'Done'}</button></span></div>`;
+  <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px">${ACC.owner?'<a class="btn ghost" href="admin.html" target="_blank" rel="noopener">Open the admin page</a>':'<span></span>'}<span class="row" style="gap:8px"><button type="button" class="btn ghost" id="acctout">Sign out</button><button type="button" class="btn red" id="acctdone">${acctAfter&&accessOk()?'Continue':'Done'}</button></span></div>${ACC.offline||ACC.owner?'':'<div><button type="button" class="btn ghost sm" id="acctdel">Delete my account</button></div>'}`;
  if(ACC.role==='admin'&&!ACC.offline&&ACC.plan!=='student')acctTeam()}
 function acctForm(){const m=acctMode;
  if(m==='reset')return`<p class="lede" style="margin:0">Choose a new password.</p><label class="f">New password<input id="acpw" type="password" autocomplete="new-password" minlength="8"></label><p class="err" id="acerr" hidden></p><div class="row" style="justify-content:flex-end"><button class="btn red" id="acgo" data-m="reset">Save new password</button></div>`;
  if(m==='forgot')return`<p class="lede" style="margin:0">We'll email you a link to set a new password.</p><label class="f">Email<input id="acem" type="email" autocomplete="email"></label><p class="err" id="acerr" hidden></p><div class="row" style="justify-content:space-between"><button type="button" class="btn ghost" data-am="in">Back to sign in</button><button class="btn red" id="acgo" data-m="forgot">Send the link</button></div>`;
  const up=m==='up';
  return`<div class="seg" style="align-self:flex-start"><button type="button" data-am="in" class="${up?'':'on'}">Sign in</button><button type="button" data-am="up" class="${up?'on':''}">Create account</button></div>
-  ${up?'<p class="note" style="margin:0">Use the email your firm or LEXORA invited. If you have not been invited, ask your firm\'s LEXORA administrator first.</p><label class="f">Your name<input id="acnm" autocomplete="name"></label>':''}
+  ${up?'<p class="note" style="margin:0">Use the email your firm or LEXORA invited. If you have not been invited, ask your firm\'s LEXORA administrator first.</p><p class="note" id="actrial" style="margin:0" hidden></p><label class="f">Your name<input id="acnm" autocomplete="name"></label>':''}
   <label class="f">Email<input id="acem" type="email" autocomplete="email"></label>
   <label class="f">Password<input id="acpw" type="password" autocomplete="${up?'new-password':'current-password'}" ${up?'minlength="8" placeholder="At least 8 characters"':''}></label>
   <p class="err" id="acerr" hidden></p>
@@ -1171,7 +1192,7 @@ function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPr
  if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
 /* Browsers keep an old copy of the page. version.json is always fetched fresh; if it differs, offer the update (never reload unasked). */
-const VER='eb1ae5';
+const VER='43c25b';
 async function verCheck(){if(!VER||$('#newver'))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===VER||$('#newver'))return;
  const d=document.createElement('div');d.className='banner';d.id='newver';d.innerHTML='A newer version of LEXORA is ready. Your matters stay as they are. Finish what you are typing, then <button type="button" class="btn sm red" style="margin-left:6px">Update now</button>';
  d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v)+location.hash};$('#nobot').before(d)}catch(e){}}
@@ -1181,7 +1202,9 @@ async function hostedInit(){$('#apib').hidden=false;if(VER)$('#sftext').insertAd
  $('#welpriv').textContent='Your matters stay in this browser, on this computer. Text goes to Anthropic, on your firm\'s own API key, only when you analyse or ask.';
  const nb=$('#nobot');nb.innerHTML='AI analysis is not connected yet. You can still upload files, read them and search Ghana law. <button type="button" class="btn sm red" id="nbcon" style="margin-left:6px">Connect your firm\'s AI</button>';$('#nbcon').onclick=openApi;
  CL.state='site';cloudStatus();const st=apiStore();
- if(ACCT()){$('#acctsb').hidden=false;try{await refreshAccess()}catch(e){ACC=null}acctState()}
+ if(ACCT()){$('#acctsb').hidden=false;try{await refreshAccess()}catch(e){ACC=null}acctState();
+  const ask=new URLSearchParams(location.search).get('account');let seen=true;try{seen=sessionStorage.getItem('lexora-trial-ask');if(ACC&&ACC.ti&&ACC.ti.can)sessionStorage.setItem('lexora-trial-ask','1')}catch(e){}
+  if(ask==='delete')openAcct().then(()=>{if(ACC&&!ACC.owner&&!ACC.offline)delView()});else if(ask==='new'&&!ACC){acctMode='up';openAcct().then(trialOffer)}else if(ACC&&ACC.ti&&ACC.ti.can&&!seen)openAcct()}
  if(st&&st.k&&(ACCT()?accessOk():await codeOk(st.c))){try{await loadAnth();S=makeApiS(st.k)}catch(e){S=null}}
  nb.hidden=!!S;render()}
 function openApi(){if(ACCT()&&!accessOk()){openAcct(openApi);return}const on=!!S;$('#apion').hidden=!on;{const k=(apiStore()||{}).k||'';let x=$('#apitail');if(!x){x=document.createElement('p');x.id='apitail';x.className='note';$('#apion').prepend(x)}x.textContent=on&&k?'This browser is using the API key ending in …'+k.slice(-4)+'.':''}$('#apiform').hidden=on;$('#apierr').hidden=true;$('#apicl').hidden=!FIRM_CODES.length||ACCT();$('#apim').classList.add('on');setTimeout(()=>(on?$('#apidone'):FIRM_CODES.length?$('#apicode'):$('#apikey')).focus(),30)}
@@ -1200,7 +1223,8 @@ $('#acctsb').addEventListener('click',()=>openAcct());
 $('#acctx').addEventListener('click',closeAcct);$('#acctm').addEventListener('click',e=>{if(e.target.id==='acctm')closeAcct()});
 $('#acctf').addEventListener('submit',acctSubmit);
 $('#acctb').addEventListener('click',async e=>{const t=e.target.closest('button,a');if(!t)return;
- if(t.dataset.am){acctMode=t.dataset.am;ACC=null;acctView();const f=$('#acctb input');if(f)f.focus();return}
+ if(t.id==='trialgo'){trialStart(t);return}if(t.id==='acctdel'){delView();$('#deltxt').focus();return}if(t.id==='delno'){acctView();return}if(t.id==='delgo'){delGo(t);return}
+ if(t.dataset.am){acctMode=t.dataset.am;ACC=null;acctView();if(acctMode==='up')trialOffer();const f=$('#acctb input');if(f)f.focus();return}
  if(t.id==='acctdone')return closeAcct();
  if(t.id==='acctout'){const c=await sbc();await c.auth.signOut();ACC=null;accCache(null);acctMode='in';acctView();acctState();toast('Signed out.');return}
  const c=sb;if(!c)return;
@@ -6960,7 +6984,10 @@ const stuAns=id=>{try{return localStorage.getItem('lexora-stu-a-'+id)||''}catch(
 function stuStop(){if(STU.timer){clearInterval(STU.timer.h);STU.timer=null}}
 const stuMs=ms=>{const neg=ms<0,t=Math.abs(Math.round(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(neg?'+':'')+(h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(s).padStart(2,'0')};
 function stuHead(title,sub,back){return `<div class="stuhd"><div>${back?`<button type="button" class="btn ghost sm" data-stu="${back}">← Back</button>`:''}<p class="kick" style="margin:10px 0 2px">Student section</p><h1 style="margin:0">${esc(title)}</h1>${sub?`<p class="note" style="margin:6px 0 0">${sub}</p>`:''}</div>${STU.preview?'<button type="button" class="btn ghost sm" data-stu="close">Close preview</button>':''}</div>`}
-function stuStatus(){const a=STU.acc;if(!a||a.owner&&a.plan!=='student')return'';if(a.plan==='student'&&!(a.offline?a.expires>=todayS():a.active))return`<div class="err" style="margin-bottom:12px">Your Student plan ended on ${esc(fmtD(a.expires,true))}. Past questions are hidden until you renew. Write to info@asklexora.com.</div>`;return''}
+const stuOver=()=>{const a=STU.acc;return !!(a&&a.plan==='student'&&!a.owner&&!(a.offline?a.expires>=todayS():a.active))};
+function stuStatus(){const a=STU.acc;if(!a||a.plan!=='student'||!a.ti||!a.ti.trial)return'';const d=Math.round((Date.parse(a.expires)-Date.parse(todayS()))/864e5);
+ return`<div class="stuq" style="padding:10px 14px"><b>Free trial:</b> ${d>0?nDays(d)+' left':'last day today'}. It ends on ${esc(fmtD(a.expires,true))}.${d<=14?' '+esc(a.ti.pay_note||''):''}</div>`}
+function stuLocked(){const a=STU.acc;return stuHead(a.ti&&a.ti.trial?'Your free trial has ended':'Your Student plan has ended')+`<div class="stuq"><p style="margin:0 0 10px">${esc(stuEnded(a))}</p><p class="note" style="margin:0 0 12px">Your practice answers and flashcards are still saved on this device. They will be here when you come back.</p><button type="button" class="btn ghost sm" id="stuacct">Open my account</button></div>`}
 /* ---------- Student AI: students on a Student plan use LEXORA's own key, on the server, with a daily allowance ---------- */
 function stuStudent(){const a=STU.acc;return !!(HOSTED&&SUPA&&SUPA.url&&a&&a.plan==='student'&&a.active&&!a.offline)}
 function stuAI(){if(S&&!S.viaLexora)return S;if(!stuStudent())return null;
@@ -6968,14 +6995,21 @@ function stuAI(){if(S&&!S.viaLexora)return S;if(!stuStudent())return null;
 async function stuAIInfo(){const els=[...document.querySelectorAll('.stuaiq')];if(!els.length)return;
  if(!stuStudent()||(S&&!S.viaLexora)){els.forEach(e=>e.innerHTML='');return}
  let r=null;try{const c=await STU.sbc();const {data}=await c.rpc('stu_ai_status');r=data}catch(e){}
- const h=!r?'':`AI uses left today: <b>${r.left}</b>${r.extra?` (including ${r.extra} extra)`:''}. ${r.waiting?'Your request for more is with LEXORA.':r.left<=3?'<button type="button" class="btn ghost sm" data-stumore>Ask for more</button>':''}`;
+ const h=!r?'':r.full&&!r.left?'The free trial\'s AI uses are finished for today. They come back tomorrow.':`AI uses left today: <b>${r.left}</b>${r.extra?` (including ${r.extra} extra)`:''}. ${r.waiting?'Your request for more is with LEXORA.':r.left<=(r.daily>3?3:0)?'<button type="button" class="btn ghost sm" data-stumore>Ask for more</button>':''}`;
  els.forEach(e=>e.innerHTML=h)}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-stumore]');if(!b)return;
  const why=prompt('Ask LEXORA for more AI uses. Why do you need them? (optional, for example "exam next week")','');if(why===null)return;
  b.disabled=true;try{const c=await STU.sbc();const {data,error}=await c.rpc('stu_ai_request',{why:String(why).slice(0,300)});if(error||!data||!data.ok)throw error||{};toast(data.already?'Your request is already with LEXORA.':'Request sent. LEXORA will look at it soon.')}catch(x){toast('The request could not be sent. Check your connection and try again.')}
  stuAIInfo()});
+const repBtn='<div class="airep"><button type="button" class="btn ghost sm" data-airep>Report this answer</button></div>';
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-airep],[data-repno],[data-repgo]');if(!b)return;const w=b.closest('.airep');
+ if(b.dataset.repno!==undefined){w.outerHTML=repBtn;return}
+ if(b.dataset.airep!==undefined){w.innerHTML=`<div class="stuq"><b>What is wrong with this answer?</b><label class="f" style="margin-top:8px">Reason<select data-repr><option value="wrong">The law or the facts are wrong</option><option value="offensive">It is offensive or harmful</option><option value="other">Something else</option></select></label><label class="f" style="margin-top:8px">Tell us more (optional)<textarea data-repn rows="3" maxlength="500"></textarea></label><p class="note" style="margin:8px 0">LEXORA will receive this AI answer, your note and your email address. If the answer quotes your own work, that part is included.</p><div class="row" style="gap:8px"><button type="button" class="btn red sm" data-repgo>Send report</button><button type="button" class="btn ghost sm" data-repno>Cancel</button></div></div>`;w.querySelector('select').focus();return}
+ const box=w.closest('[data-aians]'),v=STU.view,c=stuCourse(v.c);if(!box)return;
+ b.disabled=true;let d=null;try{const s=await STU.sbc();const r=await s.rpc('stu_ai_report',{p_reason:w.querySelector('[data-repr]').value,p_note:w.querySelector('[data-repn]').value,p_place:((c?c.n:'')+' · '+(v.k==='q'?'feedback on a question':'tutor')+' · '+(($('#stuv h1')||{}).textContent||'')).slice(0,200),p_answer:String(box._ans||'').slice(0,12000)});if(!r.error)d=r.data}catch(x){}
+ if(d&&d.ok)w.innerHTML='<p class="okline" style="margin:8px 0 0">Thank you. Your report has been sent to LEXORA.</p>';else{b.disabled=false;toast(d&&d.why==='many'?'You have sent a lot of reports today. Please try again tomorrow.':'The report could not be sent. Sign in and check your connection, or write to info@asklexora.com.')}});
 async function stuRender(){await stuRender0();stuAIInfo()}
-async function stuRender0(){const v=STU.view,el=$('#stuv');el.hidden=false;stuStop();
+async function stuRender0(){const v=STU.view,el=$('#stuv');el.hidden=false;stuStop();if(stuOver()){el.innerHTML=stuLocked();$('#stuacct').onclick=()=>openAcct();return}
  if(v.k==='home'){el.innerHTML=stuHead('Your courses','Past questions with model answers, practice under exam time, and the Acts and cases for each course. Open a course to begin.')+stuStatus()+
   STU_G.map(([h,ks])=>`<h3 class="stugh">${esc(h)}</h3><div class="stugrid">${STU_C.filter(c=>ks.includes(c.k)).map(c=>`<button type="button" class="stucard" data-course="${c.k}"><b>${esc(c.n)}</b><small>${(n=>n+(n===1?' Act or rule':' Acts and rules'))(stuActs(c).length)} · ${(n=>n+(n===1?' case':' cases'))(stuCases(c).length)}</small></button>`).join('')}</div>`).join('')+`
   <p class="note" style="margin-top:16px">Use <b>Research</b> (bottom left) to search the whole library, and <b>What's new</b> for new Acts, Bills and rules.</p>`;return}
@@ -7087,7 +7121,7 @@ async function uTutor(c,x,u,mode,q){const out=$('#uxo'),st=$('#uxs');
   st.textContent='Writing…';
   const draw=t=>{out.innerHTML=`<div class="stuq usec" style="padding-top:2px">${umd(t).replace(/\[S(\d+)\]/g,(m,n)=>{const s=src[+n-1];return s?`<button type="button" class="sref" data-src="${esc(s.key)}" title="${esc(s.label)}">S${n}</button>`:m})}<p class="note" style="margin-top:10px">From the LEXORA tutor, using this topic and the library. Check every authority before you rely on it.</p></div>`};
   const {text}=await AI([{role:'user',content:R_TUTOR},{role:'assistant',content:'Understood. I will use only the unit and the numbered extracts, and mark invented examples.'},{role:'user',content:msg}],{signal:STU.ctl.signal,modelTier:'complex',onText:({text})=>draw(text)});
-  draw(text);st.textContent=''}
+  draw(text);out.firstElementChild.dataset.aians='1';out.firstElementChild._ans=text+'\n\nExtracts used: '+src.map((s,i)=>'S'+(i+1)+' '+s.label).join('; ');out.firstElementChild.insertAdjacentHTML('beforeend',repBtn);st.textContent=''}
  catch(e){st.textContent=errText(e)}finally{STU.ctl=null;stuAIInfo()}}
 function stuTopics(c,items,w){const us=items.filter(stuIsUnit).sort((a,b)=>stuNum(a.title)-stuNum(b.title)||String(a.title).localeCompare(b.title));
  const st=fcAll(),due=Object.values(st).filter(x=>x.c===c.k&&x.due<=Date.now()).length;
@@ -7141,7 +7175,7 @@ async function stuFeedback(x,c){const ans=$('#stuans').value.trim(),st=$('#stust
   st.textContent='Reading your answer. This takes about a minute…';
   const draw=t=>{out.innerHTML=`<div class="stuq"><h3 style="margin:0 0 4px">Feedback</h3><p class="note" style="margin:0 0 8px">From LEXORA, using the library extracts listed below. Any mark is a practice guide only, not an examiner's mark.</p>${md(t).replace(/\[S(\d+)\]/g,(m,n)=>{const s=src[+n-1];return s?`<button type="button" class="sref" data-src="${esc(s.key)}" title="${esc(s.label)}">S${n}</button>`:m})}<details style="margin-top:10px"><summary class="note">Library extracts used (${src.length})</summary><ol>${src.map(s=>`<li><button type="button" class="sref" data-src="${esc(s.key)}">${esc(s.label)}</button></li>`).join('')}</ol></details></div>`};
   const {text}=await AI([{role:'user',content:R_STU},{role:'assistant',content:'Understood. I will judge the answer as an examiner and cite only the numbered extracts or the approved model answer.'},{role:'user',content:msg}],{signal:STU.ctl.signal,modelTier:'complex',onText:({text})=>draw(text)});
-  draw(text);st.textContent='Done. Click a source number such as S1 to read the law.'}
+  draw(text);out.firstElementChild.dataset.aians='1';out.firstElementChild._ans=text+'\n\nExtracts used: '+src.map((s,i)=>'S'+(i+1)+' '+s.label).join('; ');out.firstElementChild.insertAdjacentHTML('beforeend',repBtn);st.textContent='Done. Click a source number such as S1 to read the law.'}
  catch(e){st.textContent=errText(e)}finally{btn.disabled=false;STU.ctl=null;stuAIInfo()}}
 $('#stuv').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.course){STU.view={k:'course',c:t.dataset.course};useLog('study');stuRender();window.scrollTo(0,0);return}
