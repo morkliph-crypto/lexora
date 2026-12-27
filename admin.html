@@ -33,6 +33,7 @@ details{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;backgr
 #wf{display:flex;flex-direction:column;gap:12px}
 @media(max-width:760px){table.f thead{display:none}table.f tr.firm td{display:block;border:0;padding:3px 8px}table.f tr.firm{display:block;border-bottom:1px solid var(--line);padding:8px 0}}
 .artpv{margin-top:14px;border-top:1px solid var(--line);padding-top:14px;max-width:760px;line-height:1.6}.artpv h2,.artpv h3,.artpv h4{margin:18px 0 6px}.artpv blockquote{margin:0 0 12px;padding-left:14px;border-left:3px solid var(--line);font-style:italic}
+.pwf{position:relative;display:block;width:100%}.pwf input{width:100%;padding-right:48px;box-sizing:border-box}.pwf input::-ms-reveal{display:none}.pweye{position:absolute;right:2px;top:0;bottom:0;width:44px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:inherit;opacity:.75;cursor:pointer;padding:0;border-radius:8px}.pweye:hover,.pweye:focus-visible{opacity:1}
 </style>
 </head>
 <body>
@@ -310,6 +311,13 @@ async function aSave(e){e.preventDefault();const id=$('#aid').value,slug=$('#asl
 async function aLoad(){const {data,error}=await sb.from('articles').select('*').order('published_at',{ascending:false,nullsFirst:true}).order('created_at',{ascending:false});
  if(error){$('#alist').innerHTML=`<p class="note">${/articles/.test(error.message)?'Articles are not switched on yet. Run <b>articles.sql</b> in Supabase, then reload this page.':esc(error.message)}</p>`;return}AITEMS=data||[];aDraw()}
 function aDraw(){$('#alist').innerHTML=AITEMS.length?`<table class="f"><thead><tr><th>Article</th><th>Author</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>${AITEMS.map(x=>`<tr><td><b>${esc(x.title)}</b><div class="note">${esc(x.area||'')}${x.area?' · ':''}${esc((x.summary||x.body).replace(/\s+/g,' ').slice(0,110))}</div></td><td>${esc(x.author)}</td><td>${esc(x.published_at||'')}</td><td>${x.status==='published'?`<a href="articles.html?a=${encodeURIComponent(x.slug)}" target="_blank" rel="noopener">Published</a>`:'Draft'}</td><td style="white-space:nowrap"><button type="button" class="btn ghost sm" data-a="edit" data-id="${x.id}">Edit</button> <button type="button" class="btn ${x.status==='published'?'ghost':'red'} sm" data-a="pub" data-id="${x.id}">${x.status==='published'?'Unpublish':'Publish'}</button> <button type="button" class="btn ghost sm" data-a="del" data-id="${x.id}">Delete</button></td></tr>`).join('')}</tbody></table>`:'<p class="note">No articles yet. Write the first one above.</p>'}
+/* ---------- an eye on every password box: tap to see what was typed; hidden again when the form is sent ---------- */
+const EYE=on=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${on?'<path d="M4 4l16 16"/>':''}</svg>`;
+function pwEye(i,on){const b=i.parentNode.querySelector('.pweye');i.type=on?'text':'password';b.innerHTML=EYE(on);const l=on?'Hide what I typed':'Show what I typed';b.setAttribute('aria-label',l);b.title=l;b.setAttribute('aria-pressed',on)}
+function pwEyes(){document.querySelectorAll('input[type="password"]:not([data-eye])').forEach(i=>{i.dataset.eye='1';i.setAttribute('autocapitalize','none');i.setAttribute('autocorrect','off');i.spellcheck=false;const w=document.createElement('span');w.className='pwf';i.before(w);const b=document.createElement('button');b.type='button';b.className='pweye';w.append(i,b);pwEye(i,false);
+ b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',e=>{e.preventDefault();pwEye(i,i.type==='password')})})}
+document.addEventListener('submit',e=>e.target.querySelectorAll('.pwf input').forEach(i=>pwEye(i,false)),true);
+pwEyes();new MutationObserver(pwEyes).observe(document.body,{childList:true,subtree:true});
 /* ---------- Law library: load the packed file into the database ---------- */
 const LIBV='4e0031837b',LIBN=1044;let lbBusy=false;
 async function lbLoad(){const w=$('#lbst');const {data,error}=await sb.rpc('law_editions');
