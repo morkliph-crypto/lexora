@@ -188,6 +188,14 @@ body.stu .mpick,body.stu #nav,body.stu .sidelinks>button:not(#stub):not(#resb):n
 #stuv textarea.stuans{width:100%;min-height:320px;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line,#ccc)}
 .stuacts details{border-bottom:1px solid var(--line,#eee);padding:8px 0}.stuacts summary{cursor:pointer;font-weight:600}.stuacts .secs{columns:2;font-size:14px;margin-top:6px}.stuacts .secs button{display:block;background:none;border:0;padding:2px 0;text-align:left;font:inherit;cursor:pointer;color:inherit}.stuacts .secs button:hover{color:#e8251a;color:light-dark(#e8251a,#f09994)}
 .sref{border:1px solid var(--line,#ccc);background:none;border-radius:6px;padding:0 5px;font:inherit;font-size:12px;cursor:pointer}
+.nread{font:400 18px/1.75 Georgia,'Times New Roman',serif;max-width:42em;margin:0 auto;padding:4px 0 30px;overflow-wrap:anywhere}
+.nread section{scroll-margin-top:12px}.nread h2{font:700 26px/1.25 Georgia,'Times New Roman',serif;margin:46px 0 12px;padding-top:18px}.nread h2::before{content:"";display:block;width:44px;height:3px;background:#e8251a;margin:0 0 16px}
+.nread h4{font:700 italic 20px/1.35 Georgia,'Times New Roman',serif;margin:28px 0 6px}.nread p{margin:0 0 17px}.nread li{margin:0 0 9px}
+.nread .nfirst>p:first-of-type::first-letter{float:left;font-size:3.4em;line-height:.82;padding:6px 9px 0 0;color:#e8251a;color:light-dark(#e8251a,#f09994)}
+.nread blockquote,.nread h4,.nread table,.nread ul,.nread ol{clear:both}.nread blockquote{margin:24px 0;padding:2px 0 2px 22px;border-left:3px solid #e8251a;font-size:20px;font-style:italic}
+.nread table{border-collapse:collapse;width:100%;margin:20px 0;font:400 15px/1.5 Inter,system-ui,sans-serif}.nread th,.nread td{border-bottom:1px solid var(--line,#ddd);padding:9px 10px;text-align:left;vertical-align:top;white-space:normal}.nread th{border-bottom:2px solid currentColor}
+.nread .nglance,.nread .nfurther{background:var(--card);border:1px solid var(--line,#ddd);border-radius:14px;padding:8px 24px 12px;font:400 16px/1.6 Inter,system-ui,sans-serif}.nread .nglance h2,.nread .nfurther h2{font:700 19px/1.3 Inter,system-ui,sans-serif;margin:14px 0 8px;padding:0}.nread .nglance h2::before,.nread .nfurther h2::before{display:none}.nread .nglance h4{font:700 16px/1.4 Inter,system-ui,sans-serif}.nread .nfurther{margin-top:44px}
+@media (max-width:700px){.nread{font-size:17px}.nread table{display:block;overflow-x:auto}.nread .nglance,.nread .nfurther{padding:4px 16px 10px}}
 .draftb{background:#f5c542;color:#000;border-radius:6px;padding:1px 6px;font-size:12px;margin-left:6px}
 .utoc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.utoc a{font-size:13px;border:1px solid var(--line,#ddd);border-radius:14px;padding:3px 10px;color:inherit;text-decoration:none}.utoc a:hover{border-color:#e8251a}
 .usec{background:var(--card);border:1px solid var(--line,#ddd);border-radius:12px;padding:6px 20px 14px;margin:12px 0;scroll-margin-top:12px}.usec>h2{font-size:19px;margin:14px 0 8px}.usec h4{font-size:16px;margin:16px 0 6px}
@@ -1199,7 +1207,7 @@ function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPr
  if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
 /* Browsers keep an old copy of the page. version.json is always fetched fresh; if it differs, offer the update (never reload unasked). */
-const VER='4c829b';
+const VER='fb3d5d';
 async function verCheck(){if(!VER||$('#newver'))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===VER||$('#newver'))return;
  const d=document.createElement('div');d.className='banner';d.id='newver';d.innerHTML='A newer version of LEXORA is ready. Your matters stay as they are. Finish what you are typing, then <button type="button" class="btn sm red" style="margin-left:6px">Update now</button>';
  d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v)+location.hash};$('#nobot').before(d)}catch(e){}}
@@ -7052,8 +7060,8 @@ async function stuRender0(){const v=STU.view,el=$('#stuv');el.hidden=false;stuSt
   STU_G.map(([h,ks])=>`<h3 class="stugh">${esc(h)}</h3><div class="stugrid">${STU_C.filter(c=>ks.includes(c.k)).map(c=>`<button type="button" class="stucard" data-course="${c.k}"><b>${esc(c.n)}</b><small>${(n=>n+(n===1?' Act or rule':' Acts and rules'))(stuActs(c).length)} · ${(n=>n+(n===1?' case':' cases'))(stuCases(c).length)}</small></button>`).join('')}</div>`).join('')+`
   <p class="note" style="margin-top:16px">Use <b>Research</b> (bottom left) to search the whole library, and <b>What's new</b> for new Acts, Bills and rules.</p>`;return}
  const c=stuCourse(v.c);if(!c){STU.view={k:'home'};return stuRender()}
- if(v.k==='course'){let tab=v.tab==='n'?'t':v.tab;if(!tab){let it=[];try{it=await stuLoad(c.k)}catch(e){}tab=it.some(stuIsUnit)?'t':'q';STU.view={...v,tab}}
-  el.innerHTML=stuHead(c.n,'',`home`)+stuStatus()+`<div class="stutabs">${[['t','Topics'],['q','Past questions'],['l','Acts and rules'],['c','Cases'],['s','Search']].map(([t,l])=>`<button type="button" data-stab="${t}" class="${t===tab?'on':''}">${l}</button>`).join('')}</div><div id="stub2"></div>`;
+ if(v.k==='course'){let tab=v.tab;if(!tab){let it=[];try{it=await stuLoad(c.k)}catch(e){}tab=it.some(stuIsUnit)?'t':'q';STU.view={...v,tab}}
+  el.innerHTML=stuHead(c.n,'',`home`)+stuStatus()+`<div class="stutabs">${[['t','Topics'],['n','Notes'],['q','Past questions'],['l','Acts and rules'],['c','Cases'],['s','Search']].map(([t,l])=>`<button type="button" data-stab="${t}" class="${t===tab?'on':''}">${l}</button>`).join('')}</div><div id="stub2"></div>`;
   const w=$('#stub2');
   if(tab==='l'){w.innerHTML='<p class="note">Loading…</p>';await Promise.all(stuActs(c).map(ai=>actTitles(ai).catch(()=>{})));w.innerHTML=`<div class="stuacts">${stuActs(c).map(ai=>{const a=LAW.acts[ai],secs=(TCache[ai]||[]).map(x=>[ai,x[0],x[1]]);return `<details><summary>${esc(a[0])} ${typeof curBadge==='function'?curBadge(ai):''}</summary><div class="secs">${secs.map(x=>`<button type="button" data-src="l:${ai}:${esc(x[1])}">${esc(x[1])}${x[2]?' — '+esc(x[2]):''}</button>`).join('')||'<p class="note">No sections listed.</p>'}</div></details>`}).join('')||'<p class="note">No Acts for this course in the library yet.</p>'}</div>`;return}
   if(tab==='c'){const cs=stuCases(c);w.innerHTML=cs.length?`<ul class="stulist">${cs.map(i=>`<li><button type="button" class="lk" data-src="c:${i}">${esc(LAW.c[i][0])}</button><div class="note" style="margin-top:3px">${esc(String(LAW.c[i][1]||'').slice(0,220))}</div></li>`).join('')}</ul><p class="note">Open a case and click <b>Analysis</b> for its facts, issues, holding and ratio, or <b>Ask about this case</b>.</p>`:'<p class="note">No cases for this course in the library yet.</p>';return}
@@ -7064,17 +7072,15 @@ async function stuRender0(){const v=STU.view,el=$('#stuv');el.hidden=false;stuSt
     out.innerHTML=rows.length?`<ul class="stulist">${rows.join('')}</ul>`:'<p class="note">Nothing found in this course. Try other words, or use Research for the whole library.</p>'};
    $('#stusgo').onclick=go;$('#stusq').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};$('#stusq').focus();return}
   w.innerHTML='<p class="note">Loading…</p>';let items;try{items=await stuLoad(c.k)}catch(e){w.innerHTML=`<p class="note">${/study_items|relation|schema/i.test(e.message||'')?'Past questions are not switched on yet. They will appear here soon.':'Could not load: '+esc(e.message||String(e))}</p>`;return}
-  if(tab==='t')return stuTopics(c,items,w);
-  const list=items.filter(x=>x.kind===(tab==='n'?'note':'question')&&!stuIsUnit(x));
-  if(tab==='n'){w.innerHTML=list.length?list.map(x=>`<details class="stuq stun"><summary><b>${esc(x.title||'Note')}</b>${x.status!=='published'?'<span class="draftb">Draft</span>':''}${x.source?` <small class="note">· ${esc(x.source)}</small>`:''}</summary><div class="stunb" data-nid="${esc(x.id)}" style="margin-top:8px"><p class="note">Opening…</p></div></details>`).join(''):'<p class="note">No notes for this course yet.</p>';
-   w.querySelectorAll('details.stun').forEach(d=>d.addEventListener('toggle',async()=>{const b=d.querySelector('.stunb');if(!d.open||b.dataset.done)return;b.dataset.done='1';const x=list.find(y=>String(y.id)===b.dataset.nid);
-    try{b.innerHTML=md(await stuBody(x))}catch(e){delete b.dataset.done;b.innerHTML=`<p class="note">Could not open this note: ${esc(e.message||String(e))}. Close it and try again.</p>`}}));return}
+  if(tab==='t')return stuTopics(c,items,w);if(tab==='n')return stuNotes(c,items,w);
+  const list=items.filter(x=>x.kind==='question');
   if(!list.length){w.innerHTML='<p class="note">No past questions for this course yet. They will appear here as they are added.</p>';return}
   const us=items.filter(stuIsUnit),tn=n=>{const u=us.find(y=>stuNum(y.title)===n);return u?u.title.replace(/^.*?topic \d+:\s*/i,''):''},g=new Map();
   for(const x of list){const t=pqTopics(x)[0]||0;if(!g.has(t))g.set(t,[]);g.get(t).push(x)}
   const ks=[...g.keys()].sort((a,b)=>(a||999)-(b||999));
   w.innerHTML=(ks.length===1&&!ks[0]?`<ul class="stulist">${list.map(pqLi).join('')}</ul>`:ks.map(k=>`<h3 class="stugh">${k?`Topic ${k}${tn(k)?': '+esc(tn(k)):''}`:'Other questions'} <small class="note">· ${g.get(k).length} question${g.get(k).length===1?'':'s'}</small></h3><ul class="stulist">${g.get(k).map(pqLi).join('')}</ul>`).join(''))+'<p class="note">Questions are from real past papers. Try one under exam time, then ask for a mark and feedback, or read the model answer.</p>';return}
  if(v.k==='unit')return stuUnit(c,v.id,el);
+ if(v.k==='note')return stuNote(c,v.id,el);
  if(v.k==='cards')return stuReview(c,el);
  if(v.k==='q'){const x=(STU.items[c.k]||[]).find(y=>y.id===v.id);if(!x){STU.view={k:'course',c:c.k};return stuRender()}
   const pm=pqMeta(x),fmt=s=>'topic' in pm?umd(s):md(s),mk=pm.marks,back=x.unit?`unit:${x.unit}`:STU.qFrom?`unit:${STU.qFrom}`:`qs:${c.k}`;
@@ -7095,6 +7101,8 @@ async function stuRender0(){const v=STU.view,el=$('#stuv');el.hidden=false;stuSt
   $('#stufb').onclick=()=>stuFeedback(x,c);return}}
 /* ---------- Learning units: notes written to the LEXORA learning blueprint (simple words, analogy, the law, cases, flashcards, quiz, exam question) ---------- */
 const STU_UNIT='LEXORA learning unit',stuIsUnit=x=>x&&x.kind==='note'&&x.source===STU_UNIT;
+// Reading notes written by LEXORA. Imported source notes and books carry other labels and are never listed to students.
+const STU_NOTE='LEXORA reading note',stuIsNote=x=>x&&x.kind==='note'&&x.source===STU_NOTE;
 const stuNum=t=>{const m=String(t||'').match(/topic (\d+)/i);return m?+m[1]:999};
 const uHash=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))|0;return (h>>>0).toString(36)};
 function fcAll(){try{return JSON.parse(localStorage.getItem('lexora-fc')||'{}')}catch(e){return{}}}
@@ -7164,6 +7172,17 @@ async function uTutor(c,x,u,mode,q){const out=$('#uxo'),st=$('#uxs');
 function stuTopics(c,items,w){const us=items.filter(stuIsUnit).sort((a,b)=>stuNum(a.title)-stuNum(b.title)||String(a.title).localeCompare(b.title));
  const st=fcAll(),due=Object.values(st).filter(x=>x.c===c.k&&x.due<=Date.now()).length;
  w.innerHTML=us.length?`<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><button type="button" class="btn red sm" data-fcr>Review flashcards</button><span class="note">${due?`${due} card${due===1?'':'s'} due for review`:'Cards you have studied come back here when they are due.'}</span></div><ul class="stulist">${us.map(x=>`<li><button type="button" class="lk" data-unit="${esc(x.id)}">${esc(x.title)}</button>${x.status!=='published'?'<span class="draftb">Draft</span>':''}</li>`).join('')}</ul><p class="note">Each topic takes you from simple words to the law, the cases, worked examples, flashcards, a quiz and an exam question.</p>`:'<p class="note">No topics for this course yet. They will appear here as they are added.</p>'}
+const nShort=t=>String(t||'').replace(/^.*?(topic \d+:)\s*/i,(m,a)=>a[0].toUpperCase()+a.slice(1)+' ');
+function stuNotes(c,items,w){const ns=items.filter(stuIsNote).sort((a,b)=>stuNum(a.title)-stuNum(b.title)||String(a.title).localeCompare(b.title));
+ w.innerHTML=ns.length?`<ul class="stulist">${ns.map(x=>`<li><button type="button" class="lk" data-note="${esc(x.id)}">${esc(nShort(x.title))}</button>${x.status!=='published'?'<span class="draftb">Draft</span>':''}</li>`).join('')}</ul><p class="note">Full reading notes, each with a one-page summary at the top. For lessons, flashcards and quizzes, open <b>Topics</b>.</p>`:'<p class="note">The reading notes for this course are being written. They will appear here as they are ready. For now, open <b>Topics</b>.</p>'}
+async function stuNote(c,id,el){const bk=`notes:${c.k}`;let x,items,body;
+ try{items=await stuLoad(c.k);x=items.find(y=>String(y.id)===String(id)&&stuIsNote(y));if(!x){STU.view={k:'course',c:c.k,tab:'n'};return stuRender()}
+  el.innerHTML=stuHead(nShort(x.title),esc(c.n),bk)+'<p class="note">Opening…</p>';body=await stuBody(x)}catch(e){el.innerHTML=stuHead('Notes',esc(c.n),bk)+`<p class="note">Could not open this note: ${esc(e.message||String(e))}</p>`;return}
+ const u=uParse(body),m=u.meta||{},n=stuNum(x.title),un=n<999&&items.find(y=>stuIsUnit(y)&&stuNum(y.title)===n),nq=n<999?items.filter(y=>y.kind==='question'&&pqTopics(y).includes(n)):[];let first=true;
+ const secs=u.secs.map((s,i)=>{const g=/^at a glance/i.test(s.h),f=/^further reading/i.test(s.h),k=g?'nglance':f?'nfurther':first?(first=false,'nfirst'):'';return `<section id="ns${i}" class="${k}">${s.h?`<h2>${uInline(esc(s.h))}</h2>`:''}${uSection(s,{id:'n'+x.id,cards:[],quiz:[],exam:null})}</section>`});
+ el.innerHTML=stuHead(nShort(x.title),esc(c.n)+(x.status!=='published'?' <span class="draftb">Draft</span>':''),bk)+`<div class="umeta">${m.time?`<span>About ${esc(String(m.time))} minutes' reading</span>`:''}${m.reviewed?`<span>Law checked: ${esc(fmtD(m.reviewed,true))}</span>`:''}</div>
+  <div class="utoc">${u.secs.map((s,i)=>s.h?`<a href="#ns${i}" data-ut="${i}">${esc(s.h)}</a>`:'').join('')}</div><article class="nread">${secs.join('')}</article>${un||nq.length?`<section class="usec"><h2>Now practise</h2><div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0">${un?`<button type="button" class="btn red" data-unit="${esc(un.id)}">Open the lesson and quiz</button>`:''}</div>${nq.length?`<ul class="stulist">${nq.map(pqLi).join('')}</ul>`:''}</section>`:''}`;
+ el.querySelectorAll('.utoc a').forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById('ns'+a.dataset.ut);if(t)t.scrollIntoView({behavior:'smooth'})})}
 async function stuUnit(c,id,el){let items;try{items=await stuLoad(c.k)}catch(e){el.innerHTML=stuHead('Topic','',`topics:${c.k}`)+`<p class="note">Could not load: ${esc(e.message||String(e))}</p>`;return}
  const x=items.find(y=>String(y.id)===String(id));if(!x){STU.view={k:'course',c:c.k,tab:'t'};return stuRender()}
  el.innerHTML=stuHead(x.title,esc(c.n),`topics:${c.k}`)+'<p class="note">Opening…</p>';let body;try{body=await stuBody(x)}catch(e){el.innerHTML=stuHead(x.title,esc(c.n),`topics:${c.k}`)+`<p class="note">Could not open this topic: ${esc(e.message||String(e))}</p>`;return}
@@ -7217,6 +7236,7 @@ async function stuFeedback(x,c){const ans=$('#stuans').value.trim(),st=$('#stust
  catch(e){st.textContent=errText(e)}finally{btn.disabled=false;STU.ctl=null;stuAIInfo()}}
 $('#stuv').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.course){STU.view={k:'course',c:t.dataset.course};useLog('study');stuRender();window.scrollTo(0,0);return}
+ if(t.dataset.note){STU.view={k:'note',c:STU.view.c,id:t.dataset.note};useLog('study');stuRender();window.scrollTo(0,0);return}
  if(t.dataset.unit){STU.view={k:'unit',c:STU.view.c,id:t.dataset.unit};useLog('study');stuRender();window.scrollTo(0,0);return}
  if(t.dataset.fcr!==undefined){STU.view={k:'cards',c:STU.view.c};stuRender();window.scrollTo(0,0);return}
  if(t.dataset.stab){STU.view={...STU.view,tab:t.dataset.stab};stuRender();return}
@@ -7226,6 +7246,7 @@ $('#stuv').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
  if(d.startsWith('course:')){STU.view={k:'course',c:d.slice(7)};stuRender();return}
  if(d.startsWith('unit:')){STU.view={k:'unit',c:STU.view.c,id:d.slice(5)};stuRender();window.scrollTo(0,0);return}
  if(d.startsWith('qs:')){STU.view={k:'course',c:d.slice(3),tab:'q'};stuRender();return}
+ if(d.startsWith('notes:')){STU.view={k:'course',c:d.slice(6),tab:'n'};stuRender();return}
  if(d.startsWith('topics:')){STU.view={k:'course',c:d.slice(7),tab:'t'};stuRender();return}});
 $('#stub').addEventListener('click',stuOpen);
 /* ---------- LEXORA updates: one entry a month, newest first. Shown once to returning users. ---------- */

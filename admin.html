@@ -195,7 +195,7 @@ function wInit(){const f=wf();f.kind.innerHTML=Object.entries(WKIND).map(([k,v])
 /* ---------- Student section: past questions, model answers, notes ---------- */
 const SCOURSES={interp:'Interpretation',company:'Company and Commercial Practice',adr:'Alternative Dispute Resolution',advocacy:'Advocacy and Legal Ethics',lpm:'Law Practice Management',civil:'Civil Procedure',evidence:'Law of Evidence',criminal:'Criminal Law',crimpro:'Criminal Procedure',family:'Family Law',land:'Land, Conveyancing and Drafting',constitutional:'LLB: Constitutional Law',pil:'LLB: Public International Law',hr:'LLB: Human Rights Law',contract:'LLB: Law of Contract',tort:'LLB: Law of Torts',equity:'LLB: Equity and Succession',labour:'LLB: Labour Law',commercial:'LLB: Commercial Law',environment:'LLB: Environmental Law',natres:'LLB: Natural Resources Law',writing:'LLB: Legal Research and Writing'};
 let sLoaded=false,SITEMS=[],SSEL=new Set(),SGRP={};
-const ssay=(t,bad)=>{$('#smsg').innerHTML=`<div class="${bad?'err':'ok'}">${esc(t)}</div>`;$('#smsg').scrollIntoView({behavior:'smooth',block:'center'});if(!bad)setTimeout(()=>{$('#smsg').innerHTML=''},6000)};
+let ssT=0;const ssay=(t,bad)=>{clearTimeout(ssT);$('#smsg').innerHTML=`<div class="${bad?'err':'ok'}">${esc(t)}</div>`;$('#smsg').scrollIntoView({behavior:'smooth',block:'center'});if(!bad)ssT=setTimeout(()=>{$('#smsg').innerHTML=''},6000)};
 function sInit(){const o=Object.entries(SCOURSES).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('#scourse').innerHTML=o;$('#sfilter').innerHTML='<option value="">All courses</option>'+o;
  $('#sfilter').onchange=sDraw;$('#sstatf').onchange=sDraw;$('#sfind').oninput=sDraw;$('#sgroup').onchange=sDraw;$('#sbcourse').innerHTML='<option value="">Move to course…</option>'+o;
  $('#sall').onchange=e=>{sShown().forEach(x=>e.target.checked?SSEL.add(x.id):SSEL.delete(x.id));sDraw()};
@@ -211,14 +211,16 @@ async function sSave(e){e.preventDefault();const id=$('#sid').value,row={course:
  if(!row.body)return ssay('Type the question or the note first.',1);
  const {error}=id?await sb.from('study_items').update(row).eq('id',id):await sb.from('study_items').insert(row);
  if(error)return ssay((/course_check/.test(error.message)?'The Public International Law and Human Rights courses are not switched on in Supabase yet. Run study-add-international-law.sql first. ':/study_items/.test(error.message)?'The student section is not switched on yet. Run study.sql in Supabase first. ':'Could not save: ')+error.message,1);ssay(id?'Saved your changes.':'Added.');sClear();sLoad()}
+// Supabase returns at most 1,000 rows per request, so read the study items in pages
+async function sAll(cols){const out=[];for(let i=0;;i+=500){const {data,error}=await sb.from('study_items').select(cols).order('id').range(i,i+499);if(error)return{data:null,error};out.push(...data);if(data.length<500)return{data:out,error:null}}}
 async function sImport(e){const f=e.target.files[0];if(!f)return;let rows;try{rows=JSON.parse(await f.text());if(!Array.isArray(rows))rows=rows.items||[]}catch(er){e.target.value='';return ssay('That file could not be read. Use the .json file Claude gave you.',1)}
  const ok=rows.filter(x=>x&&SCOURSES[x.course]&&x.body).map(x=>({course:x.course,kind:x.kind==='note'?'note':'question',source:String(x.source||''),year:+x.year||null,number:String(x.number||''),minutes:+x.minutes||45,title:String(x.title||''),body:String(x.body),answer:String(x.answer||''),status:'draft',was:x.was&&x.was.title?x.was:null}));
  e.target.value='';if(!ok.length)return ssay('No questions found in that file.',1);
  // skip anything already loaded (same course and title), so loading a file twice is harmless
- const ex=await sb.from('study_items').select('id,course,title,source');if(ex.error)return ssay('Could not check what is already loaded: '+ex.error.message,1);
- const kt=x=>x.course+'|'+x.title.trim().toLowerCase(),have=new Map((ex.data||[]).map(x=>[kt(x),x])),all=ok.length;
+ const ex=await sAll('id,course,title,source');if(ex.error)return ssay('Could not check what is already loaded: '+ex.error.message,1);
+ const RNOTE='LEXORA reading note',kt=x=>(x.source===RNOTE?'note|':'')+x.course+'|'+x.title.trim().toLowerCase(),have=new Map((ex.data||[]).map(x=>[kt(x),x])),all=ok.length;
  // learning units (LEXORA topics) are revised as new material comes in: replace the text of a topic already loaded, keeping its status
- const UNIT='LEXORA learning unit',upd=ok.filter(x=>x.source===UNIT&&have.has(kt(x))&&have.get(kt(x)).source===UNIT);let updated=0;
+ const UNIT='LEXORA learning unit',upd=ok.filter(x=>(x.source===UNIT||x.source===RNOTE)&&have.has(kt(x))&&have.get(kt(x)).source===x.source);let updated=0;
  // a topic that was renumbered, renamed or moved to another course carries its old name in "was": change the loaded one in place, so there is no second copy
  const old=x=>x.source===UNIT&&x.was&&!have.has(kt(x))?have.get(kt({course:x.was.course,title:x.was.title})):null,ren=ok.map(x=>[x,old(x)]).filter(([,o])=>o&&o.source===UNIT);let renamed=0;
  for(const [x,o] of ren){ssay(`Renaming topics… ${renamed} of ${ren.length}`);const {error}=await sb.from('study_items').update({course:x.course,title:x.title,body:x.body}).eq('id',o.id);if(error){ssay(`Could not rename "${o.title}": ${error.message}`,1);sLoad();return}have.set(kt(x),o);renamed++}
@@ -230,7 +232,7 @@ async function sImport(e){const f=e.target.files[0];if(!f)return;let rows;try{ro
  let done=0;for(let i=0;i<ok.length;i+=3){ssay(`Loading… ${done} of ${ok.length}`);const {error}=await sb.from('study_items').insert(ok.slice(i,i+3));
   if(error){ssay(`Could not load them: ${error.message}`+(done?` (${done} of ${ok.length} were loaded before the problem; load the rest again only after deleting those, or ask Claude)`:''),1);sLoad();return}done+=Math.min(3,ok.length-i)}
  ssay(`${upMsg}Loaded ${ok.length} as drafts${skipped?` (${skipped} already here, skipped)`:''}. Read each one, then click Publish.`);sLoad()}
-async function sLoad(){const {data,error}=await sb.from('study_items').select('*').order('course').order('year',{ascending:false}).order('number');
+async function sLoad(){const {data,error}=await sAll('*');if(data)data.sort((a,b)=>a.course.localeCompare(b.course)||(b.year||9999)-(a.year||9999)||String(a.number).localeCompare(String(b.number)));
  if(error){$('#slist').innerHTML=`<p class="note">${/study_items/.test(error.message)?'The student section is not switched on yet. Run <b>study.sql</b> in Supabase, then reload this page.':esc(error.message)}</p>`;return}SITEMS=data||[];sDraw()}
 function sShown(){const f=$('#sfilter').value,st=$('#sstatf').value,q=$('#sfind').value.trim().toLowerCase();
  return SITEMS.filter(x=>(!f||x.course===f)&&(!st||(st==='published'?x.status==='published':x.status!=='published'))&&(!q||(x.title+' '+x.source).toLowerCase().includes(q)))}
