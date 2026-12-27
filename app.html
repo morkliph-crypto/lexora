@@ -1214,7 +1214,7 @@ function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPr
  if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
 /* Browsers keep an old copy of the page. version.json is always fetched fresh; if it differs, offer the update (never reload unasked). */
-const VER='e2afdd';
+const VER='191094';
 async function verCheck(){if(!VER||$('#newver'))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===VER||$('#newver'))return;
  const d=document.createElement('div');d.className='banner';d.id='newver';d.innerHTML='A newer version of LEXORA is ready. Your matters stay as they are. Finish what you are typing, then <button type="button" class="btn sm red" style="margin-left:6px">Update now</button>';
  d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v)+location.hash};$('#nobot').before(d)}catch(e){}}
@@ -1703,19 +1703,24 @@ const lfetch0=u=>fetch(u,window.AbortSignal&&AbortSignal.timeout?{signal:AbortSi
 /* The law library sits in LEXORA's database and is sent only to people with a current plan (law-library.sql).
    LIBV is the edition this page was built with: the page never reads another edition, so an Act can't be mislabelled.
    Requests made together travel together. What has been read is kept on the device, compressed, and removed when access ends. */
-const LIBV='4e0031837b';let lwQ=[],lwT=0,lwOff=false,lwPub=null;const LWC='lexora-law-'+LIBV;
+const LIBV='4e0031837b';let lwQ=[],lwT=0,lwOff=false,lwPub=null,lwWhy='';const LWC='lexora-law-'+LIBV;
 async function lfetch(u){if(!ACCT()||!LIBV)return lfetch0(u);const p=u.replace(/^law\//,'');
- if(!libOk()){lwPub=lwPub||lfetch0('law/pub.json').then(r=>r.ok?r.json():{}).catch(()=>{lwPub=null;return{}});const o=(await lwPub)[p];return{ok:!!o,part:true,json:async()=>o}}
+ if(!libOk()){lwWhy='plan';lwPub=lwPub||lfetch0('law/pub.json').then(r=>r.ok?r.json():{}).catch(()=>{lwPub=null;return{}});const o=(await lwPub)[p];return{ok:!!o,part:true,json:async()=>o}}
  let z=null;try{const c=await caches.open(LWC),r=await c.match('/__law/'+p);if(r)z=new Uint8Array(await r.arrayBuffer())}catch(e){}
  if(!z&&!lwOff){const b=await new Promise((ok,no)=>{lwQ.push({p,ok,no});if(!lwT)lwT=setTimeout(lwSend,8)});
   if(b){z=Uint8Array.from(atob(b),x=>x.charCodeAt(0));if(libOk())try{const c=await caches.open(LWC);await c.put('/__law/'+p,new Response(z))}catch(e){}}}
  if(!z)return lfetch0(u);
  const o=JSON.parse(new TextDecoder().decode(await unGz(z)));return{ok:true,json:async()=>o}}
 function lwSend(){lwT=0;const q=lwQ;lwQ=[];for(let i=0;i<q.length;i+=12)lwGet(q.slice(i,i+12))}
-async function lwGet(q){try{const c=await sbc();const rq=c.from('law_files').select('path,body').eq('ver',LIBV).in('path',[...new Set(q.map(x=>x.p))]);
+async function lwGet(q,again){try{const c=await sbc();const rq=c.from('law_files').select('path,body').eq('ver',LIBV).in('path',[...new Set(q.map(x=>x.p))]);
   const {data,error}=await Promise.race([rq,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),45000))]);
-  if(error){if(/law_files/.test(error.message||'')&&/exist|schema cache|relation|find/i.test(error.message)){lwOff=true;q.forEach(x=>x.ok(null));return}throw error}
-  const m=new Map((data||[]).map(d=>[d.path,d.body]));q.forEach(x=>x.ok(m.get(x.p)||null))}catch(e){q.forEach(x=>x.no(e))}}
+  if(error){if(/law_files/.test(error.message||'')&&/exist|schema cache|relation|find/i.test(error.message)){lwOff=true;lwWhy='off';q.forEach(x=>x.ok(null));return}throw error}
+  const m=new Map((data||[]).map(d=>[d.path,d.body]));if(q.some(x=>!m.has(x.p)))lwWhy='missing';q.forEach(x=>x.ok(m.get(x.p)||null))}catch(e){if(!again){await new Promise(r=>setTimeout(r,1200));return lwGet(q,true)}lwWhy='net:'+String(e&&(e.code||e.message)||e).slice(0,80);q.forEach(x=>x.no(e))}}
+/* Says why a law text did not come, so a problem in the database is never mistaken for an Act with no sections */
+function lwMsg(what){const net=/^net:/.test(lwWhy)?lwWhy.slice(4):'';return !ACCT()||!lwWhy?what+' could not be loaded. Check your connection and try again.'
+ :lwWhy==='plan'?what+' could not be loaded because this account has no current LEXORA plan. Sign out, sign in again, then try once more.'
+ :lwWhy==='missing'||lwWhy==='off'?what+` could not be loaded: LEXORA's server did not send this part of the law library. Please tell LEXORA (library ${LIBV}, ${lwWhy}).`
+ :what+' could not be loaded. '+(!net||/fetch|network|timeout|abort/i.test(net)?'Check your connection and try again.':`Please try again. If it keeps happening, tell LEXORA (${net}).`)}
 async function lwTidy(){try{for(const k of await caches.keys())if(k.startsWith('lexora-law-')&&(k!==LWC||!libOk()))await caches.delete(k)}catch(e){}}
 async function unGz(u){if(window.DecompressionStream)try{return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}catch(e){}return inflate(u)}
 // Plain-JavaScript gunzip, for older phones whose browser has no DecompressionStream
@@ -4815,7 +4820,7 @@ async function openCase(i,pass){const c=LAW.c[i];if(!c)return;if(!libOk())return
  $('#dbody').innerHTML=head+'<div class="paper">Loading…</div>';dr.classList.add('on');$('#dclose').focus();
  let t='';try{if(!caseCache[i]){const r=await lfetch(`law/cases/c${i}.json`);if(!r.ok)throw 0;caseCache[i]=(await r.json()).t}t=caseCache[i]}catch(e){}
  if(!dr.classList.contains('on')||$('#dtitle').textContent!==c[0])return;
- let body=esc(t||(!c[3]?(/House of Lords|Privy Council|English/.test(c[0])?'This foreign judgment is listed by citation only. Read it in the official law report before you cite it. It is persuasive in Ghana, not binding.':'This judgment is listed by citation only. Read it in the official law report before you cite it.'):'The judgment could not be loaded. Check your connection and try again.'));
+ let body=esc(t||(!c[3]?(/House of Lords|Privy Council|English/.test(c[0])?'This foreign judgment is listed by citation only. Read it in the official law report before you cite it. It is persuasive in Ghana, not binding.':'This judgment is listed by citation only. Read it in the official law report before you cite it.'):lwMsg('The judgment')));
  const q=pass?[]:RHL.map(w=>reRx(esc(w))+'\\w*');
  if(t&&pass){try{const re=new RegExp(esc(pass).trim().split(/\s+/).map(reRx).join('\\s+'));body=body.replace(re,m=>`<mark id="hit">${m}</mark>`)}catch(e){}}
  if(t&&q.length){try{const re=new RegExp('\\b('+q.join('|')+')','gi');let first=true;body=body.replace(re,m=>{const h=`<mark${first?' id="hit"':''}>${m}</mark>`;first=false;return h})}catch(e){}}
@@ -5848,7 +5853,7 @@ async function openSrc(key,hl){const [k,a,...rest]=key.split(':');if((k==='l'||k
  if(k==='a'){arOpen(a);return}
  let meta='',title='',body='',extra='';
  if(k==='l'){const ai=+a,ref=rest.join(':');let s=null;try{const x=(await actTitles(ai)).find(y=>y[0]===ref);if(x)s=[ai,x[0],x[1]]}catch(e){}meta=LAW.acts[ai][0];title=`${ref}${s&&s[2]?' — '+s[2]:''}`;
-  try{body=(await actText(ai))[ref]||'(No text found for this provision.)'}catch(e){body='The text could not be loaded. Check your connection and try again.'}
+  try{body=(await actText(ai))[ref]||'(No text found for this provision.)'}catch(e){body=lwMsg('The text')}
   const wl=watchLaw(meta);if(wl.length)extra=`<div class="wlaw"><b>LEXORA Watch:</b> ${wl.slice(0,3).map(u=>`${esc(WKIND[u.kind]||'Update')}: ${esc(u.title)} (${esc(fmtD(u.pub_date))})`).join('; ')}. <button type="button" data-watchopen>See What's new</button></div>`;
   const cu=actCur(ai),sa=secAmend(ai,ref);
   extra=(sa?`<div class="rwarn" style="margin:0 0 8px;background:#fde2e1;color:#6e1712"><b>This section has been amended.</b> ${esc(sa)}</div>`:'')+`<div class="rwarn" style="margin:0 0 8px"><b>How current is this text?</b>${curBadge(ai)}<br>${esc(cu[1])}${cu[2]&&!/scan|OCR/i.test(cu[1])?' This copy was scanned, so check the wording too.':''}</div>`+extra+`<div class="row" style="margin:8px 0 12px"><button type="button" class="btn ghost sm" data-citlaw="${ai}|${esc(ref)}">Is this law still good?</button></div>`}
@@ -5862,7 +5867,7 @@ function openNoteSrc(n,i){const s=n.src[i-1];if(!s)return;
 
 function rWire(el){const h=el.dataset.rh;
  el.addEventListener('toggle',async e=>{const d=e.target;if(!d.open||!d.dataset||d.dataset.sbact==null||d.dataset.done)return;d.dataset.done='1';const ai=+d.dataset.sbact,w=d.querySelector('.secs');
-  try{const tl=await actTitles(ai);w.innerHTML=tl.map(x=>`<button type="button" data-open="l:${ai}:${esc(x[0])}">${esc(x[0])}${x[1]?' — '+esc(x[1]):''}</button>`).join('')||'<p class="note">No sections listed.</p>'}catch(err){d.dataset.done='';w.innerHTML='<p class="note">The sections could not be loaded. Check your connection and try again.</p>'}},true);
+  try{const tl=await actTitles(ai);w.innerHTML=tl.map(x=>`<button type="button" data-open="l:${ai}:${esc(x[0])}">${esc(x[0])}${x[1]?' — '+esc(x[1]):''}</button>`).join('')||'<p class="note">No sections listed.</p>'}catch(err){d.dataset.done='';w.innerHTML=`<p class="note">${esc(lwMsg('The sections'))}</p>`}},true);
  el.addEventListener('input',e=>{const t=e.target;if(t.dataset.r==='q'){rst(h).q=t.value;clearTimeout(rTimer);if(RIX&&t.value.trim().length>2)rTimer=setTimeout(()=>{if(rst(h).tab==='res'){doSearch(h,true).then(()=>{const ta=rHost(h).querySelector('[data-r="q"]');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}})}},450)}});
  el.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.r==='f'){const s=rst(h);s.f=t.value;if(s.q.trim()||rcfOn(s))doSearch(h);else renderRes(h)}
@@ -7072,7 +7077,7 @@ async function stuRender0(){const v=STU.view,el=$('#stuv');el.hidden=false;stuSt
  if(v.k==='course'){let tab=v.tab;if(!tab){let it=[];try{it=await stuLoad(c.k)}catch(e){}tab=it.some(stuIsUnit)?'t':'q';STU.view={...v,tab}}
   el.innerHTML=stuHead(c.n,'',`home`)+stuStatus()+`<div class="stutabs">${[['t','Topics'],['n','Notes'],['q','Past questions'],['l','Acts and rules'],['c','Cases'],['s','Search']].map(([t,l])=>`<button type="button" data-stab="${t}" class="${t===tab?'on':''}">${l}</button>`).join('')}</div><div id="stub2"></div>`;
   const w=$('#stub2');
-  if(tab==='l'){w.innerHTML='<p class="note">Loading…</p>';await Promise.all(stuActs(c).map(ai=>actTitles(ai).catch(()=>{})));w.innerHTML=`<div class="stuacts">${stuActs(c).map(ai=>{const a=LAW.acts[ai],secs=(TCache[ai]||[]).map(x=>[ai,x[0],x[1]]);return `<details><summary>${esc(a[0])} ${typeof curBadge==='function'?curBadge(ai):''}</summary><div class="secs">${secs.map(x=>`<button type="button" data-src="l:${ai}:${esc(x[1])}">${esc(x[1])}${x[2]?' — '+esc(x[2]):''}</button>`).join('')||'<p class="note">No sections listed.</p>'}</div></details>`}).join('')||'<p class="note">No Acts for this course in the library yet.</p>'}</div>`;return}
+  if(tab==='l'){w.innerHTML='<p class="note">Loading…</p>';await Promise.all(stuActs(c).map(ai=>actTitles(ai).catch(()=>{})));const lost=stuActs(c).filter(ai=>!TCache[ai]).length;if(!w.isConnected)return;w.innerHTML=(lost?`<div class="stuq"><p style="margin:0 0 8px">${esc(lwMsg(lost===1?'The sections of one Act':`The sections of ${lost} Acts`))}</p><button type="button" class="btn red sm" data-sturetry>Try again</button></div>`:'')+`<div class="stuacts">${stuActs(c).map(ai=>{const a=LAW.acts[ai],secs=(TCache[ai]||[]).map(x=>[ai,x[0],x[1]]);return `<details><summary>${esc(a[0])} ${typeof curBadge==='function'?curBadge(ai):''}</summary><div class="secs">${secs.map(x=>`<button type="button" data-src="l:${ai}:${esc(x[1])}">${esc(x[1])}${x[2]?' — '+esc(x[2]):''}</button>`).join('')||`<p class="note">${TCache[ai]?'No sections listed.':'Not loaded. Use Try again at the top.'}</p>`}</div></details>`}).join('')||'<p class="note">No Acts for this course in the library yet.</p>'}</div>`;return}
   if(tab==='c'){const cs=stuCases(c);w.innerHTML=cs.length?`<ul class="stulist">${cs.map(i=>`<li><button type="button" class="lk" data-src="c:${i}">${esc(LAW.c[i][0])}</button><div class="note" style="margin-top:3px">${esc(String(LAW.c[i][1]||'').slice(0,220))}</div></li>`).join('')}</ul><p class="note">Open a case and click <b>Analysis</b> for its facts, issues, holding and ratio, or <b>Ask about this case</b>.</p>`:'<p class="note">No cases for this course in the library yet.</p>';return}
   if(tab==='s'){w.innerHTML=`<div class="row" style="gap:8px"><input id="stusq" class="grow" placeholder="Search this course's Acts and cases, e.g. setting aside an arbitral award" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--line,#ccc);font:inherit"><button type="button" class="btn red" id="stusgo">Search</button></div><div id="stusr" style="margin-top:12px"></div>`;
    const go=async()=>{const q=$('#stusq').value.trim();if(!q)return;const out=$('#stusr');out.innerHTML='<p class="note">Searching…</p>';try{await loadRIX(()=>{});await want([q],{acts:20,cases:20,also:stuActs(c)})}catch(e){}
