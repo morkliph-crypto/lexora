@@ -153,7 +153,7 @@ mark{background:var(--redbg);color:inherit;padding:0 2px;border-radius:3px}
 .pt .fix{margin-top:8px;font-size:14.5px;background:var(--panel);border-radius:8px;padding:8px 12px}
 .cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
 .drawer{position:fixed;inset:0 0 0 auto;width:min(600px,100%);background:var(--bg);border-left:1px solid var(--line);box-shadow:-20px 0 40px rgba(0,0,0,.18);transform:translateX(105%);transition:transform .25s;z-index:20;display:flex;flex-direction:column}
-.drawer.on{transform:none}
+.drawer.on{transform:none}.drawer:not(.on){box-shadow:none}
 .drawer header{background:var(--steel);padding:18px 20px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .drawer .body{padding:18px 20px;overflow:auto;flex:1}
 .paper{background:#fff;color:#111;border:1px solid #d5dbe0;border-radius:4px;padding:22px;font:15px/1.65 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -169,6 +169,7 @@ mark{background:var(--redbg);color:inherit;padding:0 2px;border-radius:3px}
 @media(max-width:760px){.ocrgrid{grid-template-columns:minmax(0,1fr)}.ocrimg{max-height:42vh}.ocrtext{min-height:34vh}}
 .x{border:1px solid var(--line);background:var(--bg);border-radius:8px;width:44px;height:44px;font-size:22px;line-height:1;flex:none}
 .upd{max-height:86vh;overflow:auto}.updw{font-size:15px;margin:14px 0 6px;color:var(--mute,#666)}.updi{margin:0;padding-left:18px}.updi li{margin:0 0 10px}.updi p{margin:2px 0 0;font-size:14.5px}
+#stutoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#0d0f11;color:#fff;border:1px solid #3a4148;border-radius:12px;padding:11px 16px;font-size:14.5px;width:max-content;max-width:calc(100vw - 32px);display:none}#stutoast.on{display:block}
 body.stu #stuv{display:block}body.stu main>*:not(#stuv){display:none!important}
 body.nomat main>.top,body.nomat main>.view,body.nomat #radarm,body.nomat #nobot{display:none!important}
 #nomat{display:none}body.nomat:not(.stu) #nomat{display:block}
@@ -990,13 +991,15 @@ function md(s){ // tiny, safe renderer for Claude's answers: escape first, then 
 const pad=n=>'D'+String(n).padStart(2,'0');
 function dateKey(s){const m=String(s||'').match(/(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?/);return m?m[1]+'-'+(m[2]||'00').padStart(2,'0')+'-'+(m[3]||'00').padStart(2,'0'):'9999'}
 function fmtDate(s){const m=String(s||'').match(/^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/);if(!m)return s||'Undated';const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return (m[3]?(+m[3])+' ':'')+(m[2]?mo[+m[2]-1]+' ':'')+m[1]}
-function toast(t){$('#ptext').textContent=t}
+/* the progress line is not on screen in the Student section, so students get a small message at the bottom */
+function toast(t){$('#ptext').textContent=t;if(APP)return appToast(t);if(!document.body.classList.contains('stu'))return;let e=$('#stutoast');if(!e){e=document.createElement('div');e.id='stutoast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),Math.max(3500,String(t).length*70))}
 
 /* ---------- Claude ---------- */
 const ERR={not_granted:'Claude access was not allowed for this page.',sampling_disabled:'Claude is not available on this account.',rate_limited:'Claude is busy or your usage limit was reached. Try again later.',session_expired:'Please sign in to claude.ai again.',refused:'Claude declined to answer this.',prompt_too_large:'This was too much text for one request.',cancelled:'Stopped.',invalid_json:'Claude\'s answer could not be read. Try again.',image_rejected:'That page image could not be read.'};
 /* anything not in ERR shows the actual reason (never the key), so it can be acted on */
 const errWhy=e=>{let m=String(e&&(e.msg||e.message)||'');const j=m.match(/"message"\s*:\s*"((?:[^"\\]|\\.)*)"/);if(j)m=j[1].replace(/\\(.)/g,'$1');return m.replace(/sk-ant-[\w-]+/g,'[key]').replace(/[<>&]/g,' ').replace(/\s+/g,' ').trim().slice(0,240)};
 const errText=e=>{const w=errWhy(e);if(ERR[e&&e.code])return ERR[e.code]+(w&&/^(no_credit|spend_limit)$/.test(e.code)?' Anthropic\'s words: '+w:'');return !w?'Something went wrong and gave no reason (code '+String(e&&e.code||e&&e.name||'none').slice(0,40)+'). Try again.':e.code==='api'?'Anthropic did not accept the request. Its reason: '+w:'Something went wrong inside LEXORA, not at Anthropic. Details: '+w};
+const APP=false; // true only in the students' phone app (app_shell.js)
 const HOSTED=true,FIRM_CODES=["5b08b33ff82cc71c31c1c32aab6f6818fd858dfdb6c32f03cbfc862291b6c02c"],SUPA={"url": "https://mtvewacuhyhxnewzmayd.supabase.co", "key": "sb_publishable_JGfqjF8uW-7rBNNV6LShRQ_cuOju4hy"};
 if(!HOSTED){(async()=>{try{S=await claude.use('sample')}catch(e){S=null}if(!S)$('#nobot').hidden=false;render()})();
 setTimeout(()=>{if(!S&&!window.claude)$('#nobot').hidden=false},4000)}
@@ -1036,6 +1039,7 @@ function makeApiS(key,conf){const cl=conf?null:new Anthropic({apiKey:key,dangero
    The server holds only firms, lawyers, invitations and subscription dates. No client files. */
 const PLANS={pilot:'Pilot',monthly_firm:'Monthly, per firm',yearly_firm:'Yearly, per firm',monthly_lawyer:'Monthly, per lawyer',yearly_lawyer:'Yearly, per lawyer',student:'Student'};
 let sb=null,sbLoad=null,ACC=null,acctMode='in',acctAfter=null;
+const WEBAPP=()=>APP?'https://asklexora.com/app.html':location.origin+location.pathname;
 const ACCT=()=>HOSTED&&!!(SUPA&&SUPA.url&&SUPA.key);
 function loadSupa(){return sbLoad||(sbLoad=new Promise((ok,no)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src='vendor/supabase.js';sc.onload=()=>ok();sc.onerror=()=>{sbLoad=null;no({code:'offline'})};document.head.appendChild(sc)}))}
 async function sbc(){if(sb)return sb;await loadSupa();sb=supabase.createClient(SUPA.url,SUPA.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -1044,7 +1048,10 @@ async function sbc(){if(sb)return sb;await loadSupa();sb=supabase.createClient(S
 const accCache=v=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('lexora-acc')||'null');if(v)localStorage.setItem('lexora-acc',JSON.stringify(v));else localStorage.removeItem('lexora-acc')}catch(e){return null}};
 /* usage counts for the firm's administrator: the tool used and the day, never any content */
 function useLog(k){try{if(!HOSTED||!SUPA||!ACC||!ACC.firm_id||ACC.offline)return;sbc().then(c=>c.rpc('log_use',{k})).then(()=>{},()=>{})}catch(e){}}
-async function refreshAccess(){const c=await sbc();const {data:{session}}=await c.auth.getSession();if(!session){ACC=null;accCache(null);stuSet(null,sbc);return null}
+async function refreshAccess(){const c=await sbc();const {data:{session},error:se}=await c.auth.getSession();
+ // no signal while the sign-in is being renewed: keep what this device last knew instead of signing the person out
+ if(!session){const k=accCache();if(k&&(navigator.onLine===false||se&&/fetch|network|retry/i.test((se.name||'')+' '+(se.message||'')))){ACC={...k,offline:true};stuSet(ACC,sbc);return ACC}
+  ACC=null;accCache(null);stuSet(null,sbc);return null}
  try{await c.rpc('claim_invite');const {data,error}=await c.rpc('my_access');if(error)throw error;ACC={...(data||{}),email:session.user.email,uname:session.user.user_metadata&&session.user.user_metadata.name};if(!ACC.firm||ACC.plan==='student'){try{const r=await c.rpc('stu_trial_info');if(!r.error&&r.data)ACC.ti=r.data}catch(x){}}accCache({firm:ACC.firm,expires:ACC.expires,active:ACC.active,email:ACC.email,role:ACC.role,owner:ACC.owner,plan:ACC.plan});if(ACC.firm_id&&localStorage.getItem('lexora-use-day')!==todayS()){localStorage.setItem('lexora-use-day',todayS());useLog('open')}}
  catch(e){const k=accCache();ACC=k&&k.email===session.user.email?{...k,offline:true}:{email:session.user.email,offline:true}}
  stuSet(ACC,sbc);return ACC}
@@ -1083,18 +1090,18 @@ function acctView(){const b=$('#acctb');const why=acctWhy&&!libOk()?`<p class="o
  const st=accessOk()?`<span class="due fine">${ACC.ti&&ACC.ti.trial?'Free trial until':'Active until'} ${dmy(ACC.expires)}</span>`:ACC.firm?`<span class="due over">Ended ${dmy(ACC.expires)}</span>`:'';
  b.innerHTML=why+`<div class="card" style="margin:0"><div class="note">Signed in as</div><b>${esc(ACC.name||ACC.uname||ACC.email)}</b><div class="note">${esc(ACC.email)}</div>
   ${ACC.firm?`<div style="margin-top:10px"><b>${esc(ACC.firm)}</b> · ${esc(PLANS[ACC.plan]||ACC.plan||'')} · ${ACC.plan==='student'?'Law student':ACC.role==='admin'?'Firm administrator':'Lawyer'}</div><div style="margin-top:6px">${st}</div>`:''}
-  ${ACC.offline?'<p class="note">Could not reach the LEXORA server. Showing what this computer last knew.</p>':''}
+  ${ACC.offline?'<p class="note">Could not reach the LEXORA server. Showing what this device last knew.</p>':''}
   ${accessMsg()?`<p class="err" style="margin-top:10px">${esc(accessMsg())}</p>`:''}</div>
   ${trialCard()}
   ${ACC.role==='admin'&&!ACC.offline?'<div id="acctteam"><p class="note">Loading your lawyers…</p></div>':''}
-  <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px">${ACC.owner?'<a class="btn ghost" href="admin.html" target="_blank" rel="noopener">Open the admin page</a>':'<span></span>'}<span class="row" style="gap:8px"><button type="button" class="btn ghost" id="acctout">Sign out</button><button type="button" class="btn red" id="acctdone">${acctAfter&&accessOk()?'Continue':'Done'}</button></span></div>${ACC.offline||ACC.owner?'':'<div><button type="button" class="btn ghost sm" id="acctdel">Delete my account</button></div>'}`;
+  <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px">${ACC.owner?'<a class="btn ghost" href="admin.html" target="_blank" rel="noopener">Open the admin page</a>':'<span></span>'}<span class="row" style="gap:8px"><button type="button" class="btn ghost" id="acctout">Sign out</button><button type="button" class="btn red" id="acctdone">${acctAfter&&accessOk()?'Continue':'Done'}</button></span></div>${ACC.offline||ACC.owner?'':'<div><button type="button" class="btn ghost sm" id="acctdel">Delete my account</button></div>'}${APP?'<div class="row" style="gap:8px;flex-wrap:wrap">'+appBtn('fb','Send feedback')+'</div><p class="note" style="margin:0">LEXORA app '+(VER?'· content edition '+VER:'')+'</p>':''}`;
  if(ACC.role==='admin'&&!ACC.offline&&ACC.plan!=='student')acctTeam()}
 function acctForm(){const m=acctMode;
  if(m==='reset')return`<p class="lede" style="margin:0">Choose a new password.</p><label class="f">New password<input id="acpw" type="password" autocomplete="new-password" minlength="8"></label><p class="err" id="acerr" hidden></p><div class="row" style="justify-content:flex-end"><button class="btn red" id="acgo" data-m="reset">Save new password</button></div>`;
  if(m==='forgot')return`<p class="lede" style="margin:0">We'll email you a link to set a new password.</p><label class="f">Email<input id="acem" type="email" autocomplete="email"></label><p class="err" id="acerr" hidden></p><div class="row" style="justify-content:space-between"><button type="button" class="btn ghost" data-am="in">Back to sign in</button><button class="btn red" id="acgo" data-m="forgot">Send the link</button></div>`;
  const up=m==='up';
  return`<div class="seg" style="align-self:flex-start"><button type="button" data-am="in" class="${up?'':'on'}">Sign in</button><button type="button" data-am="up" class="${up?'on':''}">Create account</button></div>
-  ${up?'<p class="note" style="margin:0">Use the email your firm or LEXORA invited. If you have not been invited, ask your firm\'s LEXORA administrator first.</p><p class="note" id="actrial" style="margin:0" hidden></p><label class="f">Your name<input id="acnm" autocomplete="name"></label>':''}
+  ${up?(APP?'<p class="note" style="margin:0">Use an email you can open now. We will send you a link to confirm it.</p>':'<p class="note" style="margin:0">Use the email your firm or LEXORA invited. If you have not been invited, ask your firm\'s LEXORA administrator first.</p>')+'<p class="note" id="actrial" style="margin:0" hidden></p><label class="f">Your name<input id="acnm" autocomplete="name"></label>':''}
   <label class="f">Email<input id="acem" type="email" autocomplete="email"></label>
   <label class="f">Password<input id="acpw" type="password" autocomplete="${up?'new-password':'current-password'}" ${up?'minlength="8" placeholder="At least 8 characters"':''}></label>
   <p class="err" id="acerr" hidden></p>
@@ -1126,11 +1133,11 @@ async function acctSubmit(e){e.preventDefault();const go=$('#acgo');if(!go)retur
  try{const c=await sbc();
   if(m==='in'){const {error}=await c.auth.signInWithPassword({email:em.trim(),password:pw});if(error)return fail(SBERR(error))}
   else if(m==='up'){const nm=$('#acnm').value.trim();if(!nm)return fail('Enter your name.');if((pw||'').length<8)return fail('Choose a password of at least 8 characters.');
-   const {data,error}=await c.auth.signUp({email:em.trim(),password:pw,options:{data:{name:nm},emailRedirectTo:location.origin+location.pathname}});if(error)return fail(SBERR(error));
-   if(!data.session){$('#acctb').innerHTML='<p class="okline">Account created.</p><p>We\'ve sent a confirmation link to <b>'+esc(em)+'</b>. Open it, then sign in here.</p><div class="row" style="justify-content:flex-end"><button type="button" class="btn red" data-am="in">Back to sign in</button></div>';return}}
-  else if(m==='forgot'){const {error}=await c.auth.resetPasswordForEmail(em.trim(),{redirectTo:location.origin+location.pathname});if(error)return fail(SBERR(error));$('#acctb').innerHTML='<p class="okline">Check your email.</p><p>If <b>'+esc(em)+'</b> has a LEXORA account, a link to set a new password is on its way.</p><div class="row" style="justify-content:flex-end"><button type="button" class="btn red" data-am="in">Back to sign in</button></div>';return}
+   const {data,error}=await c.auth.signUp({email:em.trim(),password:pw,options:{data:{name:nm},emailRedirectTo:WEBAPP()}});if(error)return fail(SBERR(error));
+   if(!data.session){$('#acctb').innerHTML='<p class="okline">Account created.</p><p>We\'ve sent a confirmation link to <b>'+esc(em)+'</b>. '+(APP?'Open it, then come back to this app and sign in.':'Open it, then sign in here.')+'</p><div class="row" style="justify-content:flex-end"><button type="button" class="btn red" data-am="in">Back to sign in</button></div>';return}}
+  else if(m==='forgot'){const {error}=await c.auth.resetPasswordForEmail(em.trim(),{redirectTo:WEBAPP()});if(error)return fail(SBERR(error));$('#acctb').innerHTML='<p class="okline">Check your email.</p><p>If <b>'+esc(em)+'</b> has a LEXORA account, a link to set a new password is on its way.</p><div class="row" style="justify-content:flex-end"><button type="button" class="btn red" data-am="in">Back to sign in</button></div>';return}
   else if(m==='reset'){if((pw||'').length<8)return fail('Choose a password of at least 8 characters.');const {error}=await c.auth.updateUser({password:pw});if(error)return fail(SBERR(error));acctMode='in';toast('Password changed.')}
-  await refreshAccess();acctView();acctState()}
+  await refreshAccess();acctView();acctState();if(APP&&ACC)closeAcct()}
  catch(x){fail(SBERR(x))}}
 // Sidebar label and AI banner follow the account state
 function acctState(){if(!ACCT())return;lwTidy();try{for(const h of ['gen','matter','tax'])if(rHost(h)&&rHost(h).innerHTML)renderRes(h)}catch(e){}if(!libOk()){$('#resm').classList.remove('on');if(/^(Case|Act|Law)/.test($('#dmeta').textContent)||LAW.acts.some(a=>a[0]===$('#dmeta').textContent))dr.classList.remove('on')}$('#acctsb').textContent=ACC&&ACC.email?'Account':'Sign in';
@@ -1207,11 +1214,11 @@ function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPr
  if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
 /* Browsers keep an old copy of the page. version.json is always fetched fresh; if it differs, offer the update (never reload unasked). */
-const VER='fb3d5d';
+const VER='e2afdd';
 async function verCheck(){if(!VER||$('#newver'))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===VER||$('#newver'))return;
  const d=document.createElement('div');d.className='banner';d.id='newver';d.innerHTML='A newer version of LEXORA is ready. Your matters stay as they are. Finish what you are typing, then <button type="button" class="btn sm red" style="margin-left:6px">Update now</button>';
  d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v)+location.hash};$('#nobot').before(d)}catch(e){}}
-if(HOSTED){setTimeout(verCheck,1500);setInterval(verCheck,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()})}
+if(HOSTED&&!APP){setTimeout(verCheck,1500);setInterval(verCheck,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()})}
 async function hostedInit(){$('#apib').hidden=false;if(VER)$('#sftext').insertAdjacentHTML('afterend',' <span id="ver">Version '+VER+'.</span>');
  $('#sftext').textContent='Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm\'s own API key, only when you analyse or ask.';
  $('#welpriv').textContent='Your matters stay in this browser, on this computer. Text goes to Anthropic, on your firm\'s own API key, only when you analyse or ask.';
@@ -1241,7 +1248,7 @@ $('#acctb').addEventListener('click',async e=>{const t=e.target.closest('button,
  if(t.id==='trialgo'){trialStart(t);return}if(t.id==='acctdel'){delView();$('#deltxt').focus();return}if(t.id==='delno'){acctView();return}if(t.id==='delgo'){delGo(t);return}
  if(t.dataset.am){acctMode=t.dataset.am;ACC=null;acctView();if(acctMode==='up')trialOffer();const f=$('#acctb input');if(f)f.focus();return}
  if(t.id==='acctdone')return closeAcct();
- if(t.id==='acctout'){const c=await sbc();await c.auth.signOut();ACC=null;accCache(null);acctMode='in';acctView();acctState();toast('Signed out.');return}
+ if(t.id==='acctout'){const c=await sbc();await c.auth.signOut();ACC=null;accCache(null);STU.items={};stuSet(null,sbc);acctMode='in';acctView();acctState();toast('Signed out.');return}
  const c=sb;if(!c)return;
  if(t.dataset.rmm){if(!confirm('Remove this lawyer from your firm? They will lose access to the AI features.'))return;const {error}=await c.from('members').delete().eq('user_id',t.dataset.rmm);if(error)alert('Could not remove them. Try again.');acctTeam();return}
  if(t.dataset.rmi){const {error}=await c.from('invites').delete().eq('email',t.dataset.rmi);if(error)alert('Could not cancel the invitation. Try again.');acctTeam();return}
@@ -1250,7 +1257,7 @@ $('#acctb').addEventListener('click',async e=>{const t=e.target.closest('button,
   if(error){st.textContent=/duplicate|unique/i.test(error.message)?'That email has already been invited.':'Could not invite them. They may already belong to a firm, or all your places are used.';return}
   acctTeam()}});
 }
-if(HOSTED)hostedInit();
+if(HOSTED&&!APP)hostedInit();
 
 /* ---------- reading files ---------- */
 // The PDF and Word readers are big, so they load only when a file is first read, not with the page.
@@ -6964,7 +6971,7 @@ function fbLinks(){const tx=fbText();$('#fbmail').href=`mailto:${FEEDBACK.email}
  const wa=FEEDBACK.whatsapp.replace(/\D/g,'');$('#fbwa').hidden=!wa;if(wa)$('#fbwa').href=`https://wa.me/${wa}?text=${encodeURIComponent(tx)}`;
  $('#fbst').textContent=`If nothing opens, click Copy and paste it into an email to ${FEEDBACK.email}${wa?' or a WhatsApp message to +'+wa:''}.`}
 function fbReset(){$('#fbf').reset();fbRate=0;document.querySelectorAll('#fbf [data-rate]').forEach(x=>x.setAttribute('aria-pressed','false'))}
-function openFb(){const cur=(location.hash||'#overview').slice(1);$('#fbpart').innerHTML=[['general','LEXORA in general'],...views()].map(([k,l])=>`<option value="${esc(l)}"${k===cur?' selected':''}>${esc(l)}</option>`).join('');fbLinks();$('#fbm').classList.add('on');$('#fbgood').focus()}
+function openFb(){const cur=(location.hash||'#overview').slice(1);$('#fbpart').innerHTML=[['general','LEXORA in general'],...(APP?STU_C.map(c=>[c.k,c.n]):views())].map(([k,l])=>`<option value="${esc(l)}"${k===cur?' selected':''}>${esc(l)}</option>`).join('');fbLinks();$('#fbm').classList.add('on');$('#fbgood').focus()}
 $('#fbb').addEventListener('click',openFb);
 $('#apib').addEventListener('click',openApi);$('#apif').addEventListener('submit',apiConnect);$('#apicancel').addEventListener('click',closeApi);$('#apidone').addEventListener('click',closeApi);
 $('#apioff').addEventListener('click',()=>{try{localStorage.removeItem('lexora-api');sessionStorage.removeItem('lexora-api')}catch(e){}S=null;closeApi();$('#nobot').hidden=false;toast('Disconnected. The key was removed from this computer.');render()});
@@ -7011,7 +7018,7 @@ const STU_G=[['Ghana School of Law',STU_C.map(c=>c.k).filter(k=>!STU_LLB.include
 const stuCourse=k=>STU_C.find(c=>c.k===k);
 const stuActs=c=>LAW.acts.map((a,i)=>[a,i]).filter(([a])=>c.acts.test(a[0])).map(([,i])=>i);
 const stuCases=c=>LAW.c.map((x,i)=>[x,i]).filter(([x])=>c.cases(x)).map(([,i])=>i);
-function stuSet(acc,sbc){STU.acc=acc;STU.sbc=sbc;const can=!!(acc&&(acc.plan==='student'||acc.owner));$('#stub').hidden=!can;
+function stuSet(acc,sbc){STU.acc=acc;STU.sbc=sbc;if(APP)return appState();const can=!!(acc&&(acc.plan==='student'||acc.owner));$('#stub').hidden=!can;
  const on=!!(acc&&acc.plan==='student');if(on!==STU.on){STU.on=on;document.body.classList.toggle('stu',on);if(on){STU.sub=$('#sub').textContent;$('#sub').textContent='Student'}else if(STU.sub)$('#sub').textContent=STU.sub;if(on){try{localStorage.setItem('lexora-welcome','1')}catch(e){}$('#welcome').classList.remove('on');STU.view={k:'home'};stuRender()}else $('#stuv').hidden=true}}
 function stuOpen(){STU.view={k:'home'};if(!STU.on){document.body.classList.add('stu');STU.preview=true}stuRender();window.scrollTo(0,0)}
 function stuClose(){if(STU.on)return;STU.preview=false;document.body.classList.remove('stu');stuStop()}
@@ -7021,6 +7028,8 @@ async function stuLoad(k,force){if(STU.items[k]&&!force)return STU.items[k];cons
   c.from('study_items').select('id,course,kind,title,source,year,number,status').eq('course',k).eq('kind','note').order('title')]);
  if(q.error)throw q.error;if(n.error)throw n.error;return STU.items[k]=[...(q.data||[]),...(n.data||[])]}
 async function stuBody(x){if(typeof x.body==='string')return x.body;const c=await STU.sbc();const {data,error}=await c.from('study_items').select('body').eq('id',x.id).single();if(error)throw error;return x.body=data.body||''}
+const stuErr=e=>{const m=String(e&&e.message||e||'');return(navigator.onLine===false||/fetch|network|load failed|timeout/i.test(m)?'<b>No internet connection.</b> This page could not be loaded. Check your data or Wi-Fi, then try again.':'This page could not be loaded: '+esc(m))+' <button type="button" class="btn ghost sm" data-sturetry>Try again</button>'};
+document.addEventListener('click',e=>{if(e.target.closest('[data-sturetry]'))stuRender()});
 const pqMeta=x=>{const m=String(x&&x.body||'').match(/^\s*<!--pq\s*(\{[\s\S]*?\})\s*-->/);if(!m)return{};try{return JSON.parse(m[1])||{}}catch(e){return{}}};
 const pqBody=x=>String(x&&x.body||'').replace(/^\s*<!--pq\s*\{[\s\S]*?\}\s*-->\s*/,'');
 const pqTopics=x=>{const t=pqMeta(x).topic;return(Array.isArray(t)?t:t!=null?[t]:[]).map(Number).filter(n=>n>0)};
@@ -7058,7 +7067,7 @@ async function stuRender(){await stuRender0();stuAIInfo()}
 async function stuRender0(){const v=STU.view,el=$('#stuv');el.hidden=false;stuStop();if(stuOver()){el.innerHTML=stuLocked();$('#stuacct').onclick=()=>openAcct();return}
  if(v.k==='home'){el.innerHTML=stuHead('Your courses','Past questions with model answers, practice under exam time, and the Acts and cases for each course. Open a course to begin.')+stuStatus()+
   STU_G.map(([h,ks])=>`<h3 class="stugh">${esc(h)}</h3><div class="stugrid">${STU_C.filter(c=>ks.includes(c.k)).map(c=>`<button type="button" class="stucard" data-course="${c.k}"><b>${esc(c.n)}</b><small>${(n=>n+(n===1?' Act or rule':' Acts and rules'))(stuActs(c).length)} · ${(n=>n+(n===1?' case':' cases'))(stuCases(c).length)}</small></button>`).join('')}</div>`).join('')+`
-  <p class="note" style="margin-top:16px">Use <b>Research</b> (bottom left) to search the whole library, and <b>What's new</b> for new Acts, Bills and rules.</p>`;return}
+  <p class="note" style="margin-top:16px">Use <b>Research</b> (${APP?'at the bottom of the screen':'bottom left'}) to search the whole library, and <b>What's new</b> for new Acts, Bills and rules.</p>`;return}
  const c=stuCourse(v.c);if(!c){STU.view={k:'home'};return stuRender()}
  if(v.k==='course'){let tab=v.tab;if(!tab){let it=[];try{it=await stuLoad(c.k)}catch(e){}tab=it.some(stuIsUnit)?'t':'q';STU.view={...v,tab}}
   el.innerHTML=stuHead(c.n,'',`home`)+stuStatus()+`<div class="stutabs">${[['t','Topics'],['n','Notes'],['q','Past questions'],['l','Acts and rules'],['c','Cases'],['s','Search']].map(([t,l])=>`<button type="button" data-stab="${t}" class="${t===tab?'on':''}">${l}</button>`).join('')}</div><div id="stub2"></div>`;
@@ -7071,7 +7080,7 @@ async function stuRender0(){const v=STU.view,el=$('#stuv');el.hidden=false;stuSt
     const seen=new Set(),rows=[];for(const [,d] of hits){const k=rk(d);if(k==='law'&&!acts.has(d.ai)||k==='case'&&!cas.has(d.i)||k!=='law'&&k!=='case')continue;const key=rKey(d);if(seen.has(key))continue;seen.add(key);rows.push(`<li><button type="button" class="lk" data-src="${esc(key)}">${esc(rLabel(d))}</button><div class="note" style="margin-top:3px">${snip(d.body||'',qWords(q))}</div></li>`);if(rows.length>=25)break}
     out.innerHTML=rows.length?`<ul class="stulist">${rows.join('')}</ul>`:'<p class="note">Nothing found in this course. Try other words, or use Research for the whole library.</p>'};
    $('#stusgo').onclick=go;$('#stusq').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};$('#stusq').focus();return}
-  w.innerHTML='<p class="note">Loading…</p>';let items;try{items=await stuLoad(c.k)}catch(e){w.innerHTML=`<p class="note">${/study_items|relation|schema/i.test(e.message||'')?'Past questions are not switched on yet. They will appear here soon.':'Could not load: '+esc(e.message||String(e))}</p>`;return}
+  w.innerHTML='<p class="note">Loading…</p>';let items;try{items=await stuLoad(c.k)}catch(e){w.innerHTML=`<p class="note">${/study_items|relation|schema/i.test(e.message||'')?'Past questions are not switched on yet. They will appear here soon.':stuErr(e)}</p>`;return}
   if(tab==='t')return stuTopics(c,items,w);if(tab==='n')return stuNotes(c,items,w);
   const list=items.filter(x=>x.kind==='question');
   if(!list.length){w.innerHTML='<p class="note">No past questions for this course yet. They will appear here as they are added.</p>';return}
@@ -7087,7 +7096,7 @@ async function stuRender0(){const v=STU.view,el=$('#stuv');el.hidden=false;stuSt
   el.innerHTML=stuHead(pqLabel(x),esc(c.n)+(mk?` · ${esc(String(mk))} marks`:''),back)+
   `<div class="stuq usec">${fmt(pqBody(x))}</div>
   <div class="stutimer"><span class="clock" id="stuclk">${stuMs((x.minutes||45)*60000)}</span><label class="note">Minutes <input id="stumin" type="number" min="1" max="600" value="${x.minutes||45}" style="width:70px"></label><button type="button" class="btn red sm" id="stustart">Start timer</button><button type="button" class="btn ghost sm" id="sturst">Reset</button></div>
-  <label class="note" for="stuans">Your answer (kept only on this computer)</label>
+  <label class="note" for="stuans">Your answer (kept only on this ${APP?'phone':'computer'})</label>
   <textarea id="stuans" class="stuans" placeholder="Write your answer here, as you would in the exam.">${esc(stuAns(x.id))}</textarea>
   <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn red" id="stufb">Get feedback on my answer</button>${x.answer?'<button type="button" class="btn ghost" id="stuma">Show model answer</button>':''}<span class="note" id="stust"></span></div><p class="note stuaiq" style="margin:6px 0 0"></p>
   <div id="stufbo"></div><div id="stumao"></div>`;
@@ -7177,13 +7186,13 @@ function stuNotes(c,items,w){const ns=items.filter(stuIsNote).sort((a,b)=>stuNum
  w.innerHTML=ns.length?`<ul class="stulist">${ns.map(x=>`<li><button type="button" class="lk" data-note="${esc(x.id)}">${esc(nShort(x.title))}</button>${x.status!=='published'?'<span class="draftb">Draft</span>':''}</li>`).join('')}</ul><p class="note">Full reading notes, each with a one-page summary at the top. For lessons, flashcards and quizzes, open <b>Topics</b>.</p>`:'<p class="note">The reading notes for this course are being written. They will appear here as they are ready. For now, open <b>Topics</b>.</p>'}
 async function stuNote(c,id,el){const bk=`notes:${c.k}`;let x,items,body;
  try{items=await stuLoad(c.k);x=items.find(y=>String(y.id)===String(id)&&stuIsNote(y));if(!x){STU.view={k:'course',c:c.k,tab:'n'};return stuRender()}
-  el.innerHTML=stuHead(nShort(x.title),esc(c.n),bk)+'<p class="note">Opening…</p>';body=await stuBody(x)}catch(e){el.innerHTML=stuHead('Notes',esc(c.n),bk)+`<p class="note">Could not open this note: ${esc(e.message||String(e))}</p>`;return}
+  el.innerHTML=stuHead(nShort(x.title),esc(c.n),bk)+'<p class="note">Opening…</p>';body=await stuBody(x)}catch(e){el.innerHTML=stuHead('Notes',esc(c.n),bk)+`<p class="note">${stuErr(e)}</p>`;return}
  const u=uParse(body),m=u.meta||{},n=stuNum(x.title),un=n<999&&items.find(y=>stuIsUnit(y)&&stuNum(y.title)===n),nq=n<999?items.filter(y=>y.kind==='question'&&pqTopics(y).includes(n)):[];let first=true;
  const secs=u.secs.map((s,i)=>{const g=/^at a glance/i.test(s.h),f=/^further reading/i.test(s.h),k=g?'nglance':f?'nfurther':first?(first=false,'nfirst'):'';return `<section id="ns${i}" class="${k}">${s.h?`<h2>${uInline(esc(s.h))}</h2>`:''}${uSection(s,{id:'n'+x.id,cards:[],quiz:[],exam:null})}</section>`});
  el.innerHTML=stuHead(nShort(x.title),esc(c.n)+(x.status!=='published'?' <span class="draftb">Draft</span>':''),bk)+`<div class="umeta">${m.time?`<span>About ${esc(String(m.time))} minutes' reading</span>`:''}${m.reviewed?`<span>Law checked: ${esc(fmtD(m.reviewed,true))}</span>`:''}</div>
   <div class="utoc">${u.secs.map((s,i)=>s.h?`<a href="#ns${i}" data-ut="${i}">${esc(s.h)}</a>`:'').join('')}</div><article class="nread">${secs.join('')}</article>${un||nq.length?`<section class="usec"><h2>Now practise</h2><div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0">${un?`<button type="button" class="btn red" data-unit="${esc(un.id)}">Open the lesson and quiz</button>`:''}</div>${nq.length?`<ul class="stulist">${nq.map(pqLi).join('')}</ul>`:''}</section>`:''}`;
  el.querySelectorAll('.utoc a').forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById('ns'+a.dataset.ut);if(t)t.scrollIntoView({behavior:'smooth'})})}
-async function stuUnit(c,id,el){let items;try{items=await stuLoad(c.k)}catch(e){el.innerHTML=stuHead('Topic','',`topics:${c.k}`)+`<p class="note">Could not load: ${esc(e.message||String(e))}</p>`;return}
+async function stuUnit(c,id,el){let items;try{items=await stuLoad(c.k)}catch(e){el.innerHTML=stuHead('Topic','',`topics:${c.k}`)+`<p class="note">${stuErr(e)}</p>`;return}
  const x=items.find(y=>String(y.id)===String(id));if(!x){STU.view={k:'course',c:c.k,tab:'t'};return stuRender()}
  el.innerHTML=stuHead(x.title,esc(c.n),`topics:${c.k}`)+'<p class="note">Opening…</p>';let body;try{body=await stuBody(x)}catch(e){el.innerHTML=stuHead(x.title,esc(c.n),`topics:${c.k}`)+`<p class="note">Could not open this topic: ${esc(e.message||String(e))}</p>`;return}
  const u=uParse(body),m=u.meta||{},ctx={id:'u'+x.id,cards:[],quiz:[],exam:null};
@@ -7205,7 +7214,7 @@ async function stuUnit(c,id,el){let items;try{items=await stuLoad(c.k)}catch(e){
  const ex=el.querySelector('[data-uex]');if(ex&&ctx.exam){const pid='ux'+x.id;ex.onclick=()=>{const L=STU.items[c.k]||[];if(!L.find(y=>y.id===pid))L.push({id:pid,kind:'uexam',unit:x.id,source:'Exam question: '+x.title.replace(/^.*?topic \d+:\s*/i,''),body:ctx.exam.q,answer:ctx.exam.a,minutes:m.examMinutes||45,status:x.status});STU.view={k:'q',c:c.k,id:pid};stuRender();window.scrollTo(0,0)}}
  const ma=el.querySelector('[data-uma]');if(ma)ma.onclick=()=>{el.querySelector('[data-umao]').innerHTML=`<div class="stuq"><h3 style="margin:0 0 4px">Model answer</h3><p class="note" style="margin:0 0 8px">Try the question yourself first. Check every authority in the library before you rely on it.</p>${umd(ctx.exam.a)}</div>`;ma.hidden=true}}
 async function stuReview(c,el){el.innerHTML=stuHead('Flashcard review',esc(c.n),`topics:${c.k}`)+'<p class="note">Gathering your cards…</p>';
- let items;try{items=await stuLoad(c.k)}catch(e){el.innerHTML+=`<p class="note">Could not load: ${esc(e.message||String(e))}</p>`;return}
+ let items;try{items=await stuLoad(c.k)}catch(e){el.innerHTML+=`<p class="note">${stuErr(e)}</p>`;return}
  const us=items.filter(stuIsUnit),all=[];for(const x of us){try{const b=await stuBody(x);for(const s of uParse(b).secs){const ps=s.t.split(/^```/m);ps.forEach((p,i)=>{if(i%2&&/^cards/.test(p))uCards(p.slice(p.indexOf('\n')+1)).forEach(cd=>all.push({id:'u'+x.id+':'+uHash(cd.q),t:x.title,u:x.id,...cd}))})}}catch(e){}}
  const st=fcAll(),now=Date.now(),due=all.filter(cd=>st[cd.id]&&st[cd.id].due<=now),fresh=all.filter(cd=>!st[cd.id]),q=[...due,...fresh.slice(0,Math.max(0,20-due.length))];let k=0,done=0;
  const draw=()=>{const cd=q[k];if(!cd){el.innerHTML=stuHead('Flashcard review',esc(c.n),`topics:${c.k}`)+`<div class="stuq"><p style="margin:0"><b>${done?'Done for now.':'Nothing due right now.'}</b> ${done?`You reviewed ${done} card${done===1?'':'s'}. `:''}Cards come back when they are due: the ones you find hard come back sooner.</p></div>`;return}
@@ -7265,7 +7274,7 @@ $('#updb').addEventListener('click',openUpd);$('#updok').addEventListener('click
 $('#updm').addEventListener('click',e=>{if(e.target.id==='updm')closeUpd()});
 $('#updfb').addEventListener('click',()=>{closeUpd();openFb()});
 $('#welf').addEventListener('submit',updMark);
-try{if(!localStorage.getItem('lexora-welcome'))openWel();else if(updSeen()!==UPD[0].id){$('#updn').hidden=false;setTimeout(openUpd,600)}}catch(e){openWel()}
+if(!APP)try{if(!localStorage.getItem('lexora-welcome'))openWel();else if(updSeen()!==UPD[0].id){$('#updn').hidden=false;setTimeout(openUpd,600)}}catch(e){openWel()}
 
 /* ---------- start ---------- */
 rHosts().forEach(e=>{rWire(e);citWire(e)});
