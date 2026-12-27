@@ -44,7 +44,7 @@ details{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;backgr
  </section>
  <section id="notowner" class="card" hidden><h1>Not an owner account</h1><p>You are signed in, but this account has not been made an owner. Run <b>make-me-owner.sql</b> in Supabase with this email, then reload this page.</p><button class="btn ghost" id="out1">Sign out</button></section>
  <section id="app" hidden>
-  <div class="tabs"><button type="button" data-tab="firms" class="on">Firms and subscriptions</button><button type="button" data-tab="watch">LEXORA Watch</button><button type="button" data-tab="study">Student section</button><button type="button" data-tab="articles">Articles</button></div>
+  <div class="tabs"><button type="button" data-tab="firms" class="on">Firms and subscriptions</button><button type="button" data-tab="watch">LEXORA Watch</button><button type="button" data-tab="study">Student section</button><button type="button" data-tab="articles">Articles</button><button type="button" data-tab="library">Law library</button></div>
   <div id="tabArticles" hidden>
    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><div><h1>Articles</h1><p class="note" style="margin:0">Commentary by you and invited lawyers. Anyone can read a published article at asklexora.com/articles.html, and subscribers see it in LEXORA. Claude may use it, but only as commentary, never as legal authority.</p></div><a class="btn ghost" href="articles.html" target="_blank" rel="noopener">See the articles page</a></div>
    <div id="amsg"></div>
@@ -62,6 +62,11 @@ details{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;backgr
     <div id="apv" class="artpv" hidden></div>
     <p class="note" style="margin:10px 0 0">Or load a file of articles Claude prepared for you: <input type="file" id="afile" accept=".json"> They come in as drafts, so you can read and edit each one before you publish it.</p></div>
    <div class="card"><h2>All articles</h2><div id="alist"><p class="note">Loading…</p></div></div>
+  </div>
+  <div id="tabLibrary" hidden>
+   <h1>Law library</h1><p class="note">The Acts, rules and cases are kept in LEXORA's database. Only people with a current plan or trial, and you, can read them.</p>
+   <div class="card"><h2>What is loaded</h2><div id="lbst"><p class="note">Loading…</p></div></div>
+   <div class="card"><h2>Load a library file</h2><p class="note" style="margin:0 0 8px">Choose the file named <b>LEXORA-library-….json</b> that Claude sent you. It is about 10 MB, so use a good connection and keep this page open. If it stops part-way, choose the same file again and it carries on from where it stopped.</p><input type="file" id="lbfile" accept=".json"><div id="lbmsg" role="status" style="margin-top:10px"></div></div>
   </div>
   <div id="tabStudy" hidden>
    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><div><h1>Student section</h1><p class="note" style="margin:0">Past questions, model answers and notes. Only students on a current Student plan (and you) can see them, and only once you publish them.</p></div><a class="btn ghost" href="app.html">Open LEXORA</a></div>
@@ -303,6 +308,25 @@ async function aSave(e){e.preventDefault();const id=$('#aid').value,slug=$('#asl
 async function aLoad(){const {data,error}=await sb.from('articles').select('*').order('published_at',{ascending:false,nullsFirst:true}).order('created_at',{ascending:false});
  if(error){$('#alist').innerHTML=`<p class="note">${/articles/.test(error.message)?'Articles are not switched on yet. Run <b>articles.sql</b> in Supabase, then reload this page.':esc(error.message)}</p>`;return}AITEMS=data||[];aDraw()}
 function aDraw(){$('#alist').innerHTML=AITEMS.length?`<table class="f"><thead><tr><th>Article</th><th>Author</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>${AITEMS.map(x=>`<tr><td><b>${esc(x.title)}</b><div class="note">${esc(x.area||'')}${x.area?' · ':''}${esc((x.summary||x.body).replace(/\s+/g,' ').slice(0,110))}</div></td><td>${esc(x.author)}</td><td>${esc(x.published_at||'')}</td><td>${x.status==='published'?`<a href="articles.html?a=${encodeURIComponent(x.slug)}" target="_blank" rel="noopener">Published</a>`:'Draft'}</td><td style="white-space:nowrap"><button type="button" class="btn ghost sm" data-a="edit" data-id="${x.id}">Edit</button> <button type="button" class="btn ${x.status==='published'?'ghost':'red'} sm" data-a="pub" data-id="${x.id}">${x.status==='published'?'Unpublish':'Publish'}</button> <button type="button" class="btn ghost sm" data-a="del" data-id="${x.id}">Delete</button></td></tr>`).join('')}</tbody></table>`:'<p class="note">No articles yet. Write the first one above.</p>'}
+/* ---------- Law library: load the packed file into the database ---------- */
+const LIBV='4e0031837b',LIBN=1044;let lbBusy=false;
+async function lbLoad(){const w=$('#lbst');const {data,error}=await sb.rpc('law_editions');
+ if(error||!data){w.innerHTML='<p class="note">The law library table is not set up yet. Run <b>law-library.sql</b> in Supabase (SQL Editor), then reload this page.</p>';return}
+ const me=data.find(x=>x.ver===LIBV),n=me?me.n:0,old=data.filter(x=>x.ver!==LIBV);
+ w.innerHTML=(n>=LIBN?`<p style="margin:0"><span class="st ok">Ready</span> The website's edition (${esc(LIBV)}) is fully loaded: ${n} files.</p>`:`<p style="margin:0"><span class="st no">Not ready</span> The website uses edition <b>${esc(LIBV)}</b>. ${n} of its ${LIBN} files are loaded.</p>`)
+  +(old.length?`<p class="note" style="margin:8px 0 0">Other editions: ${old.map(x=>esc(x.ver)+' ('+x.n+' files)').join(', ')}. ${n>=LIBN?'<button type="button" class="btn ghost sm" id="lbold">Remove other editions</button>':''}</p>`:'');
+ const b=$('#lbold');if(b)b.onclick=async()=>{if(!confirm('Remove the other editions? Do this only if you are not about to publish a newer one.'))return;b.disabled=true;const {error}=await sb.from('law_files').delete().neq('ver',LIBV);if(error)alert(error.message);lbLoad()}}
+$('#lbfile').onchange=async e=>{const f=e.target.files[0],m=$('#lbmsg');if(!f||lbBusy)return;lbBusy=true;const bad=t=>{m.innerHTML=`<div class="err">${esc(t)}</div>`};
+ try{m.textContent='Reading the file…';let o;try{o=JSON.parse(await f.text())}catch(x){return bad('That is not a LEXORA library file.')}
+  if(!o||o.lexora_library!==1||!o.v||!o.files)return bad('That is not a LEXORA library file.');const all=Object.keys(o.files);if(all.length!==o.n)return bad('This file is incomplete. Download it again.');
+  const have=new Set();for(let i=0;;i+=1000){const {data,error}=await sb.from('law_files').select('path').eq('ver',o.v).order('path').range(i,i+999);if(error)return bad(/law_files/.test(error.message)?'Run law-library.sql in Supabase first, then try again.':error.message);data.forEach(x=>have.add(x.path));if(data.length<1000)break}
+  const todo=all.filter(p=>!have.has(p)),B=[];let cur=[],sz=0;for(const p of todo){const k=o.files[p].length;if(cur.length&&(sz+k>400000||cur.length>=60)){B.push(cur);cur=[];sz=0}cur.push(p);sz+=k}if(cur.length)B.push(cur);
+  let done=have.size,stop=null;const show=()=>{m.innerHTML=`<progress max="${all.length}" value="${done}" style="width:100%"></progress><p class="note">${done} of ${all.length} files loaded. Keep this page open.</p>`};show();
+  const work=async()=>{while(B.length&&!stop){const g=B.shift();let er=null;for(let k=0;k<3;k++){try{er=(await sb.from('law_files').upsert(g.map(p=>({ver:o.v,path:p,body:o.files[p]})))).error}catch(x){er=x}if(!er)break;await new Promise(r=>setTimeout(r,1500*(k+1)))}if(er){stop=er;return}done+=g.length;show()}};
+  await Promise.all([work(),work(),work()]);if(stop)return bad(`Stopped after ${done} of ${all.length} files: ${stop.message||stop}. Choose the same file again to carry on.`);
+  m.innerHTML=`<div class="ok">Done. All ${all.length} files of edition ${esc(o.v)} are loaded.${o.v===LIBV?'':' The website still uses edition '+esc(LIBV)+'. Tell Claude this one is loaded, so the website can switch to it.'}</div>`}
+ catch(x){bad(String(x&&x.message||x))}finally{lbBusy=false;e.target.value='';lbLoad()}};
+addEventListener('beforeunload',e=>{if(lbBusy)e.preventDefault()});
 /* ---------- Student AI: requests for more, and each student's allowance ---------- */
 let TRIALS=new Set();
 async function trLoad(){const w=$('#trw');const {data,error}=await sb.rpc('stu_trial_admin');
@@ -329,7 +353,7 @@ async function saiLoad(){const w=$('#saiw'),s=$('#sais');repLoad();await trLoad(
  s.onclick=async e=>{const pd=e.target.closest('[data-paid]');if(pd){const y=new Date();y.setMonth(y.getMonth()+1);const u=prompt('Paid until which date? (year-month-day)',y.toISOString().slice(0,10));if(!u)return;if(!/^\d{4}-\d\d-\d\d$/.test(u)||isNaN(Date.parse(u))){alert('Write the date like 2027-06-30.');return}const n=prompt('How many AI uses a day?','10');if(n===null)return;if(!/^\d{1,3}$/.test(n)||+n>500){alert('Enter a number from 0 to 500.');return}const {error}=await sb.rpc('stu_trial_paid',{who:pd.dataset.paid,until:u,daily:+n});if(error)alert(error.message);saiLoad();load();return}
   const b=e.target.closest('[data-save]');if(!b)return;const id=b.dataset.save,d=+s.querySelector(`[data-d="${id}"]`).value,x=+(s.querySelector(`[data-x="${id}"]`).value||0);
   if(!(d>=0&&d<=500)){alert('The daily allowance must be between 0 and 500.');return}b.disabled=true;const {error}=await sb.rpc('stu_ai_set',{who:id,daily:d,add_uses:x>0?x:0});if(error)alert(error.message);saiLoad()}}
-function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#tabFirms').hidden=t!=='firms';$('#tabWatch').hidden=t!=='watch';$('#tabStudy').hidden=t!=='study';$('#tabArticles').hidden=t!=='articles';if(t==='study'){saiLoad()}if(t==='study'&&!sLoaded){sLoaded=true;sInit();sLoad()}if(t==='articles'&&!aLoaded){aLoaded=true;aInit();aLoad()}
+function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#tabFirms').hidden=t!=='firms';$('#tabWatch').hidden=t!=='watch';$('#tabStudy').hidden=t!=='study';$('#tabArticles').hidden=t!=='articles';$('#tabLibrary').hidden=t!=='library';if(t==='library')lbLoad();if(t==='study'){saiLoad()}if(t==='study'&&!sLoaded){sLoaded=true;sInit();sLoad()}if(t==='articles'&&!aLoaded){aLoaded=true;aInit();aLoad()}
  if(t==='watch'&&!wLoaded){wLoaded=true;wInit();wLoad()}try{history.replaceState(null,'',t==='firms'?'#':'#'+t)}catch(e){}}
 async function wLoad(){const {data,error}=await sb.from('updates').select('*').order('pub_date',{ascending:false});
  if(error){$('#wlist').innerHTML=`<div class="err">Could not load the updates: ${esc(error.message)}. If this says the table does not exist, run watch.sql in Supabase first.</div>`;return}W=data;wDraw()}

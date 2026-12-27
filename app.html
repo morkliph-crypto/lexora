@@ -1125,7 +1125,7 @@ async function acctSubmit(e){e.preventDefault();const go=$('#acgo');if(!go)retur
   await refreshAccess();acctView();acctState()}
  catch(x){fail(SBERR(x))}}
 // Sidebar label and AI banner follow the account state
-function acctState(){if(!ACCT())return;try{for(const h of ['gen','matter','tax'])if(rHost(h)&&rHost(h).innerHTML)renderRes(h)}catch(e){}if(!libOk()){$('#resm').classList.remove('on');if(/^(Case|Act|Law)/.test($('#dmeta').textContent)||LAW.acts.some(a=>a[0]===$('#dmeta').textContent))dr.classList.remove('on')}$('#acctsb').textContent=ACC&&ACC.email?'Account':'Sign in';
+function acctState(){if(!ACCT())return;lwTidy();try{for(const h of ['gen','matter','tax'])if(rHost(h)&&rHost(h).innerHTML)renderRes(h)}catch(e){}if(!libOk()){$('#resm').classList.remove('on');if(/^(Case|Act|Law)/.test($('#dmeta').textContent)||LAW.acts.some(a=>a[0]===$('#dmeta').textContent))dr.classList.remove('on')}$('#acctsb').textContent=ACC&&ACC.email?'Account':'Sign in';
  if(accessOk()||(ACC&&ACC.owner)){if(!watchP)watchP=loadWatch()}else{WATCH=null;watchP=null;watchState()}
  if(S&&!accessOk()){S=null;const nb=$('#nobot');if(nb)nb.hidden=false;render()}}
 
@@ -1199,7 +1199,7 @@ function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPr
  if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
 /* Browsers keep an old copy of the page. version.json is always fetched fresh; if it differs, offer the update (never reload unasked). */
-const VER='708d10';
+const VER='4c829b';
 async function verCheck(){if(!VER||$('#newver'))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===VER||$('#newver'))return;
  const d=document.createElement('div');d.className='banner';d.id='newver';d.innerHTML='A newer version of LEXORA is ready. Your matters stay as they are. Finish what you are typing, then <button type="button" class="btn sm red" style="margin-left:6px">Update now</button>';
  d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v)+location.hash};$('#nobot').before(d)}catch(e){}}
@@ -1684,8 +1684,38 @@ function actCur(ai){const a=LAW.acts[ai]||[];return a[2]||['Check amendments','O
 function curBadge(ai){const l=actCur(ai)[0];const c=l==='Study guide'?'gde':l==='Foreign law'?'rep':/^Repealed/.test(l)?'rep':/^Not up/.test(l)?'old':/^Amended/.test(l)?'upd':'';return `<span class="curb ${c}" title="${esc(actCur(ai)[1])}">${esc(l)}</span>`}
 function secAmend(ai,ref){const a=LAW.acts[ai];return a&&a[3]&&a[3][String(ref).replace(/ \(\d+\)$/,'')]||''}
 /* a library file that stalls gives up after 30 seconds instead of holding the page for ever */
-const lfetch=u=>fetch(u,window.AbortSignal&&AbortSignal.timeout?{signal:AbortSignal.timeout(30000)}:undefined);
-async function actText(ai){if(lawCache[ai])return lawCache[ai];const r=await lfetch(`law/a${ai}.json`);if(!r.ok)throw new Error('not found');return lawCache[ai]=await r.json()}
+const lfetch0=u=>fetch(u,window.AbortSignal&&AbortSignal.timeout?{signal:AbortSignal.timeout(30000)}:undefined);
+/* The law library sits in LEXORA's database and is sent only to people with a current plan (law-library.sql).
+   LIBV is the edition this page was built with: the page never reads another edition, so an Act can't be mislabelled.
+   Requests made together travel together. What has been read is kept on the device, compressed, and removed when access ends. */
+const LIBV='4e0031837b';let lwQ=[],lwT=0,lwOff=false,lwPub=null;const LWC='lexora-law-'+LIBV;
+async function lfetch(u){if(!ACCT()||!LIBV)return lfetch0(u);const p=u.replace(/^law\//,'');
+ if(!libOk()){lwPub=lwPub||lfetch0('law/pub.json').then(r=>r.ok?r.json():{}).catch(()=>{lwPub=null;return{}});const o=(await lwPub)[p];return{ok:!!o,part:true,json:async()=>o}}
+ let z=null;try{const c=await caches.open(LWC),r=await c.match('/__law/'+p);if(r)z=new Uint8Array(await r.arrayBuffer())}catch(e){}
+ if(!z&&!lwOff){const b=await new Promise((ok,no)=>{lwQ.push({p,ok,no});if(!lwT)lwT=setTimeout(lwSend,8)});
+  if(b){z=Uint8Array.from(atob(b),x=>x.charCodeAt(0));if(libOk())try{const c=await caches.open(LWC);await c.put('/__law/'+p,new Response(z))}catch(e){}}}
+ if(!z)return lfetch0(u);
+ const o=JSON.parse(new TextDecoder().decode(await unGz(z)));return{ok:true,json:async()=>o}}
+function lwSend(){lwT=0;const q=lwQ;lwQ=[];for(let i=0;i<q.length;i+=12)lwGet(q.slice(i,i+12))}
+async function lwGet(q){try{const c=await sbc();const rq=c.from('law_files').select('path,body').eq('ver',LIBV).in('path',[...new Set(q.map(x=>x.p))]);
+  const {data,error}=await Promise.race([rq,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),45000))]);
+  if(error){if(/law_files/.test(error.message||'')&&/exist|schema cache|relation|find/i.test(error.message)){lwOff=true;q.forEach(x=>x.ok(null));return}throw error}
+  const m=new Map((data||[]).map(d=>[d.path,d.body]));q.forEach(x=>x.ok(m.get(x.p)||null))}catch(e){q.forEach(x=>x.no(e))}}
+async function lwTidy(){try{for(const k of await caches.keys())if(k.startsWith('lexora-law-')&&(k!==LWC||!libOk()))await caches.delete(k)}catch(e){}}
+async function unGz(u){if(window.DecompressionStream)try{return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}catch(e){}return inflate(u)}
+// Plain-JavaScript gunzip, for older phones whose browser has no DecompressionStream
+function inflate(s){let p=10;const fl=s[3];if(fl&4)p+=2+s[p]+s[p+1]*256;if(fl&8)while(s[p++]);if(fl&16)while(s[p++]);if(fl&2)p+=2;
+ const n=s.length,out=new Uint8Array((s[n-4]|s[n-3]<<8|s[n-2]<<16|s[n-1]<<24)>>>0);let o=0,b=0,bc=0;
+ const bits=k=>{while(bc<k){b|=s[p++]<<bc;bc+=8}const v=b&((1<<k)-1);b>>>=k;bc-=k;return v};
+ const tree=l=>{const c=new Uint16Array(16),of=new Uint16Array(16),y=new Uint16Array(l.length);for(const x of l)c[x]++;c[0]=0;for(let i=1;i<16;i++)of[i]=of[i-1]+c[i-1];l.forEach((x,i)=>{if(x)y[of[x]++]=i});return{c,y}};
+ const sym=t=>{let code=0,first=0,ix=0;for(let l=1;l<16;l++){code|=bits(1);const c=t.c[l];if(code-c<first)return t.y[ix+code-first];ix+=c;first=(first+c)<<1;code<<=1}throw new Error('bad data')};
+ const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LX=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DX=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13],OR=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+ let last;do{last=bits(1);const ty=bits(2);if(!ty){b=0;bc=0;const k=s[p]|s[p+1]<<8;p+=4;out.set(s.subarray(p,p+k),o);o+=k;p+=k;continue}
+  let L,D;if(ty===1){L=tree(Array.from({length:288},(_,i)=>i<144?8:i<256?9:i<280?7:8));D=tree(Array(30).fill(5))}
+  else{const nl=bits(5)+257,nd=bits(5)+1,nc=bits(4)+4,cl=Array(19).fill(0);for(let i=0;i<nc;i++)cl[OR[i]]=bits(3);const T=tree(cl),a=[];
+   while(a.length<nl+nd){const y=sym(T);if(y<16)a.push(y);else{const v=y===16?a[a.length-1]:0;let k=y===16?3+bits(2):y===17?3+bits(3):11+bits(7);while(k--)a.push(v)}}L=tree(a.slice(0,nl));D=tree(a.slice(nl))}
+  for(;;){const y=sym(L);if(y<256){out[o++]=y;continue}if(y===256)break;const k=LB[y-257]+bits(LX[y-257]),d=sym(D),f=DB[d]+bits(DX[d]);for(let i=0;i<k;i++,o++)out[o]=out[o-f]}}while(!last);return out}
+async function actText(ai){if(lawCache[ai])return lawCache[ai];const r=await lfetch(`law/a${ai}.json`);if(!r.ok)throw new Error('not found');const j=await r.json();return r.part?j:lawCache[ai]=j}
 /* ---------- challenge ---------- */
 let mode='opp';const MODES={opp:'Opposing counsel',str:'Strongest case for my client'};
 function renderCH(){const a=M.analysis,el=$('#chal');el.className=mode==='str'?'mode2':'';
@@ -2839,7 +2869,7 @@ function coGaps(c){const g=[],k=coK(c);if(k==='e'){if(!c.lastFS)g.push('the date
  if(!c.inc&&!c.lastFS)g.push('the incorporation date, or the date the financial statements were last sent to members');if(!c.inc&&!c.lastAGM)g.push('the date of the last AGM');
  if(!(c.lastFS&&(!c.lastAR||c.lastAR<c.lastFS))&&!c.arDue)g.push('the date the firm uses for the next annual return');return g}
 async function coLaw(){if(COLAW)return COLAW;const ai=LAW.acts.findIndex(a=>/^Companies Act, 2019/.test(a[0]));if(ai<0)return null;COLAW={ai,T:await actText(ai)};return COLAW}
-async function coOpen(sec){const L=await coLaw();if(!L||!L.T[sec])return;const src=[{k:'law',ai:L.ai,ref:sec,title:sec,label:`${LAW.acts[L.ai][0]} | ${sec}`,cite:`${LAW.acts[L.ai][0]}, ${sec}`,text:String(L.T[sec]).replace(/\s+/g,' ').slice(0,6000)}];openNoteSrc({src,q:'within days months registrar'},1)}
+async function coOpen(sec){if(!libOk())return libAsk(()=>coOpen(sec));const L=await coLaw();if(!L||!L.T[sec])return;const src=[{k:'law',ai:L.ai,ref:sec,title:sec,label:`${LAW.acts[L.ai][0]} | ${sec}`,cite:`${LAW.acts[L.ai][0]}, ${sec}`,text:String(L.T[sec]).replace(/\s+/g,' ').slice(0,6000)}];openNoteSrc({src,q:'within days months registrar'},1)}
 function coSave(){if(!M||M.sample)return;save()}
 function coRender(){const el=$('#cov');if(!el||!M||!M.co)return;const c=M.co,ro=!!M.sample,D=ro?' disabled':'',k=coK(c),O=coObl(M),gaps=coGaps(c);
  const inp=(f,l,type,ph)=>`<label class="f">${l}<input data-cof="${f}" type="${type||'text'}" value="${esc(c[f]||'')}"${ph?` placeholder="${esc(ph)}"`:''}${D}></label>`;
