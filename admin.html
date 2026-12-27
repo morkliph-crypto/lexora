@@ -224,19 +224,22 @@ async function sSave(e){e.preventDefault();const id=$('#sid').value,row={course:
 // Supabase returns at most 1,000 rows per request, so read the study items in pages
 async function sAll(cols){const out=[];for(let i=0;;i+=500){const {data,error}=await sb.from('study_items').select(cols).order('id').range(i,i+499);if(error)return{data:null,error};out.push(...data);if(data.length<500)return{data:out,error:null}}}
 async function sImport(e){const f=e.target.files[0];if(!f)return;let rows;try{rows=JSON.parse(await f.text());if(!Array.isArray(rows))rows=rows.items||[]}catch(er){e.target.value='';return ssay('That file could not be read. Use the .json file Claude gave you.',1)}
- const ok=rows.filter(x=>x&&SCOURSES[x.course]&&x.body).map(x=>({course:x.course,kind:x.kind==='note'?'note':'question',source:String(x.source||''),year:+x.year||null,number:String(x.number||''),minutes:+x.minutes||45,title:String(x.title||''),body:String(x.body),answer:String(x.answer||''),status:'draft',was:x.was&&x.was.title?x.was:null}));
+ const ok=rows.filter(x=>x&&SCOURSES[x.course]&&x.body).map(x=>({course:x.course,kind:x.kind==='note'?'note':'question',source:String(x.source||''),year:+x.year||null,number:String(x.number||''),minutes:+x.minutes||45,title:String(x.title||''),body:String(x.body),answer:String(x.answer||''),status:'draft',was:x.was&&x.was.title?x.was:null,upd:x.upd===true}));
  e.target.value='';if(!ok.length)return ssay('No questions found in that file.',1);
  // skip anything already loaded (same course and title), so loading a file twice is harmless
  const ex=await sAll('id,course,title,source');if(ex.error)return ssay('Could not check what is already loaded: '+ex.error.message,1);
  const RNOTE='LEXORA reading note',kt=x=>(x.source===RNOTE?'note|':'')+x.course+'|'+x.title.trim().toLowerCase(),have=new Map((ex.data||[]).map(x=>[kt(x),x])),all=ok.length;
  // learning units (LEXORA topics) are revised as new material comes in: replace the text of a topic already loaded, keeping its status
  const UNIT='LEXORA learning unit',upd=ok.filter(x=>(x.source===UNIT||x.source===RNOTE)&&have.has(kt(x))&&have.get(kt(x)).source===x.source);let updated=0;
+ // a question marked upd was revised or moved to another topic number: replace the text of the loaded one, keeping its status
+ const updq=ok.filter(x=>x.upd&&x.kind==='question'&&x.source!==UNIT&&have.has(kt(x))&&have.get(kt(x)).source===x.source);let updatedq=0;
  // a topic that was renumbered, renamed or moved to another course carries its old name in "was": change the loaded one in place, so there is no second copy
  const old=x=>x.source===UNIT&&x.was&&!have.has(kt(x))?have.get(kt({course:x.was.course,title:x.was.title})):null,ren=ok.map(x=>[x,old(x)]).filter(([,o])=>o&&o.source===UNIT);let renamed=0;
  for(const [x,o] of ren){ssay(`Renaming topics… ${renamed} of ${ren.length}`);const {error}=await sb.from('study_items').update({course:x.course,title:x.title,body:x.body}).eq('id',o.id);if(error){ssay(`Could not rename "${o.title}": ${error.message}`,1);sLoad();return}have.set(kt(x),o);renamed++}
  for(const x of upd){ssay(`Updating topics… ${updated} of ${upd.length}`);const {error}=await sb.from('study_items').update({body:x.body}).eq('id',have.get(kt(x)).id);if(error){ssay(`Could not update "${x.title}": ${error.message}`,1);sLoad();return}updated++}
- ok.splice(0,ok.length,...ok.filter(x=>!have.has(kt(x))));ok.forEach(x=>{delete x.was});const skipped=all-ok.length-updated-renamed;
- const upMsg=(renamed?`Renamed or moved ${renamed} topic${renamed===1?'':'s'} already loaded. `:'')+(updated?`Updated ${updated} topic${updated===1?'':'s'} already loaded (published ones stay published: read them again). `:'');
+ for(const x of updq){ssay(`Updating questions… ${updatedq} of ${updq.length}`);const {error}=await sb.from('study_items').update({body:x.body,answer:x.answer}).eq('id',have.get(kt(x)).id);if(error){ssay(`Could not update "${x.title}": ${error.message}`,1);sLoad();return}updatedq++}
+ ok.splice(0,ok.length,...ok.filter(x=>!have.has(kt(x))));ok.forEach(x=>{delete x.was;delete x.upd});const skipped=all-ok.length-updated-renamed-updatedq;
+ const upMsg=(renamed?`Renamed or moved ${renamed} topic${renamed===1?'':'s'} already loaded. `:'')+(updated?`Updated ${updated} topic${updated===1?'':'s'} already loaded (published ones stay published: read them again). `:'')+(updatedq?`Updated ${updatedq} question${updatedq===1?'':'s'} already loaded. `:'');
  if(!ok.length)return ssay(upMsg?upMsg+(skipped?`${skipped} other${skipped===1?'':'s'} already here, skipped.`:''):`All ${all} in that file are already loaded. Nothing new to add.`),sLoad();
  // big books go up a few parts at a time, so no single request is too large
  let done=0;for(let i=0;i<ok.length;i+=3){ssay(`Loading… ${done} of ${ok.length}`);const {error}=await sb.from('study_items').insert(ok.slice(i,i+3));
