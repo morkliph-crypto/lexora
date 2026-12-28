@@ -158,6 +158,10 @@ mark{background:var(--redbg);color:inherit;padding:0 2px;border-radius:3px}
 .drawer .body{padding:18px 20px;overflow:auto;flex:1;overscroll-behavior:contain}
 .dbtn{display:flex;gap:6px;align-items:flex-start;flex:none}.ulk.now{background:#fff1a8;background:light-dark(#fff1a8,#4a3d10)}.ulk.miss{color:inherit;border-bottom-style:dashed}.paper mark.sub{padding:2px 0}
 /* student section on a wide screen: the authority opens beside the page, and both can be read and scrolled */
+/* the same window on the lawyers' side: opened by any source, case-file document or authority */
+.al{border-bottom:1px dotted currentColor;color:#a3140c;color:light-dark(#a3140c,#ff9b90);cursor:pointer}.al:hover{border-bottom-style:solid}.al.miss{color:inherit;border-bottom-style:dashed}.al.now{background:#fff1a8;background:light-dark(#fff1a8,#4a3d10)}.paper .al{color:#a3140c}.paper .al.miss{color:inherit}
+@media(min-width:1200px){body.side:not(.stu) main{padding-right:min(40vw,600px)}body.side:not(.stu) .drawer{width:min(40vw,600px);box-shadow:none}body.side:not(.stu) .modal{right:min(40vw,600px)}body.side:not(.stu) .bot{right:calc(min(40vw,600px) + 20px)}body.side:not(.stu) .botb{right:calc(min(40vw,600px) + 20px)}body.side:not(.stu) .grid2,body.side:not(.stu) .cols3{grid-template-columns:minmax(0,1fr)}}
+.toc{display:flex;flex-direction:column;gap:2px}.toc button{background:none;border:0;border-bottom:1px solid var(--line);padding:9px 2px;text-align:left}.toc button:hover{background:var(--steel)}#dbody input.q{width:100%;min-height:44px;margin:0 0 8px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 @media(min-width:1000px){body.stu.side main{padding-right:min(44vw,620px)}body.stu.side .drawer{width:min(44vw,620px);box-shadow:none}body.stu.side #stuv{padding-left:24px;padding-right:24px}}
 .paper{background:#fff;color:#111;border:1px solid #d5dbe0;border-radius:4px;padding:22px;font:15px/1.65 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
 .paper mark{background:#ffd0cc;color:#111}
@@ -1236,7 +1240,7 @@ function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPr
  if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
 /* Browsers keep an old copy of the page. version.json is always fetched fresh; if it differs, offer the update (never reload unasked). */
-const VER='e31c4d';
+const VER='137e2c';
 async function verCheck(){if(!VER||$('#newver'))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===VER||$('#newver'))return;
  const d=document.createElement('div');d.className='banner';d.id='newver';d.innerHTML='A newer version of LEXORA is ready. Your matters stay as they are. Finish what you are typing, then <button type="button" class="btn sm red" style="margin-left:6px">Update now</button>';
  d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v)+location.hash};$('#nobot').before(d)}catch(e){}}
@@ -5750,7 +5754,7 @@ function noteWord(n){const cites=t=>t.replace(/\s*\[((?:S\d+(?:[,;]\s*|\s+)?)+)\
  L.push('','Check every authority against the official text, and for later amendments, before you rely on it.');return L.join('\n')}
 
 /* ---------- Research: views ---------- */
-const modalOn=()=>['#resm','#stm','#knm'].some(x=>$(x).classList.contains('on'));
+const modalOn=()=>!!document.querySelector('.modal.on,#bot.on');
 const rHosts=()=>document.querySelectorAll('.rhost');
 const rHost=h=>document.querySelector(`.rhost[data-rh="${h}"]`);
 const rMat=h=>h==='matter'||h==='tax'?M:null;
@@ -5870,11 +5874,17 @@ async function addUploads(h,files){const el=rHost(h);const st=()=>el.querySelect
    const u={id:rid(),name:f.name,title:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim(),text:text.slice(0,3000000),at:Date.now()};if(r.ocr)u.ocr=1;await ridb('u','readwrite',s=>s.put(u));RUPS.unshift(u);ok++}
   catch(e){errs.push(`${f.name} ${e.message&&/^[a-z]/.test(e.message)?e.message:': '+(e.message||'could not be read.')}`)}}
  RIX=null;for(const k in RS)RS[k].res=null;rAll();const p=st();if(p)p.textContent=(ok?`Added ${ok} file${ok===1?'':'s'}.`:'')+warn+(errs.length?' '+errs.join(' '):'')}
-async function openSrc(key,hl){const [k,a,...rest]=key.split(':');if((k==='l'||k==='c')&&!libOk())return libAsk(()=>openSrc(key,hl));if(k==='l'||k==='c')kSeen(key);RHL=hl||RHL;lastFocus=document.activeElement;dr.style.zIndex=modalOn()?'40':'';
+/* an Act named without a section: its list of sections. Also shown, with a warning, when the section cited is not in the Act. */
+async function srcToc(ai,pre,miss){$('#dmeta').textContent='Act or rules';$('#dtitle').textContent=LAW.acts[ai][0];let T=null;try{T=await actTitles(ai)}catch(e){}
+ const L=T&&(pre?T.filter(x=>(x[0]+' ').startsWith(pre)):T);
+ $('#dbody').innerHTML=(miss?`<div class="rwarn" style="margin:0 0 12px"><b>${esc(miss)} is not in our copy of this Act.</b> The reference may be wrong, or our copy may be incomplete. Check the official text before you rely on it. The sections we hold are listed below.</div>`:'')+`<div class="rwarn" style="margin:0 0 10px"><b>How current is this text?</b>${curBadge(ai)}<br>${esc(actCur(ai)[1])}</div>`+(L&&L.length?`<input class="q" type="search" aria-label="Find a section" placeholder="Find a section by number or word"><div class="toc">${L.map(x=>`<button type="button" data-src="l:${ai}:${esc(x[0])}"><b>${esc(x[0])}</b> ${esc(x[1]||'')}</button>`).join('')}</div>`:`<div class="paper">${esc(T?'(Nothing found under '+pre.trim()+'.)':lwMsg('The list of sections'))}</div>`);
+ dr.classList.add('on');$('#dclose').focus();const q=$('#dbody input.q');if(q)q.oninput=()=>{const w=q.value.trim().toLowerCase();$('#dbody').querySelectorAll('.toc button').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(w))}}
+async function openSrc(key,hl){const [k,a,...rest]=key.split(':');if((k==='l'||k==='c'||k==='b')&&!libOk())return libAsk(()=>openSrc(key,hl));if(k==='l'||k==='c')kSeen(key);RHL=hl||RHL;lastFocus=document.activeElement;dr.style.zIndex=modalOn()?'40':'';
  if(k==='c'){openCase(+a);return}
  if(k==='a'){arOpen(a);return}
+ if(k==='b')return srcToc(+a,rest.join(':'));
  let meta='',title='',body='',extra='';
- if(k==='l'){const ai=+a,ref=rest.join(':');let s=null;try{const x=(await actTitles(ai)).find(y=>y[0]===ref);if(x)s=[ai,x[0],x[1]]}catch(e){}meta=LAW.acts[ai][0];title=`${ref}${s&&s[2]?' — '+s[2]:''}`;
+ if(k==='l'){const ai=+a,ref=rest.join(':');let s=null;try{const x=(await actTitles(ai)).find(y=>y[0]===ref);if(x)s=[ai,x[0],x[1]];else{const n=ref.replace(/^\D*/,''),y=!/^Order/.test(ref)&&(await actTitles(ai)).find(y=>/^(s|r|reg|art|para)\. /.test(y[0])&&y[0].replace(/^\D*/,'')===n);if(y)return openSrc(`l:${ai}:${y[0]}`,hl);return srcToc(ai,'',ref)}}catch(e){}meta=LAW.acts[ai][0];title=`${ref}${s&&s[2]?' — '+s[2]:''}`;
   try{body=(await actText(ai))[ref]||'(No text found for this provision.)'}catch(e){body=lwMsg('The text')}
   const wl=watchLaw(meta);if(wl.length)extra=`<div class="wlaw"><b>LEXORA Watch:</b> ${wl.slice(0,3).map(u=>`${esc(WKIND[u.kind]||'Update')}: ${esc(u.title)} (${esc(fmtD(u.pub_date))})`).join('; ')}. <button type="button" data-watchopen>See What's new</button></div>`;
   const cu=actCur(ai),sa=secAmend(ai,ref);
@@ -7499,15 +7509,21 @@ function sideOpen(t){const x={key:t.dataset.src||'x:'+t.dataset.miss,sub:t.datas
  if(SIDE.a)SIDE.a.classList.remove('now');SIDE.a=t;t.classList.add('now');t.focus({preventScroll:true});sideShow(x)}
 async function sideShow(x){$('#dback').hidden=SIDE.h.length<2;const a=SIDE.a;
  if(x.key.startsWith('x:')){lastFocus=document.activeElement;$('#dmeta').textContent='Not in the library yet';$('#dtitle').textContent=x.key.slice(2);
-  $('#dbody').innerHTML='<div class="card"><p style="margin:0 0 8px">LEXORA does not hold this authority yet, so we can\'t show you its text.</p><p style="margin:0">Read it in the official law report before you rely on it. What is said about it here has not been checked against the original.</p></div>';dr.style.zIndex='';dr.classList.add('on');$('#dclose').focus()}
+  $('#dbody').innerHTML='<div class="card"><p style="margin:0 0 8px">LEXORA does not hold this authority yet, so we can\'t show you its text.</p><p style="margin:0">Read it in the official law report before you rely on it. What is said about it here has not been checked against the original.</p></div>'+(document.body.classList.contains('stu')?'':'<p class="note">If an AI answer gave you this citation, first make sure the case exists.</p>');dr.style.zIndex=modalOn()?'40':'';dr.classList.add('on');$('#dclose').focus()}
  else{await openSrc(x.key,[]);if(!dr.classList.contains('on'))return;
   if(x.sub&&SIDE.h[SIDE.h.length-1]===x){const pp=$('#dbody .paper');if(pp){const b=pp.innerHTML,m=new RegExp('(^|\\n)[ \\t]*\\('+x.sub+'\\)').exec(b);if(m){const i=m.index+m[1].length,n=+x.sub?+x.sub+1:0,k=n?new RegExp('\\n[ \\t]*\\('+n+'[a-z]?\\)').exec(b.slice(i)):null,z=k?i+k.index:b.length;pp.innerHTML=b.slice(0,i)+'<mark class="sub" id="hit">'+b.slice(i,z)+'</mark>'+b.slice(z);$('#hit').scrollIntoView({block:'nearest'})}}}}
- if(dr.classList.contains('on')){dr.setAttribute('aria-modal',innerWidth>=1000?'false':'true');sideHold(a,()=>document.body.classList.add('side'))}}
+ if(dr.classList.contains('on')){dr.setAttribute('aria-modal',innerWidth>=(document.body.classList.contains('stu')?1000:1200)?'false':'true');sideHold(a,()=>document.body.classList.add('side'))}}
 function sideOff(){if(!SIDE.h.length)return false;const a=SIDE.a;SIDE.h=[];SIDE.a=null;$('#dback').hidden=true;dr.setAttribute('aria-modal','true');sideHold(a,()=>document.body.classList.remove('side'));if(a&&a.isConnected){a.classList.remove('now');a.focus({preventScroll:true})}return true}
 // leaving the page closes the window that was opened from it
 const sideLeft=()=>{if(SIDE.a&&(!SIDE.a.isConnected||SIDE.a.offsetParent===null)&&dr.classList.contains('on'))closeDoc()};
 new MutationObserver(sideLeft).observe($('#stuv'),{childList:true});document.addEventListener('click',()=>setTimeout(sideLeft,0));
-document.addEventListener('click',e=>{if(SIDE.a&&e.target.closest('aside button,aside a'))closeDoc()},true);
+document.addEventListener('click',e=>{if((SIDE.a||document.body.classList.contains('side'))&&e.target.closest('aside button,aside a'))closeDoc()},true);
+// lawyers' side: whatever opens the window, the page makes room for it; a new source opened from the page starts a new trail
+const lawSide=()=>!document.body.classList.contains('stu');
+new MutationObserver(()=>{if(!lawSide())return;const on=dr.classList.contains('on'),b=document.body;if(on===b.classList.contains('side'))return;if(on)dr.setAttribute('aria-modal',innerWidth>=1200?'false':'true');sideHold(SIDE.a||lastFocus,()=>b.classList.toggle('side',on))}).observe(dr,{attributes:true,attributeFilter:['class']});
+document.addEventListener('click',e=>{if(!lawSide())return;const t=e.target.closest('#dbody [data-src]');if(t&&!t.closest('.al')){e.stopPropagation();sideOpen(t);return}
+ if(SIDE.h.length&&!e.target.closest('.al')&&!e.target.closest('#drawer')&&e.target.closest('button,a,[data-d],[data-src],[data-open]')){SIDE.h=[];if(SIDE.a)SIDE.a.classList.remove('now');SIDE.a=null;$('#dback').hidden=true}},true);
+addEventListener('hashchange',()=>{if(lawSide()&&document.body.classList.contains('side'))closeDoc()});
 $('#dback').addEventListener('click',()=>{SIDE.h.pop();const x=SIDE.h[SIDE.h.length-1];if(x)sideShow(x)});
 $('#stuv').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.course){STU.view={k:'course',c:t.dataset.course};useLog('study');stuRender();window.scrollTo(0,0);return}
@@ -7526,6 +7542,78 @@ $('#stuv').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
  if(d.startsWith('auth:')){STU.view={k:'course',c:d.slice(5),tab:'k'};stuRender();return}
  if(d.startsWith('topics:')){STU.view={k:'course',c:d.slice(7),tab:'t'};stuRender();return}});
 $('#stub').addEventListener('click',stuOpen);
+/* ---------- Authorities on the lawyers' pages: every case, Act or section LEXORA holds becomes a link, opened beside the page.
+   It reads the finished page, so AI answers are covered too. A bare "section 12" is left alone: a wrong link is worse than none. ---------- */
+const AL=APP?null:(()=>{
+ const rx=s=>s.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&'),NO='(?:\\s*\\(No\\.?\\s?\\d+\\))?',TAIL='(?:,?\\s+(?:and|&)\\s+(?:\\d+\\s+)?(?:Another|Others|Anor|Ors|Other)\\b\\.?)?';
+ const flex=s=>s.replace(/[’‘`]/g,"'").split(/\s+/).map(w=>/^(and|&)$/i.test(w)?'(?:and|&)':/^v\.?$/i.test(w)?'vs?\\.?':/;$/.test(w)?rx(w.slice(0,-1))+TAIL+'[;,:]?':rx(w).replace(/'/g,"['’‘]").replace(/\\\./g,'\\.?').replace(/,/g,',?')).join('\\s+');
+ const cut=s=>s.replace(/,?\s+(?:and|&)\s+(?:\d+\s+)?(?:Another|Others|Anor|Ors|Other)\.?(?=\s|$|;|,)/gi,'').trim();
+ // cases, by the parties' names
+ const C=[],RE=[];LAW.c.forEach((c,i)=>{const t=c[0],n=cut(t.replace(/\s*\(No\.? ?\d+\)|\s*\((?:[^()]*Interested|substituted|decd)[^()]*\)/gi,'').replace(/^In re [^;]*;\s*(?=[^;]* v )/,'').split(/\s*[\[(](?=\d|[A-Z]\d|(?:SC|HC|CA|PC|HL)\b|Court of|High Court|Supreme|Consolidated)/)[0].replace(/; In re .*$/,'').replace(/;.* v .*$/,'')),no=(t.match(/\(No\.? ?(\d+)\)/i)||[])[1]||'';
+  if(/^(?:In )?Re [A-Z]\S+$/.test(n)){RE.push({i,r:'(?:In\\s+)?re\\s+'+rx(n.replace(/^(?:In )?Re /,''))+TAIL});return}if(n.length<8||!/\sv\.?\s/.test(n))return;const [a,...b]=n.split(/\s+v\.?\s+/),rest=b.join(' v ');if(!rest)return;
+  const side=s=>(/^(the )?(republic|state)$/i.test(s)?'(?:The\\s+)?'+flex(s.replace(/^the /i,'')):flex(s))+NO+TAIL;
+  C.push({i,no,y:new Set((t.replace(n,'').match(/\b(1[89]\d\d|20\d\d)(?:[-–]\d{2,4})?/g)||[]).flatMap(yrs)),k:n.toLowerCase(),r:side(a)+'\\s+vs?\\.?\\s+'+side(rest)})});
+ function yrs(s){const m=s.match(/^(\d{4})(?:[-–](\d{2,4}))?/);if(!m)return[];const a=+m[1],b=m[2]?+(m[2].length<4?m[1].slice(0,4-m[2].length)+m[2]:m[2]):a,o=[];for(let y=a;y<=b&&y<a+9;y++)o.push(y);return o}
+ const by={};C.forEach(x=>(by[x.r]=by[x.r]||[]).push(x));const CK=Object.keys(by).sort((a,b)=>b.length-a.length);
+ const CR=new RegExp('(?<![\\w-])(?:'+CK.map(k=>'('+k+')').join('|')+')(?![\\w-])','gi');
+ const REP='(?:S\\.?C\\.?\\s?G\\.?L\\.?R|G\\.?L\\.?R|G\\s?&\\s?G|W\\.?A\\.?L\\.?R|W\\.?A\\.?C\\.?A|DLSC|GHASC|All\\s?E\\.?R|W\\.?L\\.?R|A\\.?C|Q\\.?B|K\\.?B|Ch|EWCA|EWHC|UKHL|UKSC|UKPC)\\b';
+ const MR=new RegExp("((?:[A-Z][\\w.'’&-]*|of|the|and|for)(?:\\s+(?:[A-Z(][\\w.'’&)-]*|of|the|and|for|&|\\d+(?=\\s+Others)|ex|parte|In|re))*?\\s+vs?\\.?\\s+[A-Z][\\w.'’&-]*(?:[\\s,;]+(?:[A-Z(][\\w.'’&)-]*|of|the|and|for|&|\\d+(?=\\s+Others)|ex|parte))*?)\\s*,?\\s*(?=[\\[(](?:1[89]|20)\\d\\d(?:[-–]\\d{2,4})?[\\])]\\s*(?:\\d\\s*)?"+REP+")",'g');
+ const LEAD=/^(?:(?:In|See|Also|The|Per|And|As|From|But|Under|Following|Applying|Cf|Compare|Contrast|Case|Of|For|Like|Unlike|Cases|Both|Court|Held|Citing|On)\b\.?\s+)+/i;
+ // Acts and rules, by title, by number, and (away from old judgments) by a well-known short title
+ const SHORT=/^(Evidence|Land|Labour|Courts|Contracts|Companies|Limitation|Wills|Children's|Criminal Offences|Intestate Succession|Matrimonial Causes|Rent|Income Tax|Revenue Administration|Stamp Duty|Alternative Dispute Resolution|Local Governance|State Proceedings|Sale of Goods|Corporate Insolvency and Restructuring|Electronic Transactions|Domestic Violence|Cybersecurity|Copyright|Chieftaincy|Immigration) Act$/;
+ const OLD=['Courts','Companies','Rent','Labour','Copyright','Chieftaincy','Land','Wills'];
+ const A=[];const num=(p,n)=>{const l=p.replace(/[^A-Za-z]/g,'').toUpperCase();return (l==='ACT'?'Act':l==='CAP'?'Cap\\.?':l.split('').map(c=>c+'\\.?\\s?').join('').replace(/\\s\?$/,''))+'\\s*'+n+'(?![\\d,.]*\\d|\\w)'};
+ LAW.acts.forEach((x,ai)=>{const t=x[0];if(/study guide|Tanzania|filed as|UNCITRAL/.test(t))return;const add=(r,o)=>A.push({ai,r,...o});
+  if(/^Constitution of the Republic/.test(t)){add('1992\\s+Constitution(?:\\s+of\\s+(?:the\\s+Republic\\s+of\\s+)?Ghana)?',{});add('Constitution(?:\\s+of\\s+(?:the\\s+Republic\\s+of\\s+)?Ghana)?,?\\s+\\(?1992\\)?',{});add('Constitution\\s+of\\s+(?:the\\s+Republic\\s+of\\s+)?Ghana',{now:1});add('(?<!s[’\']\\s|[’\']s\\s)Constitution',{now:1,ref:1,cs:1});return}
+  const m=t.match(/^(.*?),?\s+(\d{4})(?:-\d{4})?\b/),b=m?m[1]:t.split(' (')[0],y=m&&m[2],nm=t.match(/\((Act|C\.?I\.?|L\.?I\.?|N\.?R\.?C\.?D\.?|P\.?N\.?D\.?C\.?L\.?|Cap\.?|C\.A\.)\s*(\d+)\)/i),n=nm&&num(nm[1],nm[2]);
+  if(y)add(flex(b)+',?\\s+\\(?'+y+'\\)?(?:\\s*\\(?'+(n||'\\b\\B')+'\\)?)?',{});if(n){add(flex(b)+',?\\s*\\(?'+n+'\\)?',{});add(n,{})}
+  if(SHORT.test(b))add(flex(b)+'(?!,?\\s+\\(?(?:\\d{4}|UK|Act|Cap|N\\.?R|P\\.?N|Amendment))',{now:1,cs:1,alone:!OLD.includes(b.replace(/ Act$/,''))})});
+ A.sort((a,b)=>b.r.length-a.r.length);const AR=new RegExp('(?<![\\w-])(?:'+A.map(x=>'('+x.r+')').join('|')+')(?![\\w-])','gi');
+ const N='\\d+[A-Z]{0,2}(?:\\s?\\([0-9a-z]{1,4}\\))*',LST=N+'(?:(?:\\s*,\\s*(?:and\\s+)?|\\s+(?:and|or|to|&)\\s+|\\s*[-–]\\s*)'+N+')*';
+ const KIND='(?:sections?|ss?\\.|sec\\.|articles?|arts?\\.|rules?|rr?\\.|regulations?|regs?\\.|paragraphs?|paras?\\.)',REF='(?:Order\\s+\\d+[A-Z]?(?:,?\\s*(?:rules?|rr?\\.?)\\s*'+LST+')?|'+KIND+'\\s*'+LST+')';
+ const BEF=new RegExp('('+REF+')\\s*,?\\s*(?:(?:of|in|under|to)\\s+)?(?:the\\s+)?(?:Ghanaian\\s+|Ghana[’\']s\\s+|amended\\s+)?$','i'),AFT=new RegExp('^(\\s*[,:;|(–-]?\\s*)('+REF+')(?!\\s+(?:of|in|under)\\s)','i');
+ // a case we may hold under another form of its name is left alone, never called missing
+ const LT=LAW.c.map(c=>c[0].toLowerCase()),GEN=/^(the|and|others?|another|republic|state|attorney|general|attorney-general|limited|ghana|company|high|court|accra|kumasi|parte|commissioner|police)$/,held=n=>{const [a,b]=n.toLowerCase().split(/\s+vs?\.?\s+/).map(s=>(s.match(/[a-z][a-z'’-]{2,}/g)||[]).filter(w=>!GEN.test(w)));return LT.some(t=>(a.length?a.some(w=>t.includes(w)):true)&&(b&&b.length?b.some(w=>t.includes(w)):true)&&(a.length||b&&b.length))};
+ // one reference such as "ss. 5(1) and 7" becomes one link for each number
+ function refs(s,at,ai,out){const o=s.match(/^Order\s+(\d+[A-Z]?)(?:,?\s*(rules?|rr?\.?)\s*(.*))?$/i);let p='',body=0;
+  if(o){if(!o[3]){out.push({s:at,e:at+s.length,k:`b:${ai}:Order ${o[1].toUpperCase()} `});return}p=`Order ${o[1].toUpperCase()} r. `;body=s.length-o[3].length}
+  else{const w=s.match(/^[a-z]+\.?/i)[0],l=w[0].toLowerCase();p=l==='s'?'s. ':l==='a'?'art. ':l==='p'?'para. ':/^reg/i.test(w)?'reg. ':'r. ';body=w.length+s.slice(w.length).match(/^\s*/)[0].length}
+  let first=true;for(const m of s.slice(body).matchAll(new RegExp(N,'g'))){const b=m[0].match(/^\d+[A-Z]*/)[0],u=(m[0].match(/\((\d+|[a-z])\)/)||[])[1]||'';out.push({s:first?at:at+body+m.index,e:at+body+m.index+m[0].length,k:`l:${ai}:${p}${b}`,sub:u});first=false}}
+ function find(t,old){const out=[];
+  if(/\svs?\.?\s/.test(t)){const seen=new Set();for(const v of t.matchAll(/\svs?\.?\s/g)){const f=Math.max(0,v.index-130),w=t.slice(f,v.index+190);CR.lastIndex=0;let m;
+    while(m=CR.exec(w)){const s=f+m.index,e=s+m[0].length;if(seen.has(s))continue;seen.add(s);if(!/[A-Z]/.test(m[0][0]))continue;
+     const pre=t.slice(Math.max(0,s-30),s),post=t.slice(e,e+40),pw=(pre.match(/([A-Z][\w.'’-]*)\s+$/)||[])[1];
+     if(pw&&!LEAD.test(pw+' ')&&!/[.;:]$/.test(pw)&&m[0]!==m[0].toUpperCase())continue; // part of a longer name
+     if(/^(?:\s+(?:&|and)\s+[A-Z]|\s+[A-Z][a-z])/.test(post)&&!/^\s+(?:and\s+)?(?:Supreme|High|Court|Act|In|The|This|That|It|Where|Held)\b/.test(post))continue;
+     let L=by[CK[m.slice(1).findIndex(Boolean)]];const no=((m[0]+post).match(/^.*?\(No\.? ?(\d+)\)/i)||[])[1]||'';if(no)L=L.filter(x=>x.no===no);
+     const y=(post.match(/^(?:\s*\((?:No\.? ?\d+|[^()]*\/[^()]*)\))?[\s,]*[\[(]\s*((?:1[89]|20)\d\d(?:[-–]\d{2,4})?)/)||[])[1];if(y){const Y=yrs(y);L=L.filter(x=>x.y.size?Y.some(z=>x.y.has(z)):L.length===1)}else if(!no)L=L.length===1&&!L[0].no?L:[];
+     if(L.length===1)out.push({s,e,k:'c:'+L[0].i});else seen.delete(s)}}
+   for(const m of t.matchAll(MR)){let n=m[1],s=m.index;const l=n.match(LEAD);if(l){n=n.slice(l[0].length);s+=l[0].length}if(n.length>6&&n.length<140&&!held(n)&&!out.some(x=>x.s<s+n.length&&x.e>s))out.push({s,e:s+n.length,k:'x:'+n.replace(/\s+/g,' ')})}}
+  if(/\bre\s/i.test(t))for(const x of RE)for(const m of t.matchAll(new RegExp('\\b'+x.r+'(?![\\w-]|\\s+[A-Z])','gi')))if(/[A-Z]/.test(m[0].split(/\s+/).pop()[0]))out.push({s:m.index,e:m.index+m[0].length,k:'c:'+x.i});
+  AR.lastIndex=0;let m;while(m=AR.exec(t)){const x=A[m.slice(1).findIndex(Boolean)],s=m.index,e=s+m[0].length;if(x.now&&old)continue;if(x.cs&&!/^[A-Z]/.test(m[0]))continue;
+   const pre=t.slice(Math.max(0,s-160),s);if(x.now&&/(?:\b(?:UK|English|British|Nigerian|Kenyan|Indian|US|1957|1960|1969|1979|old|former|repealed)|company[’']s)\s+$/i.test(pre))continue;
+   const b=pre.match(BEF),a=t.slice(e,e+160).match(AFT),n0=out.length;
+   if(b)refs(b[1],s-(pre.length-b.index),x.ai,out);if(a&&!b)refs(a[2],e+a[1].length,x.ai,out);
+   if(!x.ref&&(x.alone!==false||out.length>n0))out.push({s,e,k:'b:'+x.ai})}
+  out.sort((a,b)=>a.s-b.s||b.e-a.e);let z=0;return out.filter(x=>x.s>=z&&(z=x.e,true))}
+ const SKIP='#stuv,button,a,select,textarea,input,summary,label,svg,script,style,noscript,aside,nav,header,.pill,.crumb,#mname,#ocrm,#updm,#welcome,#apim,#acctm,[contenteditable],[data-noal]',BLK=new Set(['P','LI','TD','TH','DIV','SECTION','H1','H2','H3','H4','H5','DD','DT','BLOCKQUOTE','FIGCAPTION','DETAILS','UL','OL','TABLE','TR','TBODY','THEAD','FORM','MAIN','ARTICLE','PRE','BODY','DL']),done=new WeakMap();
+ function wrap(ns,L){ // ns: [text node, start in the joined text]; worked from the end so earlier places do not move
+  for(let i=ns.length-1;i>=0;i--){const [nd,at]=ns[i],end=at+nd.data.length;if(nd.parentElement.closest('.al'))continue;
+   for(let j=L.length-1;j>=0;j--){const x=L[j],s=Math.max(x.s,at),e=Math.min(x.e,end);if(s>=e||!nd.data.slice(s-at,e-at).trim())continue;
+    if(e<at+nd.data.length)nd.splitText(e-at);const mid=s>at?nd.splitText(s-at):nd,a=document.createElement('span');a.className='al'+(x.k[0]==='x'?' miss':'');a.setAttribute('role','link');if(s===x.s)a.tabIndex=0;
+    if(x.k[0]==='x')a.dataset.miss=x.k.slice(2);else a.dataset.src=x.k;if(x.sub)a.dataset.sub=x.sub;a.title=x.k[0]==='x'?'Not in the library yet':'Open beside this page';mid.replaceWith(a);a.append(mid);if(mid===nd)break}}}
+ function run(root){if(!lawSide()||!root.isConnected||root.closest(SKIP))return;const G=new Map(),w=document.createTreeWalker(root,5,{acceptNode:n=>n.nodeType===1?(n.matches(SKIP)&&!n.matches('br')?2:n.tagName==='BR'?1:3):1});let n;
+  while(n=w.nextNode()){let b=n.parentElement;while(b&&!BLK.has(b.tagName))b=b.parentElement;if(!b)continue;let g=G.get(b);if(!g)G.set(b,g={t:'',ns:[],last:null});if(n.nodeType===1){g.t+='\n';continue}
+   if(g.last&&g.last.nextSibling!==n&&n.parentElement===g.last.parentElement){let q=g.last.nextSibling;while(q&&q!==n){if(q.nodeType===1&&(q.matches(SKIP)||BLK.has(q.tagName))){g.t+=' \u0001 ';break}q=q.nextSibling}}
+   g.ns.push([n,g.t.length]);g.t+=n.data;g.last=n}
+  for(const [b,g] of G){if(done.get(b)===g.t||g.t.length<6)continue;done.set(b,g.t);const L=find(g.t,!!b.closest('.paper'));if(L.length)wrap(g.ns,L)}}
+ let Q=new Set(),tm=0,first=0;const flush=()=>{tm=first=0;const q=[...Q];Q=new Set();for(const r of q)if(!q.some(o=>o!==r&&o.contains(r)))try{run(r)}catch(e){console.error(e)}};
+ new MutationObserver(ms=>{for(const m of ms){const t=m.target;if(m.addedNodes.length&&t.nodeType===1&&!t.classList.contains('al')&&!t.closest(SKIP))Q.add(t)}
+  if(!Q.size)return;const now=Date.now();first=first||now;clearTimeout(tm);tm=setTimeout(flush,now-first>1200?0:200)}).observe(document.body,{childList:true,subtree:true});
+ Q.add(document.body);tm=setTimeout(flush,300);
+ const go=e=>{const t=e.target.closest&&e.target.closest('.al');if(!t||(e.type==='keydown'&&e.key!=='Enter'))return;if(e.type==='click'&&String(getSelection()))return;e.preventDefault();e.stopPropagation();sideOpen(t)};
+ document.addEventListener('click',go,true);document.addEventListener('keydown',go,true);
+ return {find,run}})();
 /* ---------- LEXORA updates: one entry a month, newest first. Shown once to returning users. ---------- */
 const UPD=[{id:'2026-12',when:'December 2026',items:[
  ['A study timetable and exam readiness, for students','My progress now plans each week from your own results and your exam dates, course by course. It shows how ready you are for each paper as a checklist, and splits your practice marks by skill, from spotting the issues to structure. Each course also has a Key authorities page: the cases and sections to know, marked known only when you remember them on a later day.'],
@@ -7558,7 +7646,7 @@ rHosts().forEach(e=>{rWire(e);citWire(e)});
 document.addEventListener('click',e=>{const c=e.target.closest('[data-citcase]');if(c)citGo('case',LAW.c[+c.dataset.citcase][0]);const l=e.target.closest('[data-citlaw]');if(l)citGo('law',l.dataset.citlaw)});rLoaded.then(rAll);
 $('#resb').addEventListener('click',openRes);$('#cmpb').addEventListener('click',openCmp);$('#cmpx').addEventListener('click',()=>$('#cmpm').classList.remove('on'));$('#resx').addEventListener('click',()=>$('#resm').classList.remove('on'));
 $('#resm').addEventListener('click',e=>{if(e.target.id==='resm')$('#resm').classList.remove('on')});
-let escDr=false;addEventListener('keydown',e=>{if(e.key==='Escape')escDr=dr.classList.contains('on')},true);
+let escDr=false;addEventListener('keydown',e=>{if(e.key==='Escape'){escDr=dr.classList.contains('on');if(escDr&&lawSide()){e.stopImmediatePropagation();closeDoc()}}},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!escDr){$('#resm').classList.remove('on');$('#cmpm').classList.remove('on');$('#bkm').classList.remove('on');$('#cfm').classList.remove('on');$('#dym').classList.remove('on');$('#ocm').classList.remove('on');$('#plm').classList.remove('on');$('#com').classList.remove('on');$('#stm').classList.remove('on');$('#knm').classList.remove('on')}});
 knWire();$('#knbtn').addEventListener('click',openKn);$('#knx').addEventListener('click',()=>$('#knm').classList.remove('on'));$('#knm').addEventListener('click',e=>{if(e.target.id==='knm')$('#knm').classList.remove('on')});
 document.querySelectorAll('.shost').forEach(sWire);sLoaded.then(sAll);
