@@ -219,6 +219,13 @@ body.stu .mpick,body.stu #nav,body.stu .sidelinks>button:not(#stub):not(#resb):n
 .mnrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.mnrow h1{margin-bottom:0}#editm{margin-top:8px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
 .modal.on{display:flex}
+.gatehd,.gateft{display:none}
+body.gate>*:not(#acctm):not(#stutoast){display:none!important}
+body.gate #acctm{display:flex;background:var(--panel);align-items:safe center;overflow:auto}
+body.gate #acctf{width:min(440px,100%);max-height:none;padding:28px;margin:auto}
+body.gate #acctf>.row{display:none}
+body.gate .gatehd{display:block}.gatehd .logo{font-family:"Inter Tight",Inter,system-ui,sans-serif;padding:0;color:var(--ink);text-decoration:none}.gatehd .logo small{display:block;color:var(--mute)}.gatehd h1{font-size:26px;margin:22px 0 4px}.gatehd p{margin:0}
+body.gate .gateft{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 0;padding-top:14px;border-top:1px solid var(--line)}.gateft a{color:inherit}
 .modal form{background:var(--bg);border-radius:14px;padding:24px;width:min(520px,100%);display:flex;flex-direction:column;gap:14px;max-height:100%;overflow:auto}
 .f{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14.5px}
 .cites{font-size:13.5px;color:var(--mute);margin-top:8px}
@@ -412,6 +419,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<script>/* signed-out visitors see only the sign-in page (hosted site); decided before anything is painted */
+try{if(true&&!localStorage.getItem('lexora-acc'))document.body.classList.add('gate')}catch(e){}</script>
 <div class="app">
 <aside>
   <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#e8251a"/><path d="M9 7v16h12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="10" r="2.6" fill="#fff"/></svg><div>LEXORA<small id="sub">Litigation</small></div></div>
@@ -767,8 +776,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div id="watchl"></div>
  </form></div>
 <div class="modal" id="acctm" role="dialog" aria-modal="true" aria-labelledby="accth"><form id="acctf" class="apif">
+  <div class="gatehd"><a class="logo" href="./" aria-label="LEXORA front page"><svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#e8251a"/><path d="M9 7v16h12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="10" r="2.6" fill="#fff"/></svg><span>LEXORA<small>Legal Work Intelligence</small></span></a><h1>Sign in to LEXORA</h1><p class="note" id="gatenote">For lawyers and law students with a LEXORA account.</p></div>
   <div class="row" style="justify-content:space-between;align-items:center"><h2 id="accth" style="margin:0">Your LEXORA account</h2><button type="button" class="x" id="acctx" aria-label="Close">×</button></div>
   <div id="acctb" style="display:flex;flex-direction:column;gap:12px"></div>
+  <p class="note gateft"><a href="./">About LEXORA</a><a href="articles.html">Articles</a><a href="mailto:info@asklexora.com?subject=LEXORA%20sign-in">Get help</a></p>
  </form></div>
 <div class="modal" id="precm" role="dialog" aria-modal="true" aria-labelledby="ph"><form id="pform">
   <h2 id="ph">Your precedents</h2>
@@ -1144,18 +1155,31 @@ async function acctUsage(c,people){const u=$('#acctuse');if(!u)return;const sinc
  const draw=d=>{u.innerHTML=`<div class="row" style="gap:6px;margin:0 0 8px">${[7,30,90].map(x=>`<button type="button" class="btn ${x===d?'':'ghost'} sm" data-ud="${x}">${x} days</button>`).join('')}</div>`+useTable(data,people,d);u.querySelectorAll('[data-ud]').forEach(b=>b.onclick=()=>draw(+b.dataset.ud))};draw(30)}
 async function acctTeam(){const w=$('#acctteam');if(!w)return;const c=await sbc();
  const [m,i]=await Promise.all([c.from('members').select('user_id,name,email,role').eq('firm_id',ACC.firm_id).order('joined_at'),c.from('invites').select('email,name,role').eq('firm_id',ACC.firm_id).order('invited_at')]);
- if(m.error||i.error){w.innerHTML='<p class="note">Could not load your lawyers. Try again later.</p>';return}
- const used=m.data.length+i.data.length,me=(await c.auth.getUser()).data.user.id;
+ if(!ACC||!w.isConnected)return;if(m.error||i.error){w.innerHTML='<p class="note">Could not load your lawyers. Try again later.</p>';return}
+ const used=m.data.length+i.data.length,me=(await c.auth.getUser()).data.user.id;if(!ACC||!w.isConnected)return;
  w.innerHTML=`<h3 style="margin:16px 0 4px">Your firm's lawyers</h3><p class="note" style="margin:0 0 8px">${used} of ${ACC.seats} places used.</p><div class="plist">${m.data.map(x=>`<div class="pitem"><div>${esc(x.name||x.email)}<small>${esc(x.email)} · ${x.role==='admin'?'Administrator':'Lawyer'}</small></div>${x.user_id===me?'<small>You</small>':`<button type="button" class="btn ghost sm" data-rmm="${esc(x.user_id)}">Remove</button>`}</div>`).join('')}${i.data.map(x=>`<div class="pitem"><div>${esc(x.name||x.email)}<small>${esc(x.email)} · invited, not signed up yet</small></div><button type="button" class="btn ghost sm" data-rmi="${esc(x.email)}">Cancel</button></div>`).join('')}</div>
   ${used<ACC.seats?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px;align-items:flex-end"><label class="f" style="flex:1 1 160px">Name<input id="ivnm"></label><label class="f" style="flex:2 1 200px">Email<input id="ivem" type="email"></label><button type="button" class="btn sm" id="ivgo">Invite</button></div><p class="note" id="ivst" style="margin:6px 0 0">They then create their account here with that email.</p>`:'<p class="note">All places are used. Remove someone, or contact us to add places.</p>'}
   <h3 style="margin:18px 0 4px">How your firm uses LEXORA</h3><p class="note" style="margin:0 0 8px">Counts only: which tools each lawyer used and when. LEXORA never records questions, documents or anything about a matter.</p><div id="acctuse"><p class="note">Loading…</p></div>`;
  acctUsage(c,m.data)}
+/* Hosted site: nothing inside LEXORA shows until someone signs in. Matters in this browser are hidden, never touched. */
+const gated=()=>document.body.classList.contains('gate');
+const accLast=()=>{const k=accCache();ACC=k?{...k,offline:true}:null;stuSet(ACC,sbc)};
+const wantDel=()=>new URLSearchParams(location.search).get('account')==='delete';
+function gateNote(){if(!ACCT()||APP)return;$('#gatenote').textContent=matters.some(m=>!m.sample)?'The matters saved in this browser are still here. Sign in to open them.':'For lawyers and law students with a LEXORA account.'}
+function gateSet(boot){const was=gated();if(!ACCT()||APP){document.body.classList.remove('gate');return}
+ const on=!ACC||acctMode==='reset';document.body.classList.toggle('gate',on);
+ if(on){$('#acctm').classList.add('on');gateNote();if(!was||boot){acctView();if(matchMedia('(pointer:fine)').matches){const f=$('#acctb input');if(f)f.focus()}}return}
+ if(!was)return;if(boot){$('#acctm').classList.remove('on');return}
+ aiBack();if(wantDel()&&!ACC.owner&&!ACC.offline)delView();else if(!ACC.owner&&(accessMsg()||ACC.ti&&ACC.ti.can)){try{sessionStorage.setItem('lexora-trial-ask','1')}catch(e){}}else closeAcct()}
+// the firm's AI key kept in this browser is connected again once the person is signed in
+async function aiBack(){const st=apiStore();if(!S&&st&&st.k&&(ACCT()?accessOk():await codeOk(st.c))){try{await loadAnth();S=makeApiS(st.k)}catch(e){S=null}}
+ $('#nobot').hidden=!!S;render()}
 async function openAcct(after){acctAfter=after||null;$('#acctm').classList.add('on');$('#acctb').innerHTML='<p class="note">Checking your account…</p>';
- try{await refreshAccess()}catch(e){ACC=null}if(acctMode==='reset'&&ACC)ACC=null;acctView();setTimeout(()=>{const f=$('#acctb input');if(f)f.focus()},30)}
-function closeAcct(){$('#acctm').classList.remove('on');acctMode='in';const a=acctAfter,w=acctWhy;acctAfter=null;acctWhy='';if(a&&(accessOk()||w&&libOk()))a()}
+ try{await refreshAccess()}catch(e){accLast()}if(acctMode==='reset'&&ACC)ACC=null;gateSet();acctView();setTimeout(()=>{const f=$('#acctb input');if(f)f.focus()},30)}
+function closeAcct(){if(gated()){if(!$('#acgo')){acctMode='in';acctView()}return}$('#acctm').classList.remove('on');acctMode='in';const a=acctAfter,w=acctWhy;acctAfter=null;acctWhy='';if(a&&(accessOk()||w&&libOk()))a()}
 async function acctSubmit(e){e.preventDefault();const go=$('#acgo');if(!go)return;const m=go.dataset.m,er=$('#acerr'),em=($('#acem')||{}).value,pw=($('#acpw')||{}).value;
  const fail=t=>{er.textContent=t;er.hidden=false;go.disabled=false};er.hidden=true;go.disabled=true;
- const SBERR=x=>{const s=String(x&&x.message||x||'');if(/invalid login/i.test(s))return'The email or password is not right.';if(/not confirmed/i.test(s))return'Please confirm your email first: open the link we sent you.';if(/already registered|already exists/i.test(s))return'There is already an account with this email. Sign in instead.';if(/rate limit|too many/i.test(s))return'Too many attempts. Wait a few minutes and try again.';if(/password/i.test(s)&&/(short|least|weak)/i.test(s))return'Choose a longer password (at least 8 characters).';if(/fetch|network/i.test(s))return'Could not reach the LEXORA server. Check your internet connection.';return s||'Something went wrong. Try again.'};
+ const SBERR=x=>{const s=x&&x.code==='offline'?'network':String(x&&x.message||x||'');if(/invalid login/i.test(s))return'The email or password is not right.';if(/not confirmed/i.test(s))return'Please confirm your email first: open the link we sent you.';if(/already registered|already exists/i.test(s))return'There is already an account with this email. Sign in instead.';if(/rate limit|too many/i.test(s))return'Too many attempts. Wait a few minutes and try again.';if(/password/i.test(s)&&/(short|least|weak)/i.test(s))return'Choose a longer password (at least 8 characters).';if(/fetch|network/i.test(s))return'Could not reach the LEXORA server. Check your internet connection.';return s||'Something went wrong. Try again.'};
  try{const c=await sbc();
   if(m==='in'){const {error}=await c.auth.signInWithPassword({email:em.trim(),password:pw});if(error)return fail(SBERR(error))}
   else if(m==='up'){const nm=$('#acnm').value.trim();if(!nm)return fail('Enter your name.');if((pw||'').length<8)return fail('Choose a password of at least 8 characters.');
@@ -1166,7 +1190,7 @@ async function acctSubmit(e){e.preventDefault();const go=$('#acgo');if(!go)retur
   await refreshAccess();acctView();acctState();if(APP&&ACC)closeAcct()}
  catch(x){fail(SBERR(x))}}
 // Sidebar label and AI banner follow the account state
-function acctState(){if(!ACCT())return;lwTidy();try{for(const h of ['gen','matter','tax'])if(rHost(h)&&rHost(h).innerHTML)renderRes(h)}catch(e){}if(!libOk()){$('#resm').classList.remove('on');if(/^(Case|Act|Law)/.test($('#dmeta').textContent)||LAW.acts.some(a=>a[0]===$('#dmeta').textContent))dr.classList.remove('on')}$('#acctsb').textContent=ACC&&ACC.email?'Account':'Sign in';
+function acctState(boot){if(!ACCT())return;gateSet(boot===true);lwTidy();try{for(const h of ['gen','matter','tax'])if(rHost(h)&&rHost(h).innerHTML)renderRes(h)}catch(e){}if(!libOk()){$('#resm').classList.remove('on');if(/^(Case|Act|Law)/.test($('#dmeta').textContent)||LAW.acts.some(a=>a[0]===$('#dmeta').textContent))dr.classList.remove('on')}$('#acctsb').textContent=ACC&&ACC.email?'Account':'Sign in';
  if(accessOk()||(ACC&&ACC.owner)){if(!watchP)watchP=loadWatch()}else{WATCH=null;watchP=null;watchState()}
  if(S&&!accessOk()){S=null;const nb=$('#nobot');if(nb)nb.hidden=false;render()}}
 
@@ -1240,7 +1264,7 @@ function openWatch(f,id){if(!Array.isArray(WATCH))return;watchF=f||'all';watchPr
  if(id){const h=document.getElementById('wu-'+id);if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),30)}
  const all=watchSeen();WATCH.forEach(u=>all.add(u.id));watchSeen(all);watchState()}
 /* Browsers keep an old copy of the page. version.json is always fetched fresh; if it differs, offer the update (never reload unasked). */
-const VER='6373af';
+const VER='be593d';
 async function verCheck(){if(!VER||$('#newver'))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!v||v===VER||$('#newver'))return;
  const d=document.createElement('div');d.className='banner';d.id='newver';d.innerHTML='A newer version of LEXORA is ready. Your matters stay as they are. Finish what you are typing, then <button type="button" class="btn sm red" style="margin-left:6px">Update now</button>';
  d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v)+location.hash};$('#nobot').before(d)}catch(e){}}
@@ -1249,12 +1273,11 @@ async function hostedInit(){$('#apib').hidden=false;if(VER)$('#sftext').insertAd
  $('#sftext').textContent='Your matters stay in this browser, on this computer. They are never sent to the LEXORA site. Text goes to Anthropic, on your firm\'s own API key, only when you analyse or ask.';
  $('#welpriv').textContent='Your matters stay in this browser, on this computer. Text goes to Anthropic, on your firm\'s own API key, only when you analyse or ask.';
  const nb=$('#nobot');nb.innerHTML='AI analysis is not connected yet. You can still upload files and read them. <button type="button" class="btn sm red" id="nbcon" style="margin-left:6px">Connect your firm\'s AI</button>';$('#nbcon').onclick=openApi;
- CL.state='site';cloudStatus();const st=apiStore();
- if(ACCT()){$('#acctsb').hidden=false;try{await refreshAccess()}catch(e){ACC=null}acctState();
+ CL.state='site';cloudStatus();
+ if(ACCT()){$('#acctsb').hidden=false;try{await refreshAccess()}catch(e){accLast()}acctState(true);
   const ask=new URLSearchParams(location.search).get('account');let seen=true;try{seen=sessionStorage.getItem('lexora-trial-ask');if(ACC&&ACC.ti&&ACC.ti.can)sessionStorage.setItem('lexora-trial-ask','1')}catch(e){}
   if(ask==='delete')openAcct().then(()=>{if(ACC&&!ACC.owner&&!ACC.offline)delView()});else if(ask==='new'&&!ACC){acctMode='up';openAcct().then(trialOffer)}else if(ACC&&ACC.ti&&ACC.ti.can&&!seen)openAcct()}
- if(st&&st.k&&(ACCT()?accessOk():await codeOk(st.c))){try{await loadAnth();S=makeApiS(st.k)}catch(e){S=null}}
- nb.hidden=!!S;render()}
+ await aiBack()}
 function openApi(){if(ACCT()&&!accessOk()){openAcct(openApi);return}const on=!!S;$('#apion').hidden=!on;{const k=(apiStore()||{}).k||'';let x=$('#apitail');if(!x){x=document.createElement('p');x.id='apitail';x.className='note';$('#apion').prepend(x)}x.textContent=on&&k?'This browser is using the API key ending in …'+k.slice(-4)+'.':''}$('#apiform').hidden=on;$('#apierr').hidden=true;$('#apicl').hidden=!FIRM_CODES.length||ACCT();$('#apim').classList.add('on');setTimeout(()=>(on?$('#apidone'):FIRM_CODES.length?$('#apicode'):$('#apikey')).focus(),30)}
 function closeApi(){$('#apim').classList.remove('on');$('#apikey').value=''}
 async function apiConnect(e){e.preventDefault();const er=$('#apierr'),b=$('#apigo'),code=$('#apicode').value.trim().toUpperCase(),key=$('#apikey').value.trim();er.hidden=true;
@@ -1274,7 +1297,7 @@ $('#acctb').addEventListener('click',async e=>{const t=e.target.closest('button,
  if(t.id==='trialgo'){trialStart(t);return}if(t.id==='acctdel'){delView();$('#deltxt').focus();return}if(t.id==='delno'){acctView();return}if(t.id==='delgo'){delGo(t);return}
  if(t.dataset.am){acctMode=t.dataset.am;ACC=null;acctView();if(acctMode==='up')trialOffer();const f=$('#acctb input');if(f)f.focus();return}
  if(t.id==='acctdone')return closeAcct();
- if(t.id==='acctout'){const c=await sbc();await c.auth.signOut();ACC=null;accCache(null);STU.items={};stuSet(null,sbc);acctMode='in';acctView();acctState();toast('Signed out.');return}
+ if(t.id==='acctout'){const c=await sbc();await c.auth.signOut();ACC=null;accCache(null);STU.items={};stuSet(null,sbc);acctMode='in';if(!APP){closeDoc();noMatter()}acctView();acctState();toast('Signed out.');return}
  const c=sb;if(!c)return;
  if(t.dataset.rmm){if(!confirm('Remove this lawyer from your firm? They will lose access to the AI features.'))return;const {error}=await c.from('members').delete().eq('user_id',t.dataset.rmm);if(error)alert('Could not remove them. Try again.');acctTeam();return}
  if(t.dataset.rmi){const {error}=await c.from('invites').delete().eq('email',t.dataset.rmi);if(error)alert('Could not cancel the invitation. Try again.');acctTeam();return}
@@ -1283,6 +1306,7 @@ $('#acctb').addEventListener('click',async e=>{const t=e.target.closest('button,
   if(error){st.textContent=/duplicate|unique/i.test(error.message)?'That email has already been invited.':'Could not invite them. They may already belong to a firm, or all your places are used.';return}
   acctTeam()}});
 }
+if(!ACCT()||APP)gateSet();else if(gated()){$('#acctm').classList.add('on');$('#acctb').innerHTML='<p class="note">One moment…</p>'}
 if(HOSTED&&!APP)hostedInit();
 
 /* ---------- reading files ---------- */
@@ -7692,7 +7716,7 @@ $('#stm').addEventListener('click',e=>{if(e.target.id==='stm')$('#stm').classLis
    else if((l.updated||0)>(c.updated||0))cloudSave(l)}
   for(const l of by.values())if(!seen.has(l.id)&&!l.localOnly)cloudSave(l);
   saved=[...by.values()]}
- saved.sort((a,b)=>(b.created||0)-(a.created||0));for(const m of saved)for(const d of m.docs||[]){if(d.status==='working')d.status='read';if(d.status==='ocr')d.status='scanned';if(d.status==='reading'){d.status='error';d.err='Upload was interrupted. Remove and add it again.'}d.prog=''}matters=[...SAMPLES,...saved];let last=null;try{last=localStorage.getItem('lexora-m')}catch(e){}
+ saved.sort((a,b)=>(b.created||0)-(a.created||0));for(const m of saved)for(const d of m.docs||[]){if(d.status==='working')d.status='read';if(d.status==='ocr')d.status='scanned';if(d.status==='reading'){d.status='error';d.err='Upload was interrupted. Remove and add it again.'}d.prog=''}matters=[...SAMPLES,...saved];gateNote();let last=null;try{last=localStorage.getItem('lexora-m')}catch(e){}
  noMatter()})();
 }
 </script>
